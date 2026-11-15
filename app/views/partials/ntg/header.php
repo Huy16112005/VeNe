@@ -12,6 +12,7 @@ $ntgActive = $ntgActive ?? 'kham-pha';
   <meta name="description" content="VéNè – khám phá các sự kiện âm nhạc, nghệ thuật, thể thao và giải trí.">
   <title><?= e($ntgTitle) ?> · VéNè</title>
   <link rel="stylesheet" href="<?= e(url('assets/css/ntg/trang-chu.css')) ?>">
+  <link rel="stylesheet" href="<?= e(url('assets/css/ntg/dat-ve.css')) ?>">
 </head>
 <body class="ntg-body">
 <a class="ntg-skip" href="#noi-dung">Đến nội dung chính</a>
