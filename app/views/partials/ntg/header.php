@@ -26,7 +26,11 @@ $ntgActive = $ntgActive ?? 'kham-pha';
       <a href="<?= e(url('ntg/lich-su-dat-ve.php')) ?>">Lịch sử đặt vé</a>
       <a href="<?= e(url('ntg/ve-cua-toi.php')) ?>">Tài khoản</a>
     </nav>
-    <a class="ntg-login" href="<?= e(url('auth/dang-nhap.php')) ?>">Đăng nhập</a>
+    <?php if (function_exists('ntgPerson') && ntgPerson()): ?>
+      <form action="<?= e(url('ntg/dang-xuat.php')) ?>" method="post" class="ntg-logout-form"><?= csrf_field() ?><button class="ntg-login" type="submit">Đăng xuất</button></form>
+    <?php else: ?>
+      <a class="ntg-login" href="<?= e(url('ntg/dang-nhap.php')) ?>">Đăng nhập</a>
+    <?php endif; ?>
   </div>
 </header>
 <main id="noi-dung">
