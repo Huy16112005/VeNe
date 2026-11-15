@@ -1,0 +1,80 @@
+/* VéNè NTG-02…06 & participant auth, visually aligned to Figma */
+.ntg-subpage{width:min(1324px,calc(100% - 42px));margin:42px auto 66px;min-height:540px}
+.ntg-page-title{margin:0 0 24px;padding:12px 4px}
+.ntg-page-title h1{font-weight:800;font-size:30px;color:#16213e;margin:0 0 8px}
+.ntg-page-title p,.ntg-hint{font-size:14px;line-height:1.65;color:#7b8297;margin:8px 0 16px}
+.ntg-panel{padding:28px 30px;background:white;border-radius:18px;box-shadow:0 3px 18px #24314f06;min-width:0}
+.ntg-panel h2{font-size:16px;font-weight:800;color:#16213e;margin:0 0 25px;position:relative;padding-left:17px}
+.ntg-panel h2:before{content:"";position:absolute;left:0;top:0;height:22px;width:5px;border-radius:5px;background:#7655e8}
+.ntg-panel h3{font-size:19px;color:#16213e;margin:13px 0}
+.ntg-panel p{line-height:1.55}
+.ntg-primary-button{display:inline-block;background:#7655e8;color:#fff!important;border:0;border-radius:12px;padding:13px 25px;font-size:14px;font-weight:800;text-align:center;cursor:pointer;min-height:44px;text-decoration:none}
+.ntg-primary-button:hover{background:#6243d9}
+.ntg-primary-button:disabled{background:#bcb5d8;cursor:not-allowed}
+.ntg-secondary-link{display:block;color:#7655e8!important;font-weight:700;font-size:14px;margin-top:19px;text-decoration:none}
+.ntg-purple{color:#7655e8!important;font-weight:700}
+.ntg-alert{margin:14px 0 24px;padding:16px 18px;background:#fff1f1;color:#a23333;border-radius:12px;border:1px solid #ffd8d8}
+.ntg-status.paid{background:#e8f8ed;color:#1a7d3e}
+.ntg-status.pending{background:#fff2df;color:#9b6417}
+.ntg-status{border-radius:40px;padding:5px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.ntg-two-cols{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:24px;align-items:start}
+.ntg-info-line{padding:13px 0;display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid #f0f1f5;align-items:baseline;font-size:14px}
+.ntg-info-line span{color:#79839b}
+.ntg-info-line strong{font-size:14px;color:#16213e;text-align:right;max-width:65%;overflow-wrap:anywhere}
+.ntg-total{padding:20px 0;font-weight:900}
+.ntg-total strong{font-size:24px;color:#7655e8}
+.ntg-panel .ntg-primary-button{margin-top:18px}
+.ntg-detail-top{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(300px,1fr);gap:32px;margin-bottom:16px}
+.ntg-detail-cover{min-height:298px;background:linear-gradient(135deg,#17214b,#7655e8);border-radius:17px;overflow:hidden}
+.ntg-detail-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.ntg-detail-summary h1{font-size:28px;margin:20px 0 6px}
+.ntg-detail-summary ul{padding:0;list-style:none;color:#717e99;line-height:2.3}
+.ntg-pill{display:inline-block;border-radius:40px;background:#f1edff;color:#7655e8;padding:7px 12px;font-size:13px}
+.ntg-detail-content h2{margin-top:14px}
+.ntg-description{white-space:normal;line-height:1.75}
+.ntg-seatmap{width:min(100%,760px);max-height:550px;object-fit:contain;border:1px solid #e4e8f0;border-radius:12px;display:block;margin:20px auto 30px}
+.ntg-ticket-row{display:grid;grid-template-columns:minmax(0,1fr) 160px 145px;align-items:center;gap:20px;padding:18px 0;border-bottom:1px solid #e4e8f0}
+.ntg-ticket-row h3{margin:0 0 6px}
+.ntg-ticket-row p{color:#7b8297;font-size:13px;margin:0 0 6px}
+.ntg-ticket-row small{color:#7655e8}
+.ntg-ticket-row>strong{font-size:18px}
+.ntg-counter{display:flex;align-items:center;justify-content:space-between;border-radius:13px;background:#f6f3ff;padding:5px}
+.ntg-counter button{width:32px;height:32px;border-radius:9px;background:#7655e8;color:white;border:0;cursor:pointer}
+.ntg-counter button:disabled{opacity:.4;cursor:not-allowed}
+.ntg-counter input{width:42px;text-align:center;border:0;background:transparent;appearance:textfield;-moz-appearance:textfield;font-weight:700}
+.ntg-counter input::-webkit-inner-spin-button{appearance:none}
+.ntg-checkout-footer{display:flex;gap:20px;justify-content:space-between;align-items:center;margin-top:21px}
+.ntg-checkout-footer p{color:#7b8297;font-weight:700}
+.ntg-auth{max-width:535px}
+.ntg-auth .ntg-panel{padding:37px}
+.ntg-auth h1{font-size:27px}
+.ntg-form{display:grid;gap:16px;margin-top:27px}
+.ntg-form label{display:flex;flex-direction:column;gap:7px;font-weight:700;font-size:13px}
+.ntg-form input{height:49px;border:1px solid #e4e8f0;border-radius:10px;background:#f6f7fb;padding:0 13px;font-size:14px}
+.ntg-form input:focus-visible{outline:2px solid #7655e8}
+.ntg-pay-logo{font-weight:900;color:#2152a3;font-style:italic;font-size:42px;margin:10px 0 0}
+.ntg-sandbox{color:#7253cb;background:#f3edff;display:inline-block;padding:10px 15px;border-radius:8px;font-size:13px}
+.ntg-steps{padding-left:25px;line-height:2;color:#636b82}
+.ntg-result{text-align:center;max-width:760px;margin:0 auto}
+.ntg-result h2:before{display:none}
+.ntg-result h2{padding:0}
+.ntg-success-icon{display:grid;place-items:center;border-radius:50%;background:#e2f8ec;color:#22a96e;font-size:55px;font-weight:900;width:110px;height:110px;margin:12px auto 30px}
+.ntg-result-details{text-align:left;margin:35px 0}
+.ntg-ticket-group{margin-bottom:35px}
+.ntg-ticket-group>h2{font-size:21px;margin-bottom:14px}
+.ntg-digital-grid{display:grid;grid-template-columns:1fr;gap:20px}
+.ntg-digital-ticket{display:grid;grid-template-columns:1.5fr minmax(200px,.75fr);gap:30px}
+.ntg-digital-ticket h3{font-size:16px}
+.ntg-digital-ticket>div:first-child>strong{font-size:22px}
+.ntg-qr-side{background:#fbfaff;padding:24px;border-radius:13px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ntg-qr{background:white;display:grid;place-items:center;width:216px;height:216px;border-radius:13px;padding:13px}
+.ntg-qr img{max-width:100%;height:auto;display:block}
+.ntg-qr-side p{color:#7b8297;font-size:12px}
+.ntg-table-wrap{overflow-x:auto}
+.ntg-orders-table{border-collapse:collapse;width:100%;font-size:14px;min-width:750px;text-align:left}
+.ntg-orders-table th{background:#f6f3ff;color:#25314d;font-size:13px}
+.ntg-orders-table th,.ntg-orders-table td{padding:15px 13px;border-bottom:1px solid #e4e8f0}
+.ntg-logout-form{margin:0}
+.ntg-logout-form button{font-family:inherit;border:0;cursor:pointer}
+@media(max-width:850px){.ntg-two-cols,.ntg-detail-top,.ntg-digital-ticket{grid-template-columns:1fr}.ntg-ticket-row{grid-template-columns:1fr 150px}.ntg-ticket-row .ntg-counter{grid-column:1/-1;max-width:150px}.ntg-subpage{width:calc(100% - 28px);margin:20px auto 45px}.ntg-page-title h1{font-size:25px}.ntg-panel{padding:20px}.ntg-detail-cover{min-height:230px}}
+@media(max-width:480px){.ntg-checkout-footer{flex-direction:column;align-items:stretch}.ntg-checkout-footer button{width:100%}.ntg-ticket-row{gap:10px}.ntg-ticket-row>strong{font-size:14px}.ntg-info-line{font-size:12px}.ntg-info-line strong{font-size:12px}}
