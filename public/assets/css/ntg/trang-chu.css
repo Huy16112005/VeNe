@@ -16,7 +16,7 @@ body.ntg-body{margin:0;color:var(--ntg-navy);background:var(--ntg-bg);font-famil
 .ntg-login{background:var(--ntg-primary);color:#fff!important;min-height:46px;min-width:194px;padding:12px 30px;border-radius:11px;text-align:center;font-size:14px;font-weight:700}
 .ntg-login:hover,.ntg-search-button:hover{background:#6341d9}
 .ntg-container{max-width:1440px;padding:42px 58px 44px;margin:auto}
-.ntg-hero{min-height:228px;position:relative;overflow:hidden;border-radius:16px;background:linear-gradient(116deg,#16213e 0%,#263263 61%,#5b47a6 100%);display:flex;align-items:center}
+.ntg-hero{min-height:228px;position:relative;overflow:hidden;border-radius:16px;background:linear-gradient(90deg,rgba(15,21,48,.32),rgba(20,27,54,.05)),url('../../images/ntg/banner-kham-pha.jpg') center center/cover no-repeat;display:flex;align-items:center}
 .ntg-hero:before{content:"";position:absolute;inset:0;opacity:.55;background:radial-gradient(circle at 88% 45%,#a99afc 0%,transparent 34%),radial-gradient(circle at 55% 120%,#7655e8 0%,transparent 29%)}
 .ntg-hero-content{position:relative;z-index:1;padding:24px 46px;color:#fff;max-width:735px}
 .ntg-hero-eyebrow{font-size:20px;font-weight:700}
@@ -64,3 +64,5 @@ body.ntg-body{margin:0;color:var(--ntg-navy);background:var(--ntg-bg);font-famil
 .ntg-body a:focus-visible,.ntg-body button:focus-visible,.ntg-body input:focus-visible,.ntg-body select:focus-visible{outline:3px solid #a99afc;outline-offset:2px}
 @media(max-width:1100px){.ntg-header-inner{padding:0 24px}.ntg-nav{gap:20px}.ntg-login{min-width:120px}.ntg-container{padding-left:24px;padding-right:24px}.ntg-search-panel{gap:12px}.ntg-event-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.ntg-header{height:auto}.ntg-header-inner{padding:14px 18px;flex-wrap:wrap;gap:14px}.ntg-brand{font-size:21px}.ntg-brand-mark{width:36px;height:36px}.ntg-nav{order:3;width:100%;overflow-x:auto;justify-content:flex-start;gap:17px;padding:5px 0;font-size:12px}.ntg-login{min-height:auto;padding:10px 14px;min-width:0}.ntg-container{padding:22px 16px 35px}.ntg-hero{min-height:240px}.ntg-hero-content{padding:25px}.ntg-hero h1{font-size:27px}.ntg-hero p{font-size:14px}.ntg-hero-art{right:-40%;opacity:.55}.ntg-search-panel{grid-template-columns:1fr;gap:10px}.ntg-search-button{height:50px}.ntg-event-grid{grid-template-columns:1fr}.ntg-card-image{height:140px}.ntg-card-description{margin-right:115px}}
+
+/* Ảnh minh họa Figma chỉ dùng cho giao diện mẫu; ảnh sự kiện thực lấy từ BTC. */
