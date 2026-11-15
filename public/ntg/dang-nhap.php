@@ -16,7 +16,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         if(!$a || !password_verify((string)($_POST['password']??''),(string)$a['MatKhau']))throw new DomainException('Tên đăng nhập hoặc mật khẩu không đúng.');
         session_regenerate_id(true);$_SESSION['ntg_account_id']=(int)$a['MaTaiKhoan'];
         $_SESSION['csrf']=bin2hex(random_bytes(32));unset($_SESSION['ntg_attempts']);
-        redirect('ntg/kham-pha-su-kien.php');
+        redirect(!empty($_SESSION['ntg_draft'])?'ntg/xac-nhan-dat-ve.php':'ntg/kham-pha-su-kien.php');
     }catch(DomainException $ex){$error=$ex->getMessage();}
 }
 $ntgTitle='Đăng nhập người tham gia';
