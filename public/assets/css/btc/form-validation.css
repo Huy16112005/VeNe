@@ -1,0 +1,5 @@
+.field-error{display:block;margin-top:8px;color:#b13535;font-size:12px;font-weight:500;line-height:1.6}
+.field-error:empty{display:none}
+form[data-validation] input[aria-invalid=true],form[data-validation] select[aria-invalid=true],form[data-validation] textarea[aria-invalid=true]{border-color:#cf4949}
+form[data-validation] [aria-invalid=true]:focus{outline-color:#cf4949}
+input[readonly]{cursor:default;opacity:.8}
