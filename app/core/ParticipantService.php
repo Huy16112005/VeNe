@@ -95,7 +95,13 @@ function ntgCreateOrder(int $eventId, array $requested, array $person): int {
 }
 function ntgOrder(int $id, array $person): ?array {
     if($id<1)return null;
-    $s=db()->prepare("SELECT h.*, MIN(s.TenSuKien) AS TenSuKien,
+    $s=db()->prepare("SELECT h.MaHoaDon,
+         MAX(h.TongTien) AS TongTien,
+         MAX(h.TrangThaiThanhToan) AS TrangThaiThanhToan,
+         MAX(h.NgayLap) AS NgayLap,
+         MAX(h.MaGiaoDich) AS MaGiaoDich,
+         MAX(h.ThoiGianThanhToan) AS ThoiGianThanhToan,
+         MIN(s.TenSuKien) AS TenSuKien,
          MIN(s.ThoiGianBatDau) AS ThoiGianBatDau, MIN(s.ThoiGianKetThuc) AS ThoiGianKetThuc,
          MIN(s.DiaDiemToChuc) AS DiaDiemToChuc, MIN(s.CoMienPhi) AS CoMienPhi,
          MIN(b.TenBanToChuc) AS TenBanToChuc, MIN(s.MaSuKien) AS MaSuKien,
