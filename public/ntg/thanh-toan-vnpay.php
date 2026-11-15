@@ -14,7 +14,9 @@ if($order && $_SERVER['REQUEST_METHOD']==='POST'){
        if(!$config || empty($config['return_url']))throw new DomainException('VNPay Sandbox chưa được cấu hình. Vui lòng thiết lập trong app/config/local.php.');
        $payUrl=$config['pay_url']??'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html';
        if($payUrl!=='https://sandbox.vnpayment.vn/paymentv2/vpcpay.html')throw new DomainException('Chỉ sử dụng cổng VNPay Sandbox khi kiểm thử.');
-       $reference=$id.'-'.strtoupper(bin2hex(random_bytes(5)));
+       $previous=(string)($order['MaGiaoDich']??'');
+       $reference=preg_match('/^'.preg_quote((string)$id,'/').'-[A-F0-9]{10}$/D',$previous)
+         ?$previous : $id.'-'.strtoupper(bin2hex(random_bytes(5)));
        $pdo=db();
        $update=$pdo->prepare("UPDATE hoadon SET MaGiaoDich=? WHERE MaHoaDon=? AND TrangThaiThanhToan='CHO_THANH_TOAN'");
        $update->execute([$reference,$id]);
