@@ -1,0 +1,6 @@
+/app/config/local.php
+.env
+.DS_Store
+__MACOSX/
+/storage/mysql-integration-data/
+/storage/demo.sqlite
