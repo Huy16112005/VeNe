@@ -30,7 +30,7 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
    <td><?=(int)$o['SoVe']?></td>
    <td><?=e(ntgMoney((float)$o['TongTien']))?></td>
    <td><span class="ntg-status <?=$paid?'paid':'pending'?>"><?=$paid?'Đã thanh toán':'Chờ thanh toán'?></span></td>
-   <td><a class="ntg-purple" href="<?=e(url(($paid?'ntg/ve-cua-toi.php':'ntg/thanh-toan-vnpay.php').'?don='.$id))?>"><?=$paid?'Xem vé':'Thanh toán'?></a></td>
+   <td><a class="ntg-purple" href="<?=e(url(($paid?'ntg/ve-cua-toi.php':'ntg/thanh-toan-sepay.php').'?don='.$id))?>"><?=$paid?'Xem vé':'Thanh toán'?></a></td>
   </tr>
   <?php endforeach;?>
   </tbody>
