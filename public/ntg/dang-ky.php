@@ -1,7 +1,8 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/../../app/core/ParticipantService.php';
-if(ntgPerson())redirect('ntg/kham-pha-su-kien.php');
+require_once __DIR__.'/../../app/core/AuthService.php';
+if($current=authCurrent())redirect(authHome($current['VaiTro']));
 $error='';
 if($_SERVER['REQUEST_METHOD']==='POST'){
     try{
@@ -25,9 +26,9 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
             $stmt->execute([$name,$email,$phone?:null,$account]);
             $pdo->commit();
         }catch(Throwable $ex){if($pdo->inTransaction())$pdo->rollBack();throw $ex;}
-        session_regenerate_id(true);$_SESSION['ntg_account_id']=$account;
+        session_regenerate_id(true);$_SESSION['account_id']=$account;$_SESSION['ntg_account_id']=$account;
         $_SESSION['csrf']=bin2hex(random_bytes(32));
-        redirect('ntg/kham-pha-su-kien.php');
+        redirect(!empty($_SESSION['ntg_draft'])?'ntg/xac-nhan-dat-ve.php':'ntg/kham-pha-su-kien.php');
     }catch(PDOException $ex){
         if($ex->getCode()==='23000')$error='Tên đăng nhập hoặc email đã tồn tại.';
         else {error_log((string)$ex);$error='Không thể tạo tài khoản lúc này.';}
