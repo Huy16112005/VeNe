@@ -1,0 +1,82 @@
+:root{--navy:#16213e;--purple:#7655e8;--light-purple:#eee9ff;--muted:#77829a;--line:#e4e8f0;--bg:#f6f7fb}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+.qtv-body{margin:0;font-family:"Be Vietnam Pro",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--navy)}
+.qtv-body button,.qtv-body input,.qtv-body select,.qtv-body textarea{font:inherit}
+.qtv-body a{text-decoration:none}
+.qtv-body button,.qtv-body a{cursor:pointer}
+.qtv-layout{display:flex;min-height:100vh}
+.qtv-sidebar{position:sticky;top:0;flex:0 0 252px;height:100vh;background:var(--navy);display:flex;flex-direction:column;padding:24px 14px;color:white;z-index:4}
+.qtv-brand{display:flex;align-items:center;gap:9px;padding:0 9px;color:white;font-weight:800;font-size:24px}
+.qtv-brand span{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--purple);font-size:20px}
+.qtv-role{font-size:11px;color:#a99ae8;font-weight:900;padding:16px 13px 30px}
+.qtv-sidebar nav{display:grid;gap:22px}
+.qtv-nav-link{min-height:45px;padding:13px 21px;border-radius:10px;color:#fff;font-weight:700;font-size:14px}
+.qtv-nav-link:hover,.qtv-nav-link.active{background:#3b316d;color:#fff}
+.qtv-logout{margin-top:auto;padding:0 13px}
+.qtv-logout button{border:0;color:#bec7e0;background:transparent;font-size:14px;font-weight:700;padding:12px 0}
+.qtv-logout button:hover{color:white}
+.qtv-workspace{flex:1;min-width:0}
+.qtv-topbar{height:80px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 48px;gap:15px}
+.qtv-topbar strong{font-size:14px}
+.qtv-topbar span{font-size:13px;color:var(--muted)}
+.qtv-content{max-width:1530px;margin:auto;padding:38px 48px 70px;display:grid;gap:22px}
+.qtv-page-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 0}
+.qtv-page-heading h1{font-size:29px;margin:0 0 8px}
+.qtv-page-heading p,.qtv-muted{font-size:14px;color:var(--muted);line-height:1.65;margin:0}
+.qtv-panel{background:white;border-radius:17px;padding:26px 28px;box-shadow:0 5px 19px #17214406;min-width:0}
+.qtv-panel h2{font-size:16px;font-weight:800;margin:0 0 22px;position:relative;padding-left:20px;letter-spacing:.015em}
+.qtv-panel h2:before{content:"";position:absolute;left:0;top:0;width:5px;height:22px;background:var(--purple);border-radius:3px}
+.qtv-filter-intro{min-height:112px}
+.qtv-filter-intro p{color:var(--muted);margin:3px 0}
+.qtv-filter-intro a{font-size:13px;color:var(--purple);font-weight:700}
+.qtv-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.qtv-kpi{background:white;padding:25px;border-radius:15px;min-height:130px;display:flex;flex-direction:column;gap:9px}
+.qtv-kpi span{font-size:13px;color:var(--muted);font-weight:700}
+.qtv-kpi strong{font-size:29px;font-weight:900;overflow-wrap:anywhere}
+.qtv-kpi small{color:var(--muted);font-size:12px}
+.qtv-two-column{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(290px,1fr);gap:22px}
+.qtv-account-layout{grid-template-columns:minmax(330px,.95fr) minmax(320px,1.05fr)}
+.qtv-info-line{padding:13px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.qtv-info-line span{color:var(--muted);font-size:14px}
+.qtv-info-line strong{font-size:20px}
+.qtv-button{border:0;display:inline-flex;align-items:center;justify-content:center;background:var(--purple);color:#fff!important;padding:13px 21px;border-radius:11px;font-size:14px;font-weight:750;white-space:nowrap;cursor:pointer}
+.qtv-button:hover{background:#6045cc}
+.qtv-button.secondary{background:white;color:var(--purple)!important;border:1px solid var(--line)}
+.qtv-button.small{padding:8px 11px;font-size:12px}
+.qtv-button.danger{background:#fff2f2;color:#bd3333!important;border:1px solid #f6dada}
+.qtv-button.danger:hover{background:#ffe1e1}
+.qtv-form{display:grid;gap:17px}
+.qtv-form label,.qtv-filters label{display:grid;gap:7px;color:#25314d;font-size:13px;font-weight:700}
+.qtv-body input,.qtv-body select,.qtv-body textarea{background:#f6f7fb;border:1px solid #e1e6ef;border-radius:11px;padding:11px 13px;min-width:0;font-size:14px;color:var(--navy)}
+.qtv-body input:focus,.qtv-body select:focus,.qtv-body textarea:focus{outline:2px solid #a99afc}
+.qtv-filters{display:flex;align-items:end;flex-wrap:wrap;gap:13px;margin-bottom:16px}
+.qtv-filters>input{min-width:190px;flex:1}
+.qtv-filters>select{min-width:160px}
+.qtv-filters label{min-width:145px;flex:1}
+.qtv-table-wrap{width:100%;overflow-x:auto}
+.qtv-table{width:100%;border-collapse:collapse;text-align:left;font-size:13px;min-width:650px}
+.qtv-table th{background:#f3f1ff;color:#25314d;font-size:13px}
+.qtv-table th,.qtv-table td{padding:14px 13px;border-bottom:1px solid #edf0f5;vertical-align:middle}
+.qtv-table td{overflow-wrap:anywhere}
+.qtv-status{font-weight:750;font-size:12px;border-radius:99px;padding:7px 10px;white-space:nowrap}
+.qtv-status.published{background:#e8f8ee;color:#19824c}
+.qtv-status.draft{background:#fff3df;color:#996211}
+.qtv-alert{padding:14px 18px;border-radius:12px;font-size:14px}
+.qtv-alert.error{color:#ac2929;background:#fff1f1}
+.qtv-alert.success{color:#177a45;background:#e6f8ee}
+.qtv-empty{text-align:center;padding:45px;color:var(--muted)}
+.qtv-actions{display:flex;align-items:flex-start;gap:9px;flex-wrap:wrap}
+.qtv-actions summary{list-style:none;cursor:pointer;color:var(--purple);font-weight:700;padding:9px 0}
+.qtv-actions summary::-webkit-details-marker{display:none}
+.qtv-actions details[open]{min-width:230px}
+.qtv-inline-form{display:grid;gap:8px;padding:8px 0}
+.qtv-inline-form input,.qtv-inline-form textarea{width:100%}
+.qtv-bars{display:grid;gap:15px;min-height:120px;margin-top:18px}
+.qtv-bar-row{display:grid;grid-template-columns:82px minmax(0,1fr) 32px;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
+.qtv-bar-track{height:22px;border-radius:8px;overflow:hidden;background:#eee9ff}
+.qtv-bar-track>div{height:100%;min-width:4px;background:linear-gradient(90deg,#7655e8,#a99afc);border-radius:8px}
+.qtv-bar-row strong{text-align:right;color:var(--navy)}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.qtv-body a:focus-visible,.qtv-body button:focus-visible{outline:3px solid #a99afc;outline-offset:2px}
+@media(max-width:1150px){.qtv-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.qtv-two-column{grid-template-columns:1fr}.qtv-content{padding:24px}}
+@media(max-width:740px){.qtv-layout{display:block}.qtv-sidebar{position:relative;width:100%;height:auto;padding:14px}.qtv-sidebar nav{display:flex;gap:3px;overflow-x:auto}.qtv-nav-link{white-space:nowrap;padding:11px}.qtv-role{padding:7px 8px}.qtv-logout{margin:8px 0}.qtv-topbar{padding:0 18px;height:65px}.qtv-content{padding:18px 12px 40px}.qtv-kpi-grid{gap:10px}.qtv-kpi{padding:17px}.qtv-kpi strong{font-size:22px}.qtv-panel{padding:19px}.qtv-page-heading h1{font-size:24px}}
