@@ -36,7 +36,7 @@ if($_SERVER['REQUEST_METHOD']==='POST' && ($_POST['action']??'')==='place'){
        if($error!=='')throw new DomainException($error);
        $orderId=ntgCreateOrder((int)$event['MaSuKien'],$requested,$person);
        unset($_SESSION['ntg_draft']);
-       redirect(($total<=0?'ntg/ket-qua-thanh-toan.php':'ntg/thanh-toan-vnpay.php').'?don='.$orderId);
+       redirect(($total<=0?'ntg/ket-qua-thanh-toan.php':'ntg/thanh-toan-sepay.php').'?don='.$orderId);
     }catch(DomainException $ex){$error=$ex->getMessage();}
 }
 $ntgTitle='Xác nhận đặt vé';
