@@ -104,28 +104,35 @@ function qtvDeleteCategory(int $id): void {
     $s=qtvQuery('DELETE FROM loaisukien WHERE MaLoaiSuKien=?',[$id]);
     if(!$s->rowCount())throw new DomainException('Không tìm thấy loại sự kiện.');
 }
-function qtvStats(?string $from=null,?string $to=null): array {
+function qtvStats(?string $from=null,?string $to=null,int $organizer=0,int $category=0): array {
     qtv();
     $condition='';$params=[];
-    if($from){$condition.=' AND s.ThoiGianBatDau >= ?';$params[]=$from.' 00:00:00';}
-    if($to){$condition.=' AND s.ThoiGianBatDau < DATE_ADD(?, INTERVAL 1 DAY)';$params[]=$to;}
+    if($from){$condition.=' AND s.ThoiGianBatDau>=?';$params[]=$from.' 00:00:00';}
+    if($to){$condition.=' AND s.ThoiGianBatDau<DATE_ADD(?,INTERVAL 1 DAY)';$params[]=$to;}
+    if($organizer>0){$condition.=' AND s.MaBanToChuc=?';$params[]=$organizer;}
+    if($category>0){$condition.=' AND s.MaLoaiSuKien=?';$params[]=$category;}
     $events=qtvQuery('SELECT s.MaSuKien,s.TenSuKien,s.ThoiGianBatDau,s.DaDang,s.SoVeToiDa,b.TenBanToChuc,l.TenLoaiSuKien,
-       COUNT(DISTINCT d.MaDangKy) AS SoDangKy,COUNT(DISTINCT CASE WHEN v.TrangThaiCheckin=1 THEN v.MaVe END) AS DaCheckin
-       FROM sukien s JOIN bantochuc b ON b.MaBanToChuc=s.MaBanToChuc
+       COUNT(DISTINCT d.MaDangKy) AS SoDangKy,
+       COUNT(DISTINCT CASE WHEN v.TrangThaiCheckin=1 THEN v.MaVe END) AS DaCheckin
+       FROM sukien s
+       JOIN bantochuc b ON b.MaBanToChuc=s.MaBanToChuc
        JOIN loaisukien l ON l.MaLoaiSuKien=s.MaLoaiSuKien
        LEFT JOIN dangky d ON d.MaSuKien=s.MaSuKien
        LEFT JOIN ve v ON v.MaVe=d.MaVe
        WHERE 1=1'.$condition.'
        GROUP BY s.MaSuKien,s.TenSuKien,s.ThoiGianBatDau,s.DaDang,s.SoVeToiDa,b.TenBanToChuc,l.TenLoaiSuKien
        ORDER BY s.ThoiGianBatDau DESC',$params)->fetchAll();
-    $incomeSql='SELECT COALESCE(SUM(h.TongTien),0) FROM hoadon h
-       WHERE h.TrangThaiThanhToan="DA_THANH_TOAN"
-       AND EXISTS (SELECT 1 FROM dangky d JOIN sukien s ON s.MaSuKien=d.MaSuKien WHERE d.MaHoaDon=h.MaHoaDon'
-       .($from?' AND s.ThoiGianBatDau>=?':'').($to?' AND s.ThoiGianBatDau<DATE_ADD(?,INTERVAL 1 DAY)':'').')';
-    $sumParams=[];if($from)$sumParams[]=$from.' 00:00:00';if($to)$sumParams[]=$to;
-    $revenue=(float)qtvQuery($incomeSql,$sumParams)->fetchColumn();
-    $registrations=array_sum(array_column($events,'SoDangKy'));
-    return ['events'=>$events,'events_count'=>count($events),'organizers'=>(int)qtvQuery('SELECT COUNT(*) FROM bantochuc')->fetchColumn(),
-        'users'=>(int)qtvQuery('SELECT COUNT(*) FROM nguoithamgia')->fetchColumn(),'registrations'=>$registrations,
-        'checkins'=>array_sum(array_column($events,'DaCheckin')),'revenue'=>$revenue];
+    // Once per invoice, even if there are multiple tickets in the order.
+    // The current NTG booking workflow creates one event per invoice.
+    $revenueSql="SELECT COALESCE(SUM(h.TongTien),0) FROM hoadon h
+       WHERE h.TrangThaiThanhToan='DA_THANH_TOAN'
+       AND EXISTS (SELECT 1 FROM dangky d JOIN sukien s ON s.MaSuKien=d.MaSuKien
+                   WHERE d.MaHoaDon=h.MaHoaDon".$condition.")";
+    $revenue=(float)qtvQuery($revenueSql,$params)->fetchColumn();
+    return ['events'=>$events,'events_count'=>count($events),
+      'organizers'=>(int)qtvQuery('SELECT COUNT(*) FROM bantochuc')->fetchColumn(),
+      'users'=>(int)qtvQuery('SELECT COUNT(*) FROM nguoithamgia')->fetchColumn(),
+      'registrations'=>array_sum(array_column($events,'SoDangKy')),
+      'checkins'=>array_sum(array_column($events,'DaCheckin')),
+      'revenue'=>$revenue];
 }
