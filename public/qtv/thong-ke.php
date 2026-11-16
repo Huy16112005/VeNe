@@ -6,16 +6,11 @@ $from=(string)($_GET['from']??'');$to=(string)($_GET['to']??'');
 if($from!=='' && (!DateTimeImmutable::createFromFormat('!Y-m-d',$from)||DateTimeImmutable::createFromFormat('!Y-m-d',$from)->format('Y-m-d')!==$from))$from='';
 if($to!=='' && (!DateTimeImmutable::createFromFormat('!Y-m-d',$to)||DateTimeImmutable::createFromFormat('!Y-m-d',$to)->format('Y-m-d')!==$to))$to='';
 if($from!==''&&$to!==''&&$from>$to){$from='';$to='';}
-$stats=qtvStats($from?:null,$to?:null);
-$organizer=(int)($_GET['btc']??0);$category=(int)($_GET['loai']??0);
+$organizer=max(0,(int)($_GET['btc']??0));$category=max(0,(int)($_GET['loai']??0));
+$stats=qtvStats($from?:null,$to?:null,$organizer,$category);
 $organizers=qtvQuery('SELECT MaBanToChuc,TenBanToChuc FROM bantochuc ORDER BY TenBanToChuc')->fetchAll();
 $categories=qtvCategories();
 $filtered=$stats['events'];
-if($organizer || $category){
-    $ids=qtvQuery('SELECT s.MaSuKien FROM sukien s WHERE (?=0 OR s.MaBanToChuc=?) AND (?=0 OR s.MaLoaiSuKien=?)',[$organizer,$organizer,$category,$category])->fetchAll(PDO::FETCH_COLUMN);
-    $set=array_fill_keys(array_map('intval',$ids),true);
-    $filtered=array_values(array_filter($filtered,static fn($ev)=>isset($set[(int)$ev['MaSuKien']])));
-}
 $monthly=[];foreach($filtered as $ev){$key=substr((string)$ev['ThoiGianBatDau'],0,7);$monthly[$key]=($monthly[$key]??0)+(int)$ev['SoDangKy'];}ksort($monthly);$max=max(array_values($monthly)?:[1]);
 require __DIR__.'/../../app/views/partials/qtv/header.php';
 ?>
@@ -33,13 +28,13 @@ require __DIR__.'/../../app/views/partials/qtv/header.php';
 <button type="submit" class="qtv-button">Áp dụng</button>
 <a class="qtv-button secondary" href="<?=e(url('qtv/thong-ke.php'))?>">Xóa lọc</a>
 </form>
-<p class="qtv-muted">Số liệu tổng hợp bên dưới có lọc theo sự kiện. Doanh thu tổng thể chỉ áp dụng bộ lọc ngày (tránh cộng trùng đơn hàng).</p>
+<p class="qtv-muted">Doanh thu chỉ gồm các hóa đơn đã thanh toán, mỗi hóa đơn được tính một lần.</p>
 </section>
 <div class="qtv-kpi-grid">
 <div class="qtv-kpi"><span>TỔNG SỰ KIỆN</span><strong><?=count($filtered)?></strong></div>
 <div class="qtv-kpi"><span>BAN TỔ CHỨC</span><strong><?=$stats['organizers']?></strong></div>
 <div class="qtv-kpi"><span>LƯỢT ĐĂNG KÝ</span><strong><?=array_sum(array_column($filtered,'SoDangKy'))?></strong></div>
-<div class="qtv-kpi"><span>DOANH THU ĐÃ THANH TOÁN (BỘ LỌC NGÀY)</span><strong><?=e(money($stats['revenue']))?></strong></div>
+<div class="qtv-kpi"><span>DOANH THU ĐÃ THANH TOÁN</span><strong><?=e(money($stats['revenue']))?></strong></div>
 </div>
 <section class="qtv-panel"><h2>BIỂU ĐỒ LƯỢT ĐĂNG KÝ THEO THÁNG</h2>
 <?php if(!$monthly):?><p class="qtv-empty">Chưa có dữ liệu trong khoảng thời gian đã chọn.</p><?php else:?>
