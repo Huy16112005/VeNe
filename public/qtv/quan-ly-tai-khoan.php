@@ -34,7 +34,7 @@ require __DIR__.'/../../app/views/partials/qtv/header.php';
 <header class="qtv-page-heading"><div><h1>Quản lý tài khoản</h1><p>Tạo, tra cứu, đặt lại mật khẩu và xóa tài khoản chưa có dữ liệu liên quan.</p></div></header>
 <?php if($error):?><div class="qtv-alert error" role="alert"><?=e($error)?></div><?php endif;?>
 <?php if($notice):?><div class="qtv-alert success" role="status"><?=e($notice)?></div><?php endif;?>
-<div class="qtv-two-column qtv-account-layout">
+<div class="qtv-account-form-wrap">
 <section class="qtv-panel">
  <h2>TẠO TÀI KHOẢN</h2>
  <form class="qtv-form" method="post"><?=csrf_field()?><input type="hidden" name="action" value="create">
@@ -51,12 +51,7 @@ require __DIR__.'/../../app/views/partials/qtv/header.php';
  <button class="qtv-button" type="submit">＋ Thêm tài khoản</button>
  </form>
 </section>
-<section class="qtv-panel">
- <h2>QUY TẮC QUẢN LÝ</h2>
- <p class="qtv-muted">Mỗi tài khoản có một vai trò và một hồ sơ trong bảng tương ứng. Mật khẩu được băm bằng <code>password_hash()</code>.</p>
- <p class="qtv-muted">Không thể xóa BTC đã có sự kiện hoặc NTG đã đăng ký vé, để bảo vệ các dữ liệu liên quan. Không thể xóa chính tài khoản QTV đang sử dụng.</p>
- <p class="qtv-muted">Thay đổi vai trò trực tiếp của tài khoản hiện có không được hỗ trợ, để tránh sai lệch liên kết bảng hồ sơ.</p>
-</section>
+
 </div>
 <section class="qtv-panel">
 <h2>DANH SÁCH TÀI KHOẢN</h2>
