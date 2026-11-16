@@ -1,0 +1,23 @@
+name: PHP syntax checks
+
+on:
+  push:
+    branches: [qtv-auth-tich-hop]
+  pull_request:
+    branches: [ntg-01-kham-pha]
+
+jobs:
+  php-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, pdo_mysql
+      - name: Check every PHP file
+        run: |
+          set -e
+          find app public database -type f -name '*.php' -print0 | xargs -0 -n1 php -l
