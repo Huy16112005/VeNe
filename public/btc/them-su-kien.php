@@ -49,7 +49,7 @@ page_start($id?'Chỉnh sửa sự kiện':'Thêm sự kiện mới','events');
 <label class="full">Ảnh sơ đồ chỗ ngồi * (JPG, PNG hoặc WebP; tối đa 5 MB)
 <input type="file" name="seatmap" accept="image/jpeg,image/png,image/webp" <?= empty($originalEvent['AnhSoDoChonNgoi']) ? 'required' : '' ?>>
 </label>
-</div><div class="form-grid">
+</div><div class="form-grid event-basic-fields">
 <label>Tên sự kiện *<input name="TenSuKien" required maxlength="200" value="<?= e($event['TenSuKien']) ?>" placeholder="Nhập tên sự kiện"></label>
 <label>Loại sự kiện *<select name="MaLoaiSuKien" required><option value="">Chọn loại sự kiện</option><?php foreach($categories as $c): ?><option value="<?= (int)$c['MaLoaiSuKien'] ?>" <?= (string)$event['MaLoaiSuKien']===(string)$c['MaLoaiSuKien']?'selected':'' ?>><?= e($c['TenLoaiSuKien']) ?></option><?php endforeach; ?></select></label>
 <?php foreach(['ThoiGianBatDau'=>'Thời gian bắt đầu','ThoiGianKetThuc'=>'Thời gian kết thúc'] as $key=>$label): $dateValue=$timeLocked?$originalEvent[$key]:$event[$key]; ?><label><?= $label ?> *<input type="datetime-local" name="<?= $key ?>" required value="<?= e($dateValue?date('Y-m-d\TH:i',strtotime($dateValue)):'') ?>" <?= $timeLocked?'readonly':'' ?> <?php if($key==='ThoiGianBatDau' && !$timeLocked): ?>min="<?= $window['min']->format('Y-m-d\TH:i') ?>" max="<?= $window['max']->format('Y-m-d\TH:i') ?>"<?php endif; ?>></label><?php endforeach; ?>
