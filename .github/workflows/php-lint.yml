@@ -87,7 +87,7 @@ jobs:
           from pathlib import Path
           workflow=Path('.github/workflows/php-lint.yml')
           source=workflow.read_text()
-          workflow.write_text(source.split('  integrate-qtv-tran:\\n',1)[0].rstrip()+'\\n')
+          workflow.write_text(source.split('  integrate-qtv-tran:\n',1)[0].rstrip()+'\n')
           PY
           git add .github/workflows/php-lint.yml
           git diff --cached --stat
