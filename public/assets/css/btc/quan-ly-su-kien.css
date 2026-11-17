@@ -9,4 +9,4 @@
 .event-form .event-basic-fields{margin-top:40px}
 
 /* Không hiện ngày/giờ gợi ý của Safari khi trường datetime-local chưa chọn. */
-.event-form input[type="datetime-local"]:required:invalid:not(:focus)::-webkit-datetime-edit{color:transparent}
+.event-form input[type="datetime-local"][data-empty="1"]:not(:focus)::-webkit-datetime-edit{opacity:0}
