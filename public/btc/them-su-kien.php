@@ -1,13 +1,28 @@
 <?php
 require_once __DIR__ . '/../../app/core/bootstrap.php';
+require_once __DIR__ . '/../../app/core/EventImageUpload.php';
 $svc=service(); $id=isset($_GET['id'])?(int)$_GET['id']:null;
 $event=$id?$svc->event($id):['TenSuKien'=>'','MaLoaiSuKien'=>'','ThoiGianBatDau'=>'','ThoiGianKetThuc'=>'','SoVeToiDa'=>'','DiaDiemToChuc'=>'','NoiDungMoTa'=>'','CoMienPhi'=>'1'];
 $originalEvent=$event;$now=new DateTimeImmutable();$window=OrganizerService::startWindow($now);
 $timeLocked=$id && (new DateTimeImmutable($originalEvent['ThoiGianBatDau'])<=$now || (int)$originalEvent['TrangThaiSuKien']>0);
 $error='';$fieldErrors=[];
 if ($_SERVER['REQUEST_METHOD']==='POST') {
-    try { verify_csrf(); $saved=$svc->saveEvent($_POST,$id); flash($id?'Đã cập nhật sự kiện.':'Đã tạo sự kiện. Sự kiện đang chờ đăng tải và chưa công khai.'); redirect('btc/danh-sach-su-kien.php'); }
-    catch (DomainException $ex) { $error=$ex->getMessage(); $fieldErrors=$ex instanceof FormValidationException?$ex->errors():[]; $event=array_merge($event,$_POST); }
+    $upload = new EventImageUpload();
+    try {
+        verify_csrf();
+        $images = $upload->process($_FILES);
+        $saved = $svc->saveEvent($_POST, $id, $images);
+        flash($id?'Đã cập nhật sự kiện.':'Đã tạo sự kiện. Sự kiện đang chờ đăng tải và chưa công khai.');
+        redirect('btc/danh-sach-su-kien.php');
+    } catch (DomainException $ex) {
+        $upload->cleanup();
+        $error=$ex->getMessage();
+        $fieldErrors=$ex instanceof FormValidationException?$ex->errors():[];
+        $event=array_merge($event,$_POST);
+    } catch (Throwable $ex) {
+        $upload->cleanup();
+        throw $ex;
+    }
 }
 $categories=$svc->categories();
 page_start($id?'Chỉnh sửa sự kiện':'Thêm sự kiện mới','events');
@@ -15,7 +30,19 @@ page_start($id?'Chỉnh sửa sự kiện':'Thêm sự kiện mới','events');
 <section class="panel page-heading"><div><h1><?= $id?'Chỉnh sửa sự kiện':'Thêm sự kiện mới' ?></h1><p><?= $id?'Cập nhật thông tin và lịch tổ chức.':'Hoàn thiện thông tin, lưu bản nháp rồi đăng tải khi sẵn sàng.' ?></p></div><a class="button outline" href="<?= e(url('btc/danh-sach-su-kien.php')) ?>">Quay lại</a></section>
 <?php if ($error): ?><div class="notice error" role="alert"><?= e($error) ?></div><?php endif; ?>
 <?php if (!$categories): ?><div class="notice error">Chưa có loại sự kiện. Cần thêm danh mục vào bảng loaisukien trước khi tạo sự kiện.</div><?php endif; ?>
-<form class="panel event-form" method="post" id="event-form" data-server-now="<?= $now->getTimestamp()*1000 ?>" data-time-locked="<?= $timeLocked?'1':'0' ?>" data-server-errors="<?= e(json_encode($fieldErrors,JSON_UNESCAPED_UNICODE)) ?>"><?= csrf_field() ?><h2 class="section-title">THÔNG TIN SỰ KIỆN</h2><div class="form-grid">
+<form class="panel event-form" method="post" enctype="multipart/form-data" id="event-form" data-server-now="<?= $now->getTimestamp()*1000 ?>" data-time-locked="<?= $timeLocked?'1':'0' ?>" data-server-errors="<?= e(json_encode($fieldErrors,JSON_UNESCAPED_UNICODE)) ?>"><?= csrf_field() ?><h2 class="section-title">THÔNG TIN SỰ KIỆN</h2>
+<div class="form-grid">
+<label class="full">Ảnh poster sự kiện (JPG, PNG hoặc WebP; tối đa 5 MB)
+<input type="file" name="poster" accept="image/jpeg,image/png,image/webp">
+<span class="field-help">Poster hiển thị trên thẻ sự kiện và trang chi tiết. Bỏ trống để giữ ảnh cũ khi chỉnh sửa.</span>
+<?php if($id && !empty($event['AnhSuKien'])): ?><span class="field-help">Ảnh poster hiện tại: <?= e(basename($event['AnhSuKien'])) ?></span><?php endif; ?>
+</label>
+<label class="full">Ảnh sơ đồ chỗ ngồi (JPG, PNG hoặc WebP; tối đa 5 MB)
+<input type="file" name="seatmap" accept="image/jpeg,image/png,image/webp">
+<span class="field-help">Hiển thị trong chi tiết sự kiện để NTG tham khảo khu vực vé. Bỏ trống để giữ ảnh cũ.</span>
+<?php if($id && !empty($event['AnhSoDoChonNgoi'])): ?><span class="field-help">Ảnh sơ đồ hiện tại: <?= e(basename($event['AnhSoDoChonNgoi'])) ?></span><?php endif; ?>
+</label>
+</div><div class="form-grid">
 <label>Tên sự kiện *<input name="TenSuKien" required maxlength="200" value="<?= e($event['TenSuKien']) ?>" placeholder="Nhập tên sự kiện"></label>
 <label>Loại sự kiện *<select name="MaLoaiSuKien" required><option value="">Chọn loại sự kiện</option><?php foreach($categories as $c): ?><option value="<?= (int)$c['MaLoaiSuKien'] ?>" <?= (string)$event['MaLoaiSuKien']===(string)$c['MaLoaiSuKien']?'selected':'' ?>><?= e($c['TenLoaiSuKien']) ?></option><?php endforeach; ?></select></label>
 <?php foreach(['ThoiGianBatDau'=>'Thời gian bắt đầu','ThoiGianKetThuc'=>'Thời gian kết thúc'] as $key=>$label): $dateValue=$timeLocked?$originalEvent[$key]:$event[$key]; ?><label><?= $label ?> *<input type="datetime-local" name="<?= $key ?>" required value="<?= e($dateValue?date('Y-m-d\TH:i',strtotime($dateValue)):'') ?>" <?= $timeLocked?'readonly':'' ?> <?php if($key==='ThoiGianBatDau' && !$timeLocked): ?>min="<?= $window['min']->format('Y-m-d\TH:i') ?>" max="<?= $window['max']->format('Y-m-d\TH:i') ?>"<?php endif; ?>><span class="field-help"><?= $timeLocked?'Sự kiện đã/đang diễn ra, không thay đổi lịch.':($key==='ThoiGianBatDau'?'Chọn từ '.$window['min']->format('d/m/Y').' đến '.$window['max']->format('d/m/Y').' (3–180 ngày).':'Phải lớn hơn thời gian bắt đầu.') ?> Giờ Việt Nam (UTC+7).</span></label><?php endforeach; ?>
