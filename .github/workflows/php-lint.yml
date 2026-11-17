@@ -20,6 +20,6 @@ jobs:
       - name: Check every PHP file
         run: |
           set -e
-          find app public database tests -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+          find app public database tests scripts -type f -name '*.php' -print0 | xargs -0 -n1 php -l
       - name: SePay checkout smoke tests (no database or secrets)
         run: php tests/sepay-smoke.php
