@@ -219,7 +219,7 @@ final class OrganizerService
             $ticket=$rows[0];
             $info=['code'=>self::ticketCode((int)$ticket['MaVe']),'name'=>$ticket['TenNguoiThamGia'],'event'=>$event['TenSuKien'],'type'=>$ticket['TenLoaiVe'],'time'=>$ticket['ThoiGianCheckin']];
             if ((int)$ticket['TrangThaiCheckin']) return ['ok'=>false,'message'=>'Vé đã được check-in trước đó. Không ghi nhận lần hai.','ticket'=>$info,'checked'=>true];
-            if (!(int)$event['CoMienPhi'] && $ticket['TrangThaiThanhToan']!=='DA_THANH_TOAN') return ['ok'=>false,'message'=>'Vé chưa thanh toán, không thể check-in.','ticket'=>$info,'checked'=>false];
+            if ($ticket['TrangThaiThanhToan']!=='DA_THANH_TOAN') return ['ok'=>false,'message'=>'Vé chưa thanh toán, không thể check-in.','ticket'=>$info,'checked'=>false];
             $time=($this->clock)()->format('Y-m-d H:i:s');
             $changed=$this->query('UPDATE ve SET TrangThaiCheckin=1,ThoiGianCheckin=? WHERE MaVe=? AND MaSuKien=? AND TrangThaiCheckin=0',[$time,$ticket['MaVe'],$eventId])->rowCount();
             if ($changed!==1) throw new DomainException('Vé đã được check-in. Vui lòng kiểm tra lại.');
