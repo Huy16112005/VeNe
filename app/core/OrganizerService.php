@@ -159,7 +159,7 @@ final class OrganizerService
     }
     public function ticketTypes(int $event): array {
         $this->event($event);
-        return $this->query('SELECT l.*, (SELECT COUNT(*) FROM ve v WHERE v.MaLoaiVe=l.MaLoaiVe) AS DaPhatHanh FROM loaive l WHERE l.MaSuKien=? ORDER BY l.MaLoaiVe',[$event])->fetchAll();
+        return $this->query('SELECT l.*, (SELECT COUNT(*) FROM ve v JOIN dangky d ON d.MaVe=v.MaVe JOIN hoadon h ON h.MaHoaDon=d.MaHoaDon WHERE v.MaLoaiVe=l.MaLoaiVe AND h.TrangThaiThanhToan<>'DA_HUY') AS DaPhatHanh FROM loaive l WHERE l.MaSuKien=? ORDER BY l.MaLoaiVe',[$event])->fetchAll();
     }
     private function writeTicketType(int $eventId, array $data, ?int $id = null): void {
         $event = $this->event($eventId, true);
@@ -175,7 +175,7 @@ final class OrganizerService
         if ($id) {
             $old = $this->query('SELECT * FROM loaive WHERE MaLoaiVe=? AND MaSuKien=?',[$id,$eventId])->fetch();
             if (!$old) throw new DomainException('Loại vé không thuộc sự kiện này.');
-            $issued = (int)$this->query('SELECT COUNT(*) FROM ve WHERE MaLoaiVe=?',[$id])->fetchColumn();
+            $issued = (int)$this->query("SELECT COUNT(*) FROM ve v JOIN dangky d ON d.MaVe=v.MaVe JOIN hoadon h ON h.MaHoaDon=d.MaHoaDon WHERE v.MaLoaiVe=? AND h.TrangThaiThanhToan<>'DA_HUY'",[$id])->fetchColumn();
             if ($quantity < $issued) throw new DomainException('Số lượng vé không được nhỏ hơn số vé đã phát hành.');
             if ($issued && (float)$price !== (float)$old['GiaVe']) throw new DomainException('Không thể đổi giá loại vé đã phát hành để giữ đúng dữ liệu thanh toán.');
         }
@@ -191,14 +191,14 @@ final class OrganizerService
             if (self::status($event, ($this->clock)()) === 2) throw new DomainException('Sự kiện đã kết thúc, không thể thay đổi loại vé.');
             $type = $this->query('SELECT * FROM loaive WHERE MaLoaiVe=? AND MaSuKien=?',[$id,$eventId])->fetch();
             if (!$type) throw new DomainException('Không tìm thấy loại vé.');
-            if ($this->query('SELECT COUNT(*) FROM ve WHERE MaLoaiVe=?',[$id])->fetchColumn()) throw new DomainException('Loại vé đã phát hành, không thể xóa.');
+            if ($this->query("SELECT COUNT(*) FROM ve v JOIN dangky d ON d.MaVe=v.MaVe JOIN hoadon h ON h.MaHoaDon=d.MaHoaDon WHERE v.MaLoaiVe=? AND h.TrangThaiThanhToan<>'DA_HUY'",[$id])->fetchColumn()) throw new DomainException('Loại vé đã phát hành, không thể xóa.');
             if ((int)$event['DaDang'] && count($this->ticketTypes($eventId)) <= 1) throw new DomainException('Sự kiện công khai cần giữ ít nhất một loại vé.');
             $this->query('DELETE FROM loaive WHERE MaLoaiVe=? AND MaSuKien=?',[$id,$eventId]);
         });
     }
     public function registrations(int $event, array $filters = []): array {
         $this->event($event);
-        $rows = $this->query('SELECT d.*, n.TenNguoiThamGia,n.Email,n.SoDienThoai,v.TenVe,v.MaLoaiVe,v.MaQR,v.TrangThaiCheckin,v.ThoiGianCheckin,l.TenLoaiVe,l.GiaVe,h.TrangThaiThanhToan,h.TongTien FROM dangky d JOIN nguoithamgia n ON n.MaNguoiThamGia=d.MaNguoiThamGia JOIN ve v ON v.MaVe=d.MaVe AND v.MaSuKien=d.MaSuKien JOIN loaive l ON l.MaLoaiVe=v.MaLoaiVe JOIN hoadon h ON h.MaHoaDon=d.MaHoaDon WHERE d.MaSuKien=? ORDER BY d.ThoiGianDangKy DESC,d.MaDangKy DESC',[$event])->fetchAll();
+        $rows = $this->query('SELECT d.*, n.TenNguoiThamGia,n.Email,n.SoDienThoai,v.TenVe,v.MaLoaiVe,v.MaQR,v.TrangThaiCheckin,v.ThoiGianCheckin,l.TenLoaiVe,l.GiaVe,h.TrangThaiThanhToan,h.TongTien FROM dangky d JOIN nguoithamgia n ON n.MaNguoiThamGia=d.MaNguoiThamGia JOIN ve v ON v.MaVe=d.MaVe AND v.MaSuKien=d.MaSuKien JOIN loaive l ON l.MaLoaiVe=v.MaLoaiVe JOIN hoadon h ON h.MaHoaDon=d.MaHoaDon WHERE d.MaSuKien=? AND h.TrangThaiThanhToan<>'DA_HUY' ORDER BY d.ThoiGianDangKy DESC,d.MaDangKy DESC',[$event])->fetchAll();
         return array_values(array_filter($rows,function ($r) use ($filters) {
             $q=trim((string)($filters['q']??''));
             if ($q!=='' && mb_stripos(implode(' ',[$r['TenNguoiThamGia'],$r['Email'],$r['SoDienThoai'],self::ticketCode((int)$r['MaVe']),$r['TenVe']]),$q)===false) return false;
