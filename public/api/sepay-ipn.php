@@ -44,9 +44,10 @@ try {
     $pdo->rollBack();sepayReply(422,['success'=>false,'error'=>'Transaction amount mismatch']);
   }
   $transactionId=(string)($data['transaction']['transaction_id']??'');
-  if($transactionId==='' || strlen($transactionId)>100 || preg_match('/^[a-zA-Z0-9_.:-]+$/D',$transactionId)!==1){
+  if($transactionId==='' || strlen($transactionId)>94 || preg_match('/^[a-zA-Z0-9_.:-]+$/D',$transactionId)!==1){
     $pdo->rollBack();sepayReply(422,['success'=>false,'error'=>'Invalid transaction ID']);
   }
+  // hoadon.MaGiaoDich is VARCHAR(100): 6-byte prefix + up to 94-byte ID.
   $reference='SEPAY-'.$transactionId;
   if($existing['TrangThaiThanhToan']==='DA_THANH_TOAN'){
     // A completed invoice must not accept a different transaction on replay.
