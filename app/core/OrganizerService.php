@@ -191,7 +191,8 @@ final class OrganizerService
             if (self::status($event, ($this->clock)()) === 2) throw new DomainException('Sự kiện đã kết thúc, không thể thay đổi loại vé.');
             $type = $this->query('SELECT * FROM loaive WHERE MaLoaiVe=? AND MaSuKien=?',[$id,$eventId])->fetch();
             if (!$type) throw new DomainException('Không tìm thấy loại vé.');
-            if ($this->query("SELECT COUNT(*) FROM ve v JOIN dangky d ON d.MaVe=v.MaVe JOIN hoadon h ON h.MaHoaDon=d.MaHoaDon WHERE v.MaLoaiVe=? AND h.TrangThaiThanhToan<>'DA_HUY'",[$id])->fetchColumn()) throw new DomainException('Loại vé đã phát hành, không thể xóa.');
+            // Preserve historical canceled tickets and their invoice references as well.
+            if ($this->query('SELECT COUNT(*) FROM ve WHERE MaLoaiVe=?',[$id])->fetchColumn()) throw new DomainException('Loại vé đã phát hành, không thể xóa.');
             if ((int)$event['DaDang'] && count($this->ticketTypes($eventId)) <= 1) throw new DomainException('Sự kiện công khai cần giữ ít nhất một loại vé.');
             $this->query('DELETE FROM loaive WHERE MaLoaiVe=? AND MaSuKien=?',[$id,$eventId]);
         });
