@@ -8,12 +8,24 @@ function ntgMoney(float $amount): string {
     return number_format($amount, 0, ',', '.') . 'đ';
 }
 function ntgPerson(): ?array {
-    if (empty($_SESSION['ntg_account_id'])) return null;
-    $q = db()->prepare("SELECT n.*, a.TenDangNhap FROM nguoithamgia n
+    // account_id is authoritative for the unified login. Only fall back to the
+    // legacy NTG session when no unified account is present.
+    $accountId=(int)($_SESSION['account_id']??0);
+    $legacyId=(int)($_SESSION['ntg_account_id']??0);
+    if($accountId<=0)$accountId=$legacyId;
+    if($accountId<=0)return null;
+    $q=db()->prepare("SELECT n.*, a.TenDangNhap FROM nguoithamgia n
        JOIN taikhoandangnhap a ON a.MaTaiKhoan=n.MaTaiKhoan
        WHERE n.MaTaiKhoan=? AND a.VaiTro='NGUOI_THAM_GIA'");
-    $q->execute([(int)$_SESSION['ntg_account_id']]);
-    return $q->fetch() ?: null;
+    $q->execute([$accountId]);
+    $person=$q->fetch() ?: null;
+    if(!$person){
+        unset($_SESSION['ntg_account_id']);
+        return null;
+    }
+    $_SESSION['account_id']=$accountId;
+    $_SESSION['ntg_account_id']=$accountId;
+    return $person;
 }
 function ntgLoginRequired(): array {
     $me = ntgPerson();
