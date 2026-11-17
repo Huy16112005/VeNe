@@ -1,18 +1,6 @@
-<aside class="qtv-sidebar">
-<a class="qtv-brand" href="<?=e(url('qtv/tong-quan.php'))?>"><span>V</span> VéNè</a>
-<div class="qtv-role">QUẢN TRỊ VIÊN</div>
+<aside class="sidebar" id="sidebar"><a class="brand" href="<?= e(url('qtv/tong-quan.php')) ?>"><span class="brand-mark">V</span> VéNè</a><p class="role">QUẢN TRỊ VIÊN</p>
 <nav aria-label="Menu quản trị viên">
-<?php foreach ([
- ['overview','tong-quan.php','Tổng quan'],
- ['accounts','quan-ly-tai-khoan.php','Tài khoản'],
- ['categories','quan-ly-loai-su-kien.php','Loại sự kiện'],
- ['stats','thong-ke.php','Thống kê']
-] as [$key,$href,$label]): ?>
-<a class="qtv-nav-link <?=($qtvActive??'')===$key?'active':''?>" href="<?=e(url('qtv/'.$href))?>"
-<?=($qtvActive??'')===$key?'aria-current="page"':''?>><?=e($label)?></a>
-<?php endforeach;?>
-</nav>
-<form class="qtv-logout" method="post" action="<?=e(url('auth/dang-xuat.php'))?>">
-<?=csrf_field()?><button type="submit">Đăng xuất</button>
-</form>
-</aside>
+<?php foreach ([['overview', 'tong-quan.php', 'Tổng quan'], ['accounts', 'quan-ly-tai-khoan.php', 'Tài khoản'], ['types', 'quan-ly-loai-su-kien.php', 'Loại sự kiện'], ['stats', 'thong-ke.php', 'Thống kê']] as [$key, $href, $label]): ?>
+<a href="<?= e(url('qtv/' . $href)) ?>" class="nav-item <?= $active === $key ? 'active' : '' ?>" <?= $active === $key ? 'aria-current="page"' : '' ?>><?= e($label) ?></a>
+<?php endforeach; ?></nav>
+<form class="logout" action="<?= e(url('auth/dang-xuat.php')) ?>" method="post"><?= csrf_field() ?><button type="submit">Đăng xuất</button></form></aside>

@@ -1,86 +1,101 @@
 <?php
-declare(strict_types=1);
-require_once __DIR__.'/../../app/core/AdminService.php';
-$qtvAccount=qtv();$qtvTitle='Quản lý tài khoản';$qtvActive='accounts';
-$error='';$notice='';
-if($_SERVER['REQUEST_METHOD']==='POST'){
-    try{
-        verify_csrf();
-        $action=(string)($_POST['action']??'');
-        if($action==='create'){
-            qtvCreateAccount($_POST);
-            $notice='Đã tạo tài khoản và hồ sơ tương ứng thành công.';
-        }elseif($action==='reset'){
-            qtvResetPassword((int)($_POST['id']??0),(string)($_POST['new_password']??''));
-            $notice='Đã đặt lại mật khẩu.';
-        }elseif($action==='delete'){
-            qtvDeleteAccount((int)($_POST['id']??0));
-            $notice='Đã xóa tài khoản chưa có dữ liệu liên quan.';
-        }else throw new DomainException('Thao tác không hợp lệ.');
-    }catch(DomainException $ex){$error=$ex->getMessage();}
-    catch(PDOException $ex){
-        if($ex->getCode()==='23000')$error='Tên đăng nhập hoặc email đã được sử dụng, hoặc tài khoản có dữ liệu ràng buộc.';
-        else{error_log((string)$ex);$error='Có lỗi khi cập nhật tài khoản.';}
-    }
-}
-$accounts=qtvAccounts();
-$q=trim((string)($_GET['q']??''));
-if($q!=='' && mb_strlen($q)<=100)$accounts=array_values(array_filter($accounts,static fn($a)=>mb_stripos($a['TenDangNhap'].' '.$a['TenHienThi'].' '.$a['Email'],$q)!==false));
-$role=(string)($_GET['role']??'');
-if(in_array($role,['QUAN_TRI_VIEN','BAN_TO_CHUC','NGUOI_THAM_GIA'],true))
-    $accounts=array_values(array_filter($accounts,static fn($a)=>$a['VaiTro']===$role));
-require __DIR__.'/../../app/views/partials/qtv/header.php';
-?>
-<header class="qtv-page-heading"><div><h1>Quản lý tài khoản</h1><p>Tạo, tra cứu, đặt lại mật khẩu và xóa tài khoản chưa có dữ liệu liên quan.</p></div></header>
-<?php if($error):?><div class="qtv-alert error" role="alert"><?=e($error)?></div><?php endif;?>
-<?php if($notice):?><div class="qtv-alert success" role="status"><?=e($notice)?></div><?php endif;?>
-<div class="qtv-account-form-wrap">
-<section class="qtv-panel">
- <h2>TẠO TÀI KHOẢN</h2>
- <form class="qtv-form" method="post"><?=csrf_field()?><input type="hidden" name="action" value="create">
- <label>Tên đăng nhập<input name="username" placeholder="Ví dụ: btc_moi" required pattern="[a-zA-Z0-9_.]{4,100}" maxlength="100"></label>
- <label>Vai trò<select name="role" required>
-   <option value="BAN_TO_CHUC">Ban tổ chức</option>
-   <option value="NGUOI_THAM_GIA">Người tham gia</option>
-   <option value="QUAN_TRI_VIEN">Quản trị viên</option>
- </select></label>
- <label>Tên hiển thị<input name="name" required maxlength="150" placeholder="Họ tên / Tên ban tổ chức"></label>
- <label>Email (bắt buộc với BTC/NTG)<input type="email" name="email" maxlength="150"></label>
- <label>Số điện thoại<input name="phone" maxlength="20"></label>
- <label>Mật khẩu ban đầu<input type="password" name="password" required minlength="8" maxlength="72" autocomplete="new-password"></label>
- <button class="qtv-button" type="submit">＋ Thêm tài khoản</button>
- </form>
-</section>
+require_once __DIR__ . '/../../app/core/QtvTranBridge.php';
+$admin = require_login(ROLE_ADMIN);
+$svc = new AdminService(db(), (int)$admin['MaTaiKhoan']);
 
-</div>
-<section class="qtv-panel">
-<h2>DANH SÁCH TÀI KHOẢN</h2>
-<form method="get" class="qtv-filters">
-<input type="search" name="q" placeholder="Tìm tên đăng nhập, tên hoặc email" value="<?=e($q)?>">
-<select name="role"><option value="">Tất cả vai trò</option>
-<?php foreach(['QUAN_TRI_VIEN'=>'Quản trị viên','BAN_TO_CHUC'=>'Ban tổ chức','NGUOI_THAM_GIA'=>'Người tham gia'] as $value=>$label):?>
-<option value="<?=e($value)?>" <?=$role===$value?'selected':''?>><?=e($label)?></option><?php endforeach;?>
-</select><button class="qtv-button" type="submit">Lọc</button>
-<a class="qtv-button secondary" href="<?=e(url('qtv/quan-ly-tai-khoan.php'))?>">Đặt lại</a></form>
-<div class="qtv-table-wrap"><table class="qtv-table">
-<thead><tr><th>ID</th><th>Tài khoản</th><th>Vai trò</th><th>Tên hiển thị</th><th>Email</th><th>Hành động</th></tr></thead>
-<tbody><?php foreach($accounts as $a):$id=(int)$a['MaTaiKhoan'];?>
-<tr><td><?=$id?></td><td><strong><?=e($a['TenDangNhap'])?></strong></td>
-<td><?=e(['QUAN_TRI_VIEN'=>'QTV','BAN_TO_CHUC'=>'BTC','NGUOI_THAM_GIA'=>'NTG'][$a['VaiTro']]??$a['VaiTro'])?></td>
-<td><?=e($a['TenHienThi'])?></td><td><?=e($a['Email'])?></td>
-<td><div class="qtv-actions">
-<details><summary>Đổi mật khẩu</summary>
-<form method="post" class="qtv-inline-form"><?=csrf_field()?>
-<input type="hidden" name="action" value="reset"><input type="hidden" name="id" value="<?=$id?>">
-<label class="sr-only" for="pwd-<?=$id?>">Mật khẩu mới</label>
-<input id="pwd-<?=$id?>" type="password" name="new_password" minlength="8" maxlength="72" required placeholder="Mật khẩu mới">
-<button type="submit" class="qtv-button small">Lưu</button></form></details>
-<?php if($id!==(int)$qtvAccount['MaTaiKhoan']):?>
-<form method="post" onsubmit="return confirm('Bạn chắc chắn muốn xóa tài khoản này?');">
-<?=csrf_field()?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?=$id?>">
-<button type="submit" class="qtv-button small danger">Xóa</button></form>
-<?php endif;?></div></td></tr>
-<?php endforeach;?>
-<?php if(!$accounts):?><tr><td colspan="6" class="qtv-empty">Không có tài khoản phù hợp.</td></tr><?php endif;?>
-</tbody></table></div></section>
-<?php require __DIR__.'/../../app/views/partials/qtv/footer.php'; ?>
+$createError = '';
+$old = ['role' => ROLE_ORGANIZER, 'username' => '', 'name' => '', 'email' => '', 'phone' => ''];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = $_POST['action'] ?? '';
+    try {
+        verify_csrf();
+        if ($action === 'create') {
+            foreach ($old as $key => $_) $old[$key] = trim((string)($_POST[$key] ?? ''));
+            $svc->createAccount($old + ['password' => (string)($_POST['password'] ?? '')]);
+            flash('Đã tạo tài khoản ' . $old['username'] . '.');
+        } elseif ($action === 'reset') {
+            $svc->resetPassword((int)($_POST['id'] ?? 0), (string)($_POST['password'] ?? ''));
+            flash('Đã đặt lại mật khẩu.');
+        } elseif ($action === 'delete') {
+            $svc->deleteAccount((int)($_POST['id'] ?? 0));
+            flash('Đã xóa tài khoản.');
+        } else {
+            throw new DomainException('Thao tác không hợp lệ.');
+        }
+    } catch (DomainException $ex) {
+        if ($action === 'create') $createError = $ex->getMessage(); // giữ lại dữ liệu đã nhập
+        else flash($ex->getMessage(), 'error');
+    }
+    if (!$createError) redirect('qtv/quan-ly-tai-khoan.php');
+}
+
+$filters = ['q' => $_GET['q'] ?? '', 'role' => $_GET['role'] ?? ''];
+$accounts = $svc->accounts($filters);
+$roleBadge = [ROLE_ADMIN => 'purple', ROLE_ORGANIZER => 'warning', ROLE_ATTENDEE => 'success'];
+qtv_page_start('Quản lý tài khoản', 'accounts', ['assets/css/qtv/quan-ly-tai-khoan.css']);
+?>
+<section class="panel page-heading"><div><h1>Quản lý tài khoản</h1><p>Cấp tài khoản ban tổ chức, quản trị viên và quản lý người dùng hệ thống.</p></div></section>
+
+<details class="panel create-panel" <?= $createError ? 'open' : '' ?>>
+  <summary class="section-title">＋ THÊM TÀI KHOẢN</summary>
+  <?php if ($createError): ?><p class="notice error" role="alert"><?= e($createError) ?></p><?php endif; ?>
+  <form method="post" class="form-grid" id="create-account-form">
+    <?= csrf_field() ?><input type="hidden" name="action" value="create">
+    <label>Vai trò
+      <select name="role" id="create-role">
+        <option value="<?= ROLE_ORGANIZER ?>" <?= $old['role'] === ROLE_ORGANIZER ? 'selected' : '' ?>>Ban tổ chức</option>
+        <option value="<?= ROLE_ADMIN ?>" <?= $old['role'] === ROLE_ADMIN ? 'selected' : '' ?>>Quản trị viên</option>
+      </select>
+    </label>
+    <label>Tên đăng nhập<input name="username" required minlength="4" maxlength="50" value="<?= e($old['username']) ?>"></label>
+    <label>Mật khẩu ban đầu<input type="password" name="password" required minlength="8" maxlength="72" autocomplete="new-password"><span class="field-help">Ít nhất 8 ký tự, gồm cả chữ và số.</span></label>
+    <label data-organizer-only>Tên ban tổ chức<input name="name" maxlength="150" value="<?= e($old['name']) ?>"></label>
+    <label data-organizer-only>Email<input type="email" name="email" maxlength="150" value="<?= e($old['email']) ?>"></label>
+    <label data-organizer-only>Số điện thoại<input name="phone" maxlength="15" value="<?= e($old['phone']) ?>"></label>
+    <div class="form-actions full"><button>Tạo tài khoản</button></div>
+  </form>
+</details>
+
+<form class="panel filters" method="get">
+  <label class="search"><span>Tìm kiếm</span><input name="q" value="<?= e($filters['q']) ?>" placeholder="Tên đăng nhập, họ tên hoặc email..."></label>
+  <label><span>Vai trò</span>
+    <select name="role"><option value="">Tất cả vai trò</option>
+    <?php foreach ([ROLE_ADMIN, ROLE_ORGANIZER, ROLE_ATTENDEE] as $r): ?><option value="<?= $r ?>" <?= $filters['role'] === $r ? 'selected' : '' ?>><?= e(role_label($r)) ?></option><?php endforeach; ?></select>
+  </label>
+  <button>Lọc</button><a class="button outline" href="<?= e(url('qtv/quan-ly-tai-khoan.php')) ?>">Đặt lại</a>
+</form>
+
+<section class="panel">
+  <h2 class="section-title">DANH SÁCH TÀI KHOẢN <span class="count"><?= count($accounts) ?> tài khoản</span></h2>
+  <?php if (!$accounts): ?><div class="empty"><strong>Không có tài khoản phù hợp</strong>Thử thay đổi từ khóa hoặc bộ lọc.</div>
+  <?php else: ?>
+  <div class="table-wrap"><table><thead><tr><th>Tài khoản</th><th>Họ tên</th><th>Liên hệ</th><th>Vai trò</th><th>Thao tác</th></tr></thead><tbody>
+  <?php foreach ($accounts as $acc): $id = (int)$acc['MaTaiKhoan']; $self = $id === (int)$admin['MaTaiKhoan']; ?>
+    <tr>
+      <td><span class="event-name"><?= e($acc['TenDangNhap']) ?></span><?php if ($self): ?><small>(Bạn)</small><?php endif; ?></td>
+      <td><?= e($acc['HoTen'] ?: '—') ?></td>
+      <td><?= e($acc['Email'] ?: '—') ?><small><?= e($acc['SoDienThoai'] ?: '') ?></small></td>
+      <td><span class="badge <?= $roleBadge[$acc['VaiTro']] ?? 'neutral' ?>"><?= e(role_label($acc['VaiTro'])) ?></span></td>
+      <td><div class="actions">
+        <button type="button" class="small outline" data-dialog-open="reset-password" data-fill="<?= e(json_encode(['id' => $id], JSON_UNESCAPED_UNICODE)) ?>" data-title="<?= e($acc['TenDangNhap']) ?>">Đặt lại mật khẩu</button>
+        <form method="post" data-confirm="<?= e('Xóa tài khoản “' . $acc['TenDangNhap'] . '”? Hành động này không thể hoàn tác.') ?>">
+          <?= csrf_field() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?= $id ?>">
+          <button class="small danger" <?= $self ? 'disabled' : '' ?> title="<?= $self ? 'Không thể xóa tài khoản đang đăng nhập' : 'Xóa tài khoản' ?>">Xóa</button>
+        </form>
+      </div></td>
+    </tr>
+  <?php endforeach; ?></tbody></table></div>
+  <?php endif; ?>
+</section>
+<p class="hint">Không thể xóa ban tổ chức đã tạo sự kiện, người tham gia đã đăng ký vé, hoặc quản trị viên cuối cùng.</p>
+
+<dialog id="reset-password"><h2>Đặt lại mật khẩu</h2><p class="hint dialog-subject"></p>
+  <form method="post">
+    <?= csrf_field() ?><input type="hidden" name="action" value="reset"><input type="hidden" name="id" value="0">
+    <label>Mật khẩu mới<input type="password" name="password" required minlength="8" maxlength="72" autocomplete="new-password"></label>
+    <div class="dialog-actions"><button type="button" class="secondary" data-dialog-close>Hủy</button><button>Đặt lại</button></div>
+  </form>
+</dialog>
+<script src="<?= e(url('assets/js/qtv/quan-ly-tai-khoan.js')) ?>" defer></script>
+<?php qtv_page_end(); ?>

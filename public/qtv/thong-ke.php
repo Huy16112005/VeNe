@@ -1,50 +1,36 @@
 <?php
-declare(strict_types=1);
-require_once __DIR__.'/../../app/core/AdminService.php';
-$qtvAccount=qtv();$qtvTitle='Thống kê';$qtvActive='stats';
-$from=(string)($_GET['from']??'');$to=(string)($_GET['to']??'');
-if($from!=='' && (!DateTimeImmutable::createFromFormat('!Y-m-d',$from)||DateTimeImmutable::createFromFormat('!Y-m-d',$from)->format('Y-m-d')!==$from))$from='';
-if($to!=='' && (!DateTimeImmutable::createFromFormat('!Y-m-d',$to)||DateTimeImmutable::createFromFormat('!Y-m-d',$to)->format('Y-m-d')!==$to))$to='';
-if($from!==''&&$to!==''&&$from>$to){$from='';$to='';}
-$organizer=max(0,(int)($_GET['btc']??0));$category=max(0,(int)($_GET['loai']??0));
-$stats=qtvStats($from?:null,$to?:null,$organizer,$category);
-$organizers=qtvQuery('SELECT MaBanToChuc,TenBanToChuc FROM bantochuc ORDER BY TenBanToChuc')->fetchAll();
-$categories=qtvCategories();
-$filtered=$stats['events'];
-$monthly=[];foreach($filtered as $ev){$key=substr((string)$ev['ThoiGianBatDau'],0,7);$monthly[$key]=($monthly[$key]??0)+(int)$ev['SoDangKy'];}ksort($monthly);$max=max(array_values($monthly)?:[1]);
-require __DIR__.'/../../app/views/partials/qtv/header.php';
+require_once __DIR__ . '/../../app/core/QtvTranBridge.php';
+$admin = require_login(ROLE_ADMIN);
+$svc = new AdminService(db(), (int)$admin['MaTaiKhoan']);
+$s = $svc->statistics();
+$maxType = max(1, ...array_map(fn($r) => (int)$r['SoLuong'], $s['byType'] ?: [['SoLuong' => 0]]));
+$totalEvents = array_sum(array_map('intval', $s['byStatus']));
+$checkinRate = $s['tickets'] > 0 ? round($s['checkedIn'] / $s['tickets'] * 100) : 0;
+qtv_page_start('Thống kê', 'stats', ['assets/css/qtv/thong-ke.css']);
 ?>
-<header class="qtv-page-heading"><div><h1>Thống kê & Báo cáo</h1><p>Theo dõi các sự kiện, lượt đăng ký và doanh thu thanh toán trên nền tảng.</p></div></header>
-<section class="qtv-panel"><h2>BỘ LỌC BÁO CÁO</h2>
-<form class="qtv-filters" method="get">
-<label>Từ ngày<input type="date" name="from" value="<?=e($from)?>"></label>
-<label>Đến ngày<input type="date" name="to" value="<?=e($to)?>"></label>
-<label>Ban tổ chức<select name="btc"><option value="0">Tất cả BTC</option>
-<?php foreach($organizers as $org):?><option value="<?=(int)$org['MaBanToChuc']?>" <?=$organizer===(int)$org['MaBanToChuc']?'selected':''?>><?=e($org['TenBanToChuc'])?></option><?php endforeach;?>
-</select></label>
-<label>Loại sự kiện<select name="loai"><option value="0">Tất cả loại</option>
-<?php foreach($categories as $c):?><option value="<?=(int)$c['MaLoaiSuKien']?>" <?=$category===(int)$c['MaLoaiSuKien']?'selected':''?>><?=e($c['TenLoaiSuKien'])?></option><?php endforeach;?>
-</select></label>
-<button type="submit" class="qtv-button">Áp dụng</button>
-<a class="qtv-button secondary" href="<?=e(url('qtv/thong-ke.php'))?>">Xóa lọc</a>
-</form>
-<p class="qtv-muted">Doanh thu chỉ gồm các hóa đơn đã thanh toán, mỗi hóa đơn được tính một lần.</p>
-</section>
-<div class="qtv-kpi-grid">
-<div class="qtv-kpi"><span>TỔNG SỰ KIỆN</span><strong><?=count($filtered)?></strong></div>
-<div class="qtv-kpi"><span>BAN TỔ CHỨC</span><strong><?=$stats['organizers']?></strong></div>
-<div class="qtv-kpi"><span>LƯỢT ĐĂNG KÝ</span><strong><?=array_sum(array_column($filtered,'SoDangKy'))?></strong></div>
-<div class="qtv-kpi"><span>DOANH THU ĐÃ THANH TOÁN</span><strong><?=e(money($stats['revenue']))?></strong></div>
+<section class="panel page-heading"><div><h1>Thống kê hệ thống</h1><p>Số liệu tổng hợp về sự kiện, vé và đăng ký.</p></div></section>
+
+<div class="summary-grid">
+  <?php foreach ([0, 1, 2] as $st): ?>
+  <div class="stat"><div class="stat-label"><?= e(AdminService::eventStatusLabel($st)) ?></div><div class="stat-value"><?= (int)($s['byStatus'][$st] ?? 0) ?></div><div class="stat-note">trên tổng <?= $totalEvents ?> sự kiện</div></div>
+  <?php endforeach; ?>
+  <div class="stat"><div class="stat-label">Tỷ lệ check-in</div><div class="stat-value"><?= $checkinRate ?>%</div><div class="stat-note"><?= (int)$s['checkedIn'] ?> / <?= (int)$s['tickets'] ?> vé đã phát hành</div></div>
 </div>
-<section class="qtv-panel"><h2>BIỂU ĐỒ LƯỢT ĐĂNG KÝ THEO THÁNG</h2>
-<?php if(!$monthly):?><p class="qtv-empty">Chưa có dữ liệu trong khoảng thời gian đã chọn.</p><?php else:?>
-<div class="qtv-bars"><?php foreach($monthly as $month=>$count):?>
- <div class="qtv-bar-row"><span><?=e($month)?></span><div class="qtv-bar-track"><div style="width:<?=round($count/max(1,$max)*100,1)?>%"></div></div><strong><?=$count?></strong></div>
-<?php endforeach;?></div><?php endif;?>
-</section>
-<section class="qtv-panel"><h2>BẢNG SỐ LIỆU THEO BỘ LỌC</h2>
-<div class="qtv-table-wrap"><table class="qtv-table"><thead><tr><th>Sự kiện</th><th>Ban tổ chức</th><th>Loại</th><th>Thời gian</th><th>Lượt đăng ký</th><th>Check-in</th></tr></thead>
-<tbody><?php foreach($filtered as $ev):?><tr>
-<td><?=e($ev['TenSuKien'])?></td><td><?=e($ev['TenBanToChuc'])?></td><td><?=e($ev['TenLoaiSuKien'])?></td><td><?=e(date_vi($ev['ThoiGianBatDau']))?></td><td><?=(int)$ev['SoDangKy']?></td><td><?=(int)$ev['DaCheckin']?></td>
-</tr><?php endforeach;?><?php if(!$filtered):?><tr><td colspan="6" class="qtv-empty">Không có dữ liệu phù hợp.</td></tr><?php endif;?></tbody></table></div></section>
-<?php require __DIR__.'/../../app/views/partials/qtv/footer.php'; ?>
+
+<div class="two-col">
+  <section class="panel">
+    <h2 class="section-title">SỰ KIỆN THEO LOẠI</h2>
+    <?php if (!$s['byType']): ?><div class="empty">Chưa có dữ liệu.</div><?php endif; ?>
+    <?php foreach ($s['byType'] as $row): $n = (int)$row['SoLuong']; ?>
+      <div class="hbar"><span class="hbar-label"><?= e($row['Ten']) ?></span><span class="hbar-track"><span class="hbar-fill" style="width:<?= round($n / $maxType * 100) ?>%"></span></span><b><?= $n ?></b></div>
+    <?php endforeach; ?>
+  </section>
+  <section class="panel">
+    <h2 class="section-title">TOP SỰ KIỆN NHIỀU ĐĂNG KÝ</h2>
+    <?php if (!$s['topEvents']): ?><div class="empty">Chưa có dữ liệu.</div><?php else: ?>
+    <div class="table-wrap"><table><thead><tr><th>Sự kiện</th><th>Đăng ký</th></tr></thead><tbody>
+    <?php foreach ($s['topEvents'] as $ev): ?><tr><td><span class="event-name"><?= e($ev['TenSuKien']) ?></span></td><td><span class="badge purple"><?= (int)$ev['SoDangKy'] ?></span></td></tr><?php endforeach; ?>
+    </tbody></table></div><?php endif; ?>
+  </section>
+</div>
+<?php qtv_page_end(); ?>

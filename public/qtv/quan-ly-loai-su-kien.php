@@ -1,61 +1,73 @@
 <?php
-declare(strict_types=1);
-require_once __DIR__.'/../../app/core/AdminService.php';
-$qtvAccount=qtv();$qtvTitle='Quản lý loại sự kiện';$qtvActive='categories';
-$error='';$notice='';
-if($_SERVER['REQUEST_METHOD']==='POST'){
-    try{
+require_once __DIR__ . '/../../app/core/QtvTranBridge.php';
+$admin = require_login(ROLE_ADMIN);
+$svc = new AdminService(db(), (int)$admin['MaTaiKhoan']);
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    try {
         verify_csrf();
-        $action=(string)($_POST['action']??'');
-        $id=(int)($_POST['id']??0);
-        if($action==='save'){
-            qtvSaveCategory($id,$_POST);$notice=$id?'Đã cập nhật loại sự kiện.':'Đã thêm loại sự kiện.';
-        }elseif($action==='delete'){
-            qtvDeleteCategory($id);$notice='Đã xóa loại sự kiện.';
-        }else throw new DomainException('Thao tác không hợp lệ.');
-    }catch(DomainException $ex){$error=$ex->getMessage();}
-    catch(PDOException $ex){error_log((string)$ex);$error='Không thể cập nhật loại sự kiện. Kiểm tra tên hoặc ràng buộc dữ liệu.';}
+        $action = $_POST['action'] ?? '';
+        if ($action === 'save') {
+            $id = (int)($_POST['id'] ?? 0);
+            $svc->saveEventType($id, (string)($_POST['name'] ?? ''), (string)($_POST['description'] ?? ''));
+            flash($id ? 'Đã cập nhật loại sự kiện.' : 'Đã thêm loại sự kiện mới.');
+        } elseif ($action === 'delete') {
+            $svc->deleteEventType((int)($_POST['id'] ?? 0));
+            flash('Đã xóa loại sự kiện.');
+        } else {
+            throw new DomainException('Thao tác không hợp lệ.');
+        }
+    } catch (DomainException $ex) {
+        flash($ex->getMessage(), 'error');
+    }
+    redirect('qtv/quan-ly-loai-su-kien.php');
 }
-$categories=qtvCategories();
-require __DIR__.'/../../app/views/partials/qtv/header.php';
+
+$types = $svc->eventTypes();
+qtv_page_start('Quản lý loại sự kiện', 'types');
 ?>
-<header class="qtv-page-heading"><div><h1>Quản lý loại sự kiện</h1>
-<p>Thêm, chỉnh sửa và quản lý danh mục sự kiện được BTC sử dụng.</p></div></header>
-<?php if($error):?><div class="qtv-alert error" role="alert"><?=e($error)?></div><?php endif;?>
-<?php if($notice):?><div class="qtv-alert success" role="status"><?=e($notice)?></div><?php endif;?>
-<section class="qtv-panel">
-<h2>THÊM LOẠI SỰ KIỆN</h2>
-<form method="post" class="qtv-filters"><?=csrf_field()?>
-<input type="hidden" name="action" value="save">
-<input name="name" required maxlength="150" placeholder="Tên loại sự kiện">
-<input name="description" maxlength="2000" placeholder="Mô tả (không bắt buộc)">
-<button type="submit" class="qtv-button">＋ Thêm loại sự kiện</button></form>
+<section class="panel page-heading"><div><h1>Quản lý loại sự kiện</h1><p>Phân loại sự kiện để người tham gia dễ tìm kiếm.</p></div></section>
+
+<section class="panel">
+  <h2 class="section-title">THÊM LOẠI SỰ KIỆN</h2>
+  <form method="post" class="form-grid">
+    <?= csrf_field() ?><input type="hidden" name="action" value="save"><input type="hidden" name="id" value="0">
+    <label>Tên loại sự kiện<input name="name" required maxlength="150" placeholder="VD: Âm nhạc"></label>
+    <label>Mô tả <small class="muted">(không bắt buộc)</small><input name="description" maxlength="1000" placeholder="Mô tả ngắn"></label>
+    <div class="form-actions full"><button>＋ Thêm loại sự kiện</button></div>
+  </form>
 </section>
-<section class="qtv-panel">
-<h2>DANH SÁCH LOẠI SỰ KIỆN</h2>
-<div class="qtv-table-wrap"><table class="qtv-table">
-<thead><tr><th>Mã loại</th><th>Tên loại sự kiện</th><th>Mô tả</th><th>Số sự kiện</th><th>Thao tác</th></tr></thead>
-<tbody>
-<?php foreach($categories as $c):$id=(int)$c['MaLoaiSuKien'];?>
-<tr>
-<td><?=$id?></td><td><strong><?=e($c['TenLoaiSuKien'])?></strong></td><td><?=e($c['MoTa'])?></td>
-<td><?=(int)$c['SoSuKien']?></td>
-<td><div class="qtv-actions">
- <details><summary>Chỉnh sửa</summary>
- <form method="post" class="qtv-inline-form"><?=csrf_field()?>
- <input type="hidden" name="action" value="save"><input type="hidden" name="id" value="<?=$id?>">
- <label class="sr-only" for="cat-<?=$id?>">Tên loại sự kiện</label>
- <input id="cat-<?=$id?>" name="name" required maxlength="150" value="<?=e($c['TenLoaiSuKien'])?>">
- <label class="sr-only" for="desc-<?=$id?>">Mô tả</label>
- <textarea id="desc-<?=$id?>" name="description" maxlength="2000" rows="2"><?=e($c['MoTa'])?></textarea>
- <button type="submit" class="qtv-button small">Lưu</button></form></details>
- <?php if(!(int)$c['SoSuKien']):?>
- <form method="post" onsubmit="return confirm('Xóa loại sự kiện này?');">
- <?=csrf_field()?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?=$id?>">
- <button type="submit" class="qtv-button small danger">Xóa</button></form>
- <?php endif;?>
- </div></td></tr>
-<?php endforeach;?>
-<?php if(!$categories):?><tr><td colspan="5" class="qtv-empty">Chưa có loại sự kiện.</td></tr><?php endif;?>
-</tbody></table></div></section>
-<?php require __DIR__.'/../../app/views/partials/qtv/footer.php'; ?>
+
+<section class="panel">
+  <h2 class="section-title">DANH SÁCH LOẠI SỰ KIỆN <span class="count"><?= count($types) ?> loại</span></h2>
+  <?php if (!$types): ?><div class="empty"><strong>Chưa có loại sự kiện nào</strong>Hãy thêm loại đầu tiên ở phía trên.</div>
+  <?php else: ?>
+  <div class="table-wrap"><table><thead><tr><th>#</th><th>Tên loại</th><th>Mô tả</th><th>Số sự kiện</th><th>Thao tác</th></tr></thead><tbody>
+  <?php foreach ($types as $type): $id = (int)$type['MaLoaiSuKien']; $used = (int)$type['SoSuKien']; ?>
+    <tr>
+      <td><?= $id ?></td>
+      <td><span class="event-name"><?= e($type['TenLoaiSuKien']) ?></span></td>
+      <td class="muted"><?= e($type['MoTa'] ?: '—') ?></td>
+      <td><span class="badge <?= $used ? 'purple' : 'neutral' ?>"><?= $used ?> sự kiện</span></td>
+      <td><div class="actions">
+        <button type="button" class="small outline" data-dialog-open="edit-type" data-fill="<?= e(json_encode(['id' => $id, 'name' => $type['TenLoaiSuKien'], 'description' => $type['MoTa'] ?? ''], JSON_UNESCAPED_UNICODE)) ?>">Sửa</button>
+        <form method="post" data-confirm="<?= e('Xóa loại sự kiện “' . $type['TenLoaiSuKien'] . '”?') ?>">
+          <?= csrf_field() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?= $id ?>">
+          <button class="small danger" <?= $used ? 'disabled' : '' ?> title="<?= $used ? 'Đã có sự kiện thuộc loại này nên không thể xóa' : 'Xóa loại sự kiện' ?>">Xóa</button>
+        </form>
+      </div></td>
+    </tr>
+  <?php endforeach; ?></tbody></table></div>
+  <?php endif; ?>
+</section>
+<p class="hint">Loại sự kiện đang có sự kiện sử dụng sẽ không thể xóa.</p>
+
+<dialog id="edit-type"><h2>Sửa loại sự kiện</h2>
+  <form method="post">
+    <?= csrf_field() ?><input type="hidden" name="action" value="save"><input type="hidden" name="id" value="0">
+    <label>Tên loại sự kiện<input name="name" required maxlength="150"></label>
+    <label>Mô tả<textarea name="description" maxlength="1000"></textarea></label>
+    <div class="dialog-actions"><button type="button" class="secondary" data-dialog-close>Hủy</button><button>Lưu thay đổi</button></div>
+  </form>
+</dialog>
+<?php qtv_page_end(); ?>
