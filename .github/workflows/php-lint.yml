@@ -83,14 +83,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- app/core/QtvTranAdminService.php app/core/QtvTranAuth.php app/core/QtvTranBridge.php app/views/partials/qtv/header.php app/views/partials/qtv/sidebar.php public/assets/css/common/global.css public/assets/css/qtv/quan-ly-tai-khoan.css public/assets/css/qtv/thong-ke.css public/assets/css/qtv/tong-quan.css public/assets/js/common/app.js public/assets/js/qtv/quan-ly-tai-khoan.js public/qtv/quan-ly-loai-su-kien.php public/qtv/quan-ly-tai-khoan.php public/qtv/thong-ke.php public/qtv/tong-quan.php
-          git rm -r integration/qtv-tran-b64 .github/workflows/integrate-qtv-tran.yml
-          python3 - <<'PY'
-          from pathlib import Path
-          workflow=Path('.github/workflows/php-lint.yml')
-          source=workflow.read_text()
-          workflow.write_text(source.split('  integrate-qtv-tran:\n',1)[0].rstrip()+'\n')
-          PY
-          git add .github/workflows/php-lint.yml
           git diff --cached --stat
           git commit -m "Integrate teammate-authored QTV with unified NTG/BTC sessions"
           git push origin HEAD:qtv-auth-tich-hop
