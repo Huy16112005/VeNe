@@ -26,6 +26,9 @@ function sepaySign(array $fields,string $secret): string {
 function sepayFields(array $order,array $config,array $person): array {
     if($order['TrangThaiThanhToan']!=='CHO_THANH_TOAN' || (float)$order['TongTien']<=0)
         throw new DomainException('Đơn không cần thanh toán.');
+    // Enforce checkout deadline on the server, not just in the browser UI.
+    if(isset($order['NgayLap']) && strtotime((string)$order['NgayLap'])+900<=time())
+        throw new DomainException('Đơn đã hết thời gian giữ vé 15 phút.');
     $amount=(float)$order['TongTien'];
     if($amount!=floor($amount))throw new DomainException('Số tiền thanh toán không hợp lệ.');
     $id=(int)$order['MaHoaDon'];
