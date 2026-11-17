@@ -164,7 +164,7 @@ final class OrganizerService
                 throw new DomainException('Loại vé không thuộc sự kiện hoặc bị trùng.');
             if ($ticketId) $seen[$ticketId]=true;
             $name=$this->text($type,'TenLoaiVe',100);
-            $description=$this->text($type,'MoTa',10000,false);
+            $description=$this->text($type,'MoTa',10000,!$free);
             $quantity=$this->positive($type['SoLuongVe']??'','Số lượng vé','SoLuongVe');
             $price=(string)($type['GiaVe']??'');
             if (!preg_match('/^\\d{1,10}(?:\\.\\d{1,2})?$/D',$price))
