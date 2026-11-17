@@ -87,7 +87,7 @@ final class OrganizerService
     }
     public function saveEvent(array $data, ?int $id = null, array $images = []): int {
         $name = $this->text($data, 'TenSuKien', 200);
-        $description = $this->text($data, 'NoiDungMoTa', 30000, false);
+        $description = $this->text($data, 'NoiDungMoTa', 30000);
         $venue = $this->text($data, 'DiaDiemToChuc', 255);
         $start = $this->date((string)($data['ThoiGianBatDau'] ?? ''),'ThoiGianBatDau');
         $end = $this->date((string)($data['ThoiGianKetThuc'] ?? ''),'ThoiGianKetThuc');
