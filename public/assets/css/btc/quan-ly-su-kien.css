@@ -10,3 +10,17 @@
 
 /* Không hiện ngày/giờ gợi ý của Safari khi trường datetime-local chưa chọn. */
 .event-form input[type="datetime-local"][data-empty="1"]:not(:focus)::-webkit-datetime-edit{opacity:0}
+
+/* BTC account: read-only overview, reveal forms only on intentional action. */
+.btc-account-title{font-size:24px;margin:0 0 24px;font-weight:750}
+.btc-account-panel{max-width:1100px}
+.btc-account-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:22px}
+.btc-account-heading .section-title{margin-bottom:0}
+.btc-account-details{margin:0;display:grid;gap:0}
+.btc-account-details>div{display:grid;grid-template-columns:minmax(140px,220px) minmax(0,1fr);gap:18px;padding:16px 0;border-bottom:1px solid var(--border)}
+.btc-account-details>div:last-child{border-bottom:0}
+.btc-account-details dt{margin:0;font-size:13px;font-weight:600;color:var(--muted)}
+.btc-account-details dd{margin:0;font-size:14px;line-height:1.7;white-space:normal;overflow-wrap:anywhere}
+.btc-account-form{max-width:760px}
+.btc-account-security-note{color:var(--muted);font-size:13px;margin:0}
+@media(max-width:760px){.btc-account-heading{align-items:flex-start;flex-direction:column}.btc-account-details>div{grid-template-columns:1fr;gap:6px}}
