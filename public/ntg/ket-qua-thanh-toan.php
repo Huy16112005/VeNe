@@ -1,10 +1,11 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__.'/../../app/core/ParticipantService.php';
+require_once __DIR__.'/../../app/core/ReservationService.php';
 $person=ntgLoginRequired();
 $error='';
 // Return URLs only display status. Only an authenticated SePay IPN confirms payment.
 $id=(int)($_GET['don']??0);
+if($id>0)reservationExpireInvoice($id);
 $order=ntgOrder($id,$person);
 if(!$order && $error==='')http_response_code(404);
 $paid=$order&&$order['TrangThaiThanhToan']==='DA_THANH_TOAN';
@@ -32,6 +33,12 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
     <div class="ntg-info-line"><span>Người tham gia</span><strong><?=e($person['TenNguoiThamGia'])?></strong></div>
   </div>
   <a class="ntg-primary-button" href="<?=e(url('ntg/ve-cua-toi.php?don='.$id))?>">Xem vé điện tử →</a>
+<?php elseif($order['TrangThaiThanhToan']==='DA_HUY'):?>
+  <h2>Đơn đã hủy</h2>
+  <p>Thời gian giữ vé 15 phút đã hết. SePay xác nhận hủy, vé được trả về kho.</p>
+<?php elseif(reservationExpired((string)$order['NgayLap'])):?>
+  <h2>Đơn hết hạn – đang đối soát</h2>
+  <p>Hệ thống chưa nhận được xác nhận hủy từ SePay nên chưa giải phóng vé. Vui lòng kiểm tra lại sau.</p>
 <?php else:?>
   <h2>Đơn đang chờ thanh toán</h2>
   <p>Đơn VENE-<?=str_pad((string)$id,6,'0',STR_PAD_LEFT)?> chưa được xác nhận thanh toán.</p>
