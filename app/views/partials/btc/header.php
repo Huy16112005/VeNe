@@ -1,7 +1,10 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= e($title) ?> · VéNè</title><meta name="csrf-token" content="<?= e(csrf()) ?>">
-<link rel="stylesheet" href="<?= e(url('assets/css/btc/quan-ly-su-kien.css')) ?>">
+<link rel="stylesheet" href="<?= e(url('assets/css/btc/quan-ly-su-kien.css')) ?>?v=<?= (int)filemtime(dirname(__DIR__, 4).'/public/assets/css/btc/quan-ly-su-kien.css') ?>">
+<?php if (($active ?? '')==='account'): ?>
+<link rel="stylesheet" href="<?= e(url('assets/css/btc/tai-khoan.css')) ?>?v=<?= (int)filemtime(dirname(__DIR__, 4).'/public/assets/css/btc/tai-khoan.css') ?>">
+<?php endif; ?>
 
 <link rel="stylesheet" href="<?= e(url('assets/css/btc/form-validation.css')) ?>">
 <script src="<?= e(url('assets/js/btc/form-validation.js')) ?>" defer></script>
