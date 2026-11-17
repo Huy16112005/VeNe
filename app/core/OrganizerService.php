@@ -226,7 +226,7 @@ final class OrganizerService
         $event = $this->event($eventId, true);
         if ((int)$event['DaDang']) throw new DomainException('Sự kiện đã công khai, không thể thay đổi loại vé.');
         $name = $this->text($data,'TenLoaiVe',100);
-        $description = $this->text($data,'MoTa',10000,false);
+        $description = $this->text($data,'MoTa',10000,!(int)$event['CoMienPhi']);
         $quantity = $this->positive($data['SoLuongVe'] ?? '','Số lượng vé','SoLuongVe');
         $price = (string)($data['GiaVe'] ?? '');
         if ($price==='') throw new FormValidationException('GiaVe','Vui lòng nhập giá vé.');
