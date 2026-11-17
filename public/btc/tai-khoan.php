@@ -79,7 +79,7 @@ page_start('Tài khoản Ban tổ chức','account');
     <?php if($mode==='edit'):?>
       <form method="post" class="form-grid btc-account-form"><?=csrf_field()?><input type="hidden" name="action" value="profile">
         <label class="full">Tên đăng nhập<input value="<?=e($user['TenDangNhap'])?>" disabled></label>
-        <label class="full">Tên ban tổ chức *<input name="name" maxlength="150" required value="<?=e($_POST['action']??'' )==='profile'?($_POST['name']??$user['TenBanToChuc']):$user['TenBanToChuc'])?>"></label>
+        <label class="full">Tên ban tổ chức *<input name="name" maxlength="150" required value="<?=e(($_POST['action']??'')==='profile'?($_POST['name']??$user['TenBanToChuc']):$user['TenBanToChuc'])?>"></label>
         <label class="full">Email *<input type="email" name="email" maxlength="150" required value="<?=e(($_POST['action']??'')==='profile'?($_POST['email']??$user['Email']):$user['Email'])?>"></label>
         <label class="full">Số điện thoại<input name="phone" maxlength="20" value="<?=e(($_POST['action']??'')==='profile'?($_POST['phone']??$user['SoDienThoai']):$user['SoDienThoai'])?>"></label>
         <label class="full">Giới thiệu ban tổ chức<textarea name="intro" maxlength="1000" rows="5" placeholder="Giới thiệu ngắn về ban tổ chức..."><?=e(($_POST['action']??'')==='profile'?($_POST['intro']??$user['GioiThieu']):($user['GioiThieu']??''))?></textarea></label>
@@ -108,7 +108,7 @@ page_start('Tài khoản Ban tổ chức','account');
   </section>
 
   <section class="panel btc-profile-security">
-    <span class="btc-profile-security-icon" aria-hidden="true">♙</span>
+    <span class="btc-profile-security-icon" aria-hidden="true">🔒</span>
     <div class="btc-profile-security-content">
       <h2>Bảo mật tài khoản</h2>
       <?php if($mode!=='password'):?><p>Thay đổi mật khẩu để tăng cường bảo mật cho tài khoản.</p><?php endif;?>
