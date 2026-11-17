@@ -60,9 +60,14 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
 <div class="ntg-info-line"><span>Số lượng</span><strong><?=(int)$order['SoLuong']?> vé</strong></div>
 <div class="ntg-info-line ntg-total"><span>Tổng tiền</span><strong><?=e(ntgMoney((float)$order['TongTien']))?></strong></div>
 <div class="ntg-info-line"><span>Giữ vé đến</span><strong><?=e($deadline)?></strong></div>
+<?php if($order['TrangThaiThanhToan']==='CHO_THANH_TOAN' && !$expired):?>
+<div class="ntg-info-line"><span>Thời gian còn lại</span>
+<strong id="vene-hold-countdown" data-deadline="<?=reservationDeadline((string)$order['NgayLap'])*1000?>">Đang tính…</strong></div>
+<?php endif;?>
 <div class="ntg-info-line"><span>Trạng thái</span><strong><?=e($order['TrangThaiThanhToan']==='DA_THANH_TOAN'?'Đã thanh toán':($order['TrangThaiThanhToan']==='DA_HUY'?'Đã hủy':($expired?'Hết hạn – đang đối soát':'Chờ thanh toán')))?></strong></div>
 </section>
 </div>
 <?php endif;?>
 </div>
+<script src="<?=e(url('assets/js/ntg/giu-ve.js'))?>" defer></script>
 <?php require __DIR__.'/../../app/views/partials/ntg/footer.php'; ?>
