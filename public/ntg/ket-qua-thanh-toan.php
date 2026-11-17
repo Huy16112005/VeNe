@@ -5,8 +5,12 @@ $person=ntgLoginRequired();
 $error='';
 // Return URLs only display status. Only an authenticated SePay IPN confirms payment.
 $id=(int)($_GET['don']??0);
-if($id>0)reservationExpireInvoice($id);
 $order=ntgOrder($id,$person);
+// Only reconcile an invoice after confirming that it belongs to this user.
+if($order){
+    reservationExpireInvoice($id);
+    $order=ntgOrder($id,$person);
+}
 if(!$order && $error==='')http_response_code(404);
 $paid=$order&&$order['TrangThaiThanhToan']==='DA_THANH_TOAN';
 $tickets=$paid?ntgOrderTickets($id,$person):[];
