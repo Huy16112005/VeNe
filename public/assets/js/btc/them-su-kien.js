@@ -57,7 +57,7 @@
       editor.querySelector('.ticket-number').textContent = index + 1;
       editor.querySelectorAll('[data-name]').forEach(input => {
         input.name = `types[${index}][${input.dataset.name}]`;
-        input.disabled = isFree; input.required = !isFree && input.dataset.name !== 'MaLoaiVe';
+        input.disabled = isFree; input.required = !isFree && input.dataset.name !== 'MaLoaiVe' && input.dataset.name !== 'MoTa';
         if (input.disabled) validation?.clearField(input);
       });
       editor.querySelector('.remove-type').hidden = editors.children.length === 1;
