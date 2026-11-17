@@ -36,7 +36,7 @@
   refreshDates();
   if (!locked) setInterval(refreshDates, 60000);
   const free = document.querySelector('#free-section');
-  if (!free) return; // Date validation must also run on the edit form.
+  if (!free) return; // Published events show a read-only ticket table.
   const paid = document.querySelector('#paid-section');
   const editors = document.querySelector('#ticket-editors');
   const prototype = editors.firstElementChild.cloneNode(true);
