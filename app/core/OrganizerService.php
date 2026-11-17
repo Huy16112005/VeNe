@@ -52,7 +52,7 @@ final class OrganizerService
     }
     public function categories(): array { return $this->query('SELECT * FROM loaisukien ORDER BY TenLoaiSuKien')->fetchAll(); }
     public function events(array $filters = []): array {
-        $rows = $this->query('SELECT s.*, l.TenLoaiSuKien, (SELECT COUNT(*) FROM dangky d WHERE d.MaSuKien=s.MaSuKien) AS SoDangKy, (SELECT COUNT(DISTINCT d.MaNguoiThamGia) FROM dangky d WHERE d.MaSuKien=s.MaSuKien) AS SoNguoi FROM sukien s JOIN loaisukien l ON l.MaLoaiSuKien=s.MaLoaiSuKien WHERE s.MaBanToChuc=? ORDER BY s.ThoiGianBatDau DESC, s.MaSuKien DESC', [$this->owner])->fetchAll();
+        $rows = $this->query('SELECT s.*, l.TenLoaiSuKien, (SELECT COUNT(*) FROM dangky d JOIN hoadon h ON h.MaHoaDon=d.MaHoaDon WHERE d.MaSuKien=s.MaSuKien AND h.TrangThaiThanhToan<>'DA_HUY') AS SoDangKy, (SELECT COUNT(DISTINCT d.MaNguoiThamGia) FROM dangky d JOIN hoadon h ON h.MaHoaDon=d.MaHoaDon WHERE d.MaSuKien=s.MaSuKien AND h.TrangThaiThanhToan<>'DA_HUY') AS SoNguoi FROM sukien s JOIN loaisukien l ON l.MaLoaiSuKien=s.MaLoaiSuKien WHERE s.MaBanToChuc=? ORDER BY s.ThoiGianBatDau DESC, s.MaSuKien DESC', [$this->owner])->fetchAll();
         $now = ($this->clock)();
         return array_values(array_filter(array_map(function ($r) use ($now) {
             $r['status'] = self::status($r, $now);
@@ -107,7 +107,7 @@ final class OrganizerService
                 if ($end->format('Y-m-d\TH:i')===$oldEnd->format('Y-m-d\TH:i')) $end=$oldEnd;
                 $started = $oldStart <= $now || (int)$old['TrangThaiSuKien'] > 0;
                 if ($started && ($start!=$oldStart || $end!=$oldEnd)) throw new FormValidationException($start!=$oldStart?'ThoiGianBatDau':'ThoiGianKetThuc','Không thể đổi lịch của sự kiện đã hoặc đang diễn ra.');
-                $issued = (int)$this->query('SELECT COUNT(*) FROM ve WHERE MaSuKien=?', [$id])->fetchColumn();
+                $issued = (int)$this->query("SELECT COUNT(*) FROM ve v JOIN dangky d ON d.MaVe=v.MaVe JOIN hoadon h ON h.MaHoaDon=d.MaHoaDon WHERE v.MaSuKien=? AND h.TrangThaiThanhToan<>'DA_HUY'", [$id])->fetchColumn();
                 $ticketCapacity = (int)$this->query('SELECT COALESCE(SUM(SoLuongVe),0) FROM loaive WHERE MaSuKien=?', [$id])->fetchColumn();
                 if ($capacity < max($issued, $ticketCapacity)) throw new DomainException('Sức chứa không được nhỏ hơn tổng số lượng loại vé hoặc vé đã phát hành.');
                 if ($free !== (int)$old['CoMienPhi'] && $issued) throw new DomainException('Không thể đổi hình thức miễn phí/có phí khi đã phát hành vé.');
