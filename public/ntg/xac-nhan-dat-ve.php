@@ -17,13 +17,25 @@ $event=ntgEvent((int)$draft['event']);
 if(!$event){unset($_SESSION['ntg_draft']);redirect('ntg/kham-pha-su-kien.php');}
 $types=ntgTicketTypes((int)$event['MaSuKien']);
 $requested=is_array($draft['qty']??null)?$draft['qty']:[];
+// An existing pending invoice has already reserved these tickets.
+// Include those tickets when validating a retry of the same selection.
+$heldByMe=[];
+$pendingStmt=db()->prepare("SELECT v.MaLoaiVe,COUNT(*) AS SoVe
+    FROM hoadon h JOIN dangky d ON d.MaHoaDon=h.MaHoaDon
+    JOIN ve v ON v.MaVe=d.MaVe
+    WHERE d.MaNguoiThamGia=? AND d.MaSuKien=?
+      AND h.TrangThaiThanhToan='CHO_THANH_TOAN'
+    GROUP BY v.MaLoaiVe");
+$pendingStmt->execute([(int)$person['MaNguoiThamGia'],(int)$event['MaSuKien']]);
+foreach($pendingStmt->fetchAll() as $line)
+    $heldByMe[(int)$line['MaLoaiVe']]=(int)$line['SoVe'];
 $selected=[];$total=0.0;$qtyTotal=0;$error='';
 foreach($types as $type){
     $id=(int)$type['MaLoaiVe'];
     $raw=$requested[$id]??0;
     if(!ctype_digit((string)$raw) || (int)$raw>10){$error='Số lượng vé không hợp lệ.';continue;}
     $qty=(int)$raw;if(!$qty)continue;
-    $remaining=(int)$type['SoLuongVe']-(int)$type['Issued'];
+    $remaining=(int)$type['SoLuongVe']-(int)$type['Issued']+(int)($heldByMe[$id]??0);
     if($qty>$remaining){$error='Không đủ vé cho loại '.(string)$type['TenLoaiVe'];continue;}
     $selected[]=['type'=>$type,'qty'=>$qty];
     $qtyTotal+=$qty;$total+=((float)$type['GiaVe'])*$qty;
