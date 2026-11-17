@@ -39,7 +39,7 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
   <a class="ntg-primary-button" href="<?=e(url('ntg/ve-cua-toi.php?don='.$id))?>">Xem vé điện tử →</a>
 <?php elseif($order['TrangThaiThanhToan']==='DA_HUY'):?>
   <h2>Đơn đã hủy</h2>
-  <p>Thời gian giữ vé 15 phút đã hết. SePay xác nhận hủy, vé được trả về kho.</p>
+  <p>Thời gian giữ vé 15 phút đã hết. Đơn được hủy an toàn, vé được trả về kho.</p>
 <?php elseif(reservationExpired((string)$order['NgayLap'])):?>
   <h2>Đơn hết hạn – đang đối soát</h2>
   <p>Hệ thống chưa nhận được xác nhận hủy từ SePay nên chưa giải phóng vé. Vui lòng kiểm tra lại sau.</p>
