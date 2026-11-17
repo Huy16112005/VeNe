@@ -42,7 +42,10 @@ function ntgEvent(int $id): ?array {
     return $stmt->fetch() ?: null;
 }
 function ntgTicketTypes(int $id): array {
-    $s = db()->prepare("SELECT l.*, (SELECT COUNT(*) FROM ve v WHERE v.MaLoaiVe=l.MaLoaiVe) AS Issued
+    $s = db()->prepare("SELECT l.*, (SELECT COUNT(*) FROM ve v
+      JOIN dangky d ON d.MaVe=v.MaVe
+      JOIN hoadon h ON h.MaHoaDon=d.MaHoaDon
+      WHERE v.MaLoaiVe=l.MaLoaiVe AND h.TrangThaiThanhToan<>'DA_HUY') AS Issued
       FROM loaive l WHERE l.MaSuKien=? ORDER BY l.GiaVe DESC,l.MaLoaiVe");
     $s->execute([$id]);
     return $s->fetchAll();
@@ -57,6 +60,9 @@ function ntgImageUrl(?string $path): ?string {
 }
 function ntgCreateOrder(int $eventId, array $requested, array $person): int {
     if (!$requested) throw new DomainException('Vui lòng chọn ít nhất một vé.');
+    // Attempt verified cancellation of old reservations before checking stock.
+    require_once __DIR__.'/ReservationService.php';
+    reservationExpireBatch(3,$eventId);
     $pdo = db();
     $pdo->beginTransaction();
     try {
@@ -103,7 +109,9 @@ function ntgCreateOrder(int $eventId, array $requested, array $person): int {
             $pdo->commit();
             return $pendingId;
         }
-        $counts = $pdo->prepare('SELECT MaLoaiVe,COUNT(*) FROM ve WHERE MaSuKien=? GROUP BY MaLoaiVe');
+        $counts = $pdo->prepare("SELECT v.MaLoaiVe,COUNT(*) FROM ve v
+            JOIN dangky d ON d.MaVe=v.MaVe JOIN hoadon h ON h.MaHoaDon=d.MaHoaDon
+            WHERE v.MaSuKien=? AND h.TrangThaiThanhToan<>'DA_HUY' GROUP BY v.MaLoaiVe");
         $counts->execute([$eventId]); $issued=$counts->fetchAll(PDO::FETCH_KEY_PAIR);
         $totalCount = array_sum(array_map('intval',$issued));
         $orderLines=[];$total=0.0;$qty=0;
