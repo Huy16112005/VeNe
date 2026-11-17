@@ -25,7 +25,7 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
  <?php foreach($orders as $order):$orderId=(int)$order['MaHoaDon']; ?>
   <?php if($order['TrangThaiThanhToan']!=='DA_THANH_TOAN'):?>
    <div class="ntg-panel ntg-alert">Đơn VENE-<?=str_pad((string)$orderId,6,'0',STR_PAD_LEFT)?> chưa được thanh toán.
-     <a href="<?=e(url('ntg/thanh-toan-vnpay.php?don='.$orderId))?>">Tiếp tục thanh toán</a>
+     <a href="<?=e(url('ntg/thanh-toan-sepay.php?don='.$orderId))?>">Tiếp tục thanh toán</a>
    </div>
   <?php else:$tickets=ntgOrderTickets($orderId,$person);?>
   <section class="ntg-ticket-group">
