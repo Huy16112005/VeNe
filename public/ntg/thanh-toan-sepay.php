@@ -3,8 +3,12 @@ declare(strict_types=1);
 require_once __DIR__.'/../../app/core/ReservationService.php';
 $person=ntgLoginRequired();
 $id=(int)($_GET['don']??0);
-if($id>0)reservationExpireInvoice($id);
 $order=ntgOrder($id,$person);
+// Only reconcile an invoice after confirming that it belongs to this user.
+if($order){
+    reservationExpireInvoice($id);
+    $order=ntgOrder($id,$person);
+}
 if(!$order){http_response_code(404);}
 $config=sepayConfig();
 $error='';
