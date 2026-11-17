@@ -5,7 +5,7 @@ $person=ntgLoginRequired();
 require_once __DIR__.'/../../app/core/ReservationService.php';
 reservationExpireBatch(3,null,(int)$person['MaNguoiThamGia']);
 $sql="SELECT h.MaHoaDon,h.TongTien,h.TrangThaiThanhToan,h.NgayLap,
-  MIN(s.TenSuKien) AS TenSuKien,MIN(s.ThoiGianBatDau) AS ThoiGianBatDau,
+  MIN(s.TenSuKien) AS TenSuKien,MIN(s.MaSuKien) AS MaSuKien,MIN(s.ThoiGianBatDau) AS ThoiGianBatDau,
   COUNT(*) AS SoVe
  FROM hoadon h JOIN dangky d ON d.MaHoaDon=h.MaHoaDon
  JOIN sukien s ON s.MaSuKien=d.MaSuKien
@@ -32,7 +32,7 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
    <td><?=(int)$o['SoVe']?></td>
    <td><?=e(ntgMoney((float)$o['TongTien']))?></td>
    <td><span class="ntg-status <?=$paid?'paid':'pending'?>"><?=$paid?'Đã thanh toán':($canceled?'Đã hủy':($expired?'Hết hạn – chờ đối soát':'Chờ thanh toán'))?></span></td>
-   <td><?php if($canceled):?>Đã hủy<?php else:?><a class="ntg-purple" href="<?=e(url(($paid?'ntg/ve-cua-toi.php':'ntg/thanh-toan-sepay.php').'?don='.$id))?>"><?=$paid?'Xem vé':($expired?'Kiểm tra đơn':'Thanh toán')?></a><?php endif;?></td>
+   <td><?php if($canceled):?><a class="ntg-purple" href="<?=e(url('ntg/chi-tiet-su-kien.php?id='.(int)$o['MaSuKien']))?>">Đặt vé lại</a><?php else:?><a class="ntg-purple" href="<?=e(url(($paid?'ntg/ve-cua-toi.php':'ntg/thanh-toan-sepay.php').'?don='.$id))?>"><?=$paid?'Xem vé':($expired?'Kiểm tra đơn':'Thanh toán')?></a><?php endif;?></td>
   </tr>
   <?php endforeach;?>
   </tbody>
