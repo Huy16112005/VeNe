@@ -1,8 +1,9 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__.'/../../app/core/SepayService.php';
+require_once __DIR__.'/../../app/core/ReservationService.php';
 $person=ntgLoginRequired();
 $id=(int)($_GET['don']??0);
+if($id>0)reservationExpireInvoice($id);
 $order=ntgOrder($id,$person);
 if(!$order){http_response_code(404);}
 $config=sepayConfig();
@@ -12,6 +13,9 @@ if($order && $config && $order['TrangThaiThanhToan']==='CHO_THANH_TOAN') {
     try{$fields=sepayFields($order,$config,$person);}
     catch(DomainException $ex){$error=$ex->getMessage();}
 }
+$expired=$order && $order['TrangThaiThanhToan']==='CHO_THANH_TOAN'
+    && reservationExpired((string)$order['NgayLap']);
+$deadline=$order?date('d/m/Y H:i:s',reservationDeadline((string)$order['NgayLap'])):'';
 $ntgTitle='Thanh toán SePay Sandbox';
 require __DIR__.'/../../app/views/partials/ntg/header.php';
 ?>
@@ -26,8 +30,14 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
 <p class="ntg-sandbox">Môi trường Sandbox – giao dịch thử nghiệm, không phát sinh tiền thật.</p>
 <p>Đơn chỉ chuyển sang trạng thái <strong>Đã thanh toán</strong> khi VéNè nhận IPN hợp lệ từ SePay.</p>
 <?php if($error):?><div class="ntg-alert"><?=e($error)?></div><?php endif;?>
+<?php if($order['TrangThaiThanhToan']==='DA_HUY'):?>
+<div class="ntg-alert">Đơn đã hết hạn giữ vé và được hủy trên SePay. Vé đã được trả về kho.</div>
+<?php elseif($expired):?>
+<div class="ntg-alert">Đã quá 15 phút giữ vé. Hệ thống đang đối soát với SePay; chưa thể tiếp tục thanh toán hoặc giải phóng vé cho đến khi SePay xác nhận hủy.</div>
+<?php endif;?>
 <?php if($order['TrangThaiThanhToan']==='DA_THANH_TOAN'):?>
 <a class="ntg-primary-button" href="<?=e(url('ntg/ket-qua-thanh-toan.php?don='.$id))?>">Xem vé điện tử</a>
+<?php elseif($order['TrangThaiThanhToan']==='DA_HUY' || $expired):?>
 <?php elseif(!$config):?>
 <div class="ntg-alert">Chưa cấu hình Merchant ID và Secret Key Sandbox trong app/config/local.php. Đơn vẫn chờ thanh toán.</div>
 <?php elseif($fields):?>
@@ -47,7 +57,8 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
 <div class="ntg-info-line"><span>Người đặt</span><strong><?=e($person['TenNguoiThamGia'])?></strong></div>
 <div class="ntg-info-line"><span>Số lượng</span><strong><?=(int)$order['SoLuong']?> vé</strong></div>
 <div class="ntg-info-line ntg-total"><span>Tổng tiền</span><strong><?=e(ntgMoney((float)$order['TongTien']))?></strong></div>
-<div class="ntg-info-line"><span>Trạng thái</span><strong><?=e($order['TrangThaiThanhToan']==='DA_THANH_TOAN'?'Đã thanh toán':'Chờ thanh toán')?></strong></div>
+<div class="ntg-info-line"><span>Giữ vé đến</span><strong><?=e($deadline)?></strong></div>
+<div class="ntg-info-line"><span>Trạng thái</span><strong><?=e($order['TrangThaiThanhToan']==='DA_THANH_TOAN'?'Đã thanh toán':($order['TrangThaiThanhToan']==='DA_HUY'?'Đã hủy':($expired?'Hết hạn – đang đối soát':'Chờ thanh toán')))?></strong></div>
 </section>
 </div>
 <?php endif;?>
