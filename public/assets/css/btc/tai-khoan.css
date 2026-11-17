@@ -48,3 +48,21 @@
 .btc-profile-security-content{flex-basis:calc(100% - 65px)}
 .btc-profile-password-button{width:100%;margin-left:0}
 }
+
+/* Align account editing fields in a balanced two-column layout. */
+.btc-profile-page .btc-account-edit-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:22px 26px;
+  max-width:none;
+  width:100%;
+}
+.btc-profile-page .btc-account-edit-grid > label{min-width:0;margin:0}
+.btc-profile-page .btc-account-edit-grid > label.full,
+.btc-profile-page .btc-account-edit-grid > .form-actions{grid-column:1/-1}
+.btc-profile-page .btc-account-edit-grid input,
+.btc-profile-page .btc-account-edit-grid textarea{width:100%;box-sizing:border-box}
+.btc-profile-page .btc-account-edit-grid .form-actions{margin-top:6px}
+@media(max-width:760px){
+  .btc-profile-page .btc-account-edit-grid{grid-template-columns:minmax(0,1fr)}
+}
