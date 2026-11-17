@@ -53,7 +53,6 @@ page_start('Tài khoản Ban tổ chức','account');
 <div class="btc-profile-page">
   <header class="btc-profile-title">
     <h1>Tài khoản Ban tổ chức</h1>
-    <p>Quản lý thông tin Ban tổ chức và bảo mật tài khoản.</p>
   </header>
   <?php if($error):?><div class="notice error" role="alert"><?=e($error)?></div><?php endif;?>
   <?php if($success):?><div class="notice" role="status"><?=e($success)?></div><?php endif;?>
@@ -77,11 +76,11 @@ page_start('Tài khoản Ban tổ chức','account');
       <h2>Thông tin chi tiết</h2>
     </div>
     <?php if($mode==='edit'):?>
-      <form method="post" class="form-grid btc-account-form"><?=csrf_field()?><input type="hidden" name="action" value="profile">
-        <label class="full">Tên đăng nhập<input value="<?=e($user['TenDangNhap'])?>" disabled></label>
-        <label class="full">Tên ban tổ chức *<input name="name" maxlength="150" required value="<?=e(($_POST['action']??'')==='profile'?($_POST['name']??$user['TenBanToChuc']):$user['TenBanToChuc'])?>"></label>
-        <label class="full">Email *<input type="email" name="email" maxlength="150" required value="<?=e(($_POST['action']??'')==='profile'?($_POST['email']??$user['Email']):$user['Email'])?>"></label>
-        <label class="full">Số điện thoại<input name="phone" maxlength="20" value="<?=e(($_POST['action']??'')==='profile'?($_POST['phone']??$user['SoDienThoai']):$user['SoDienThoai'])?>"></label>
+      <form method="post" class="form-grid btc-account-form btc-account-edit-grid"><?=csrf_field()?><input type="hidden" name="action" value="profile">
+        <label>Tên đăng nhập<input value="<?=e($user['TenDangNhap'])?>" disabled></label>
+        <label>Tên ban tổ chức *<input name="name" maxlength="150" required value="<?=e(($_POST['action']??'')==='profile'?($_POST['name']??$user['TenBanToChuc']):$user['TenBanToChuc'])?>"></label>
+        <label>Email *<input type="email" name="email" maxlength="150" required value="<?=e(($_POST['action']??'')==='profile'?($_POST['email']??$user['Email']):$user['Email'])?>"></label>
+        <label>Số điện thoại<input name="phone" maxlength="20" value="<?=e(($_POST['action']??'')==='profile'?($_POST['phone']??$user['SoDienThoai']):$user['SoDienThoai'])?>"></label>
         <label class="full">Giới thiệu ban tổ chức<textarea name="intro" maxlength="1000" rows="5" placeholder="Giới thiệu ngắn về ban tổ chức..."><?=e(($_POST['action']??'')==='profile'?($_POST['intro']??$user['GioiThieu']):($user['GioiThieu']??''))?></textarea></label>
         <div class="full form-actions"><a class="button secondary" href="<?=e(url('btc/tai-khoan.php'))?>">Hủy</a><button type="submit">Lưu thông tin</button></div>
       </form>
