@@ -52,7 +52,7 @@ final class OrganizerService
     }
     public function categories(): array { return $this->query('SELECT * FROM loaisukien ORDER BY TenLoaiSuKien')->fetchAll(); }
     public function events(array $filters = []): array {
-        $rows = $this->query('SELECT s.*, l.TenLoaiSuKien, (SELECT COUNT(*) FROM dangky d JOIN hoadon h ON h.MaHoaDon=d.MaHoaDon WHERE d.MaSuKien=s.MaSuKien AND h.TrangThaiThanhToan<>'DA_HUY') AS SoDangKy, (SELECT COUNT(DISTINCT d.MaNguoiThamGia) FROM dangky d JOIN hoadon h ON h.MaHoaDon=d.MaHoaDon WHERE d.MaSuKien=s.MaSuKien AND h.TrangThaiThanhToan<>'DA_HUY') AS SoNguoi FROM sukien s JOIN loaisukien l ON l.MaLoaiSuKien=s.MaLoaiSuKien WHERE s.MaBanToChuc=? ORDER BY s.ThoiGianBatDau DESC, s.MaSuKien DESC', [$this->owner])->fetchAll();
+        $rows = $this->query('SELECT s.*, l.TenLoaiSuKien, (SELECT COUNT(*) FROM dangky d JOIN hoadon h ON h.MaHoaDon=d.MaHoaDon WHERE d.MaSuKien=s.MaSuKien AND h.TrangThaiThanhToan<>\'DA_HUY\') AS SoDangKy, (SELECT COUNT(DISTINCT d.MaNguoiThamGia) FROM dangky d JOIN hoadon h ON h.MaHoaDon=d.MaHoaDon WHERE d.MaSuKien=s.MaSuKien AND h.TrangThaiThanhToan<>\'DA_HUY\') AS SoNguoi FROM sukien s JOIN loaisukien l ON l.MaLoaiSuKien=s.MaLoaiSuKien WHERE s.MaBanToChuc=? ORDER BY s.ThoiGianBatDau DESC, s.MaSuKien DESC', [$this->owner])->fetchAll();
         $now = ($this->clock)();
         return array_values(array_filter(array_map(function ($r) use ($now) {
             $r['status'] = self::status($r, $now);
@@ -159,7 +159,7 @@ final class OrganizerService
     }
     public function ticketTypes(int $event): array {
         $this->event($event);
-        return $this->query('SELECT l.*, (SELECT COUNT(*) FROM ve v JOIN dangky d ON d.MaVe=v.MaVe JOIN hoadon h ON h.MaHoaDon=d.MaHoaDon WHERE v.MaLoaiVe=l.MaLoaiVe AND h.TrangThaiThanhToan<>'DA_HUY') AS DaPhatHanh FROM loaive l WHERE l.MaSuKien=? ORDER BY l.MaLoaiVe',[$event])->fetchAll();
+        return $this->query('SELECT l.*, (SELECT COUNT(*) FROM ve v JOIN dangky d ON d.MaVe=v.MaVe JOIN hoadon h ON h.MaHoaDon=d.MaHoaDon WHERE v.MaLoaiVe=l.MaLoaiVe AND h.TrangThaiThanhToan<>\'DA_HUY\') AS DaPhatHanh FROM loaive l WHERE l.MaSuKien=? ORDER BY l.MaLoaiVe',[$event])->fetchAll();
     }
     private function writeTicketType(int $eventId, array $data, ?int $id = null): void {
         $event = $this->event($eventId, true);
@@ -199,7 +199,7 @@ final class OrganizerService
     }
     public function registrations(int $event, array $filters = []): array {
         $this->event($event);
-        $rows = $this->query('SELECT d.*, n.TenNguoiThamGia,n.Email,n.SoDienThoai,v.TenVe,v.MaLoaiVe,v.MaQR,v.TrangThaiCheckin,v.ThoiGianCheckin,l.TenLoaiVe,l.GiaVe,h.TrangThaiThanhToan,h.TongTien FROM dangky d JOIN nguoithamgia n ON n.MaNguoiThamGia=d.MaNguoiThamGia JOIN ve v ON v.MaVe=d.MaVe AND v.MaSuKien=d.MaSuKien JOIN loaive l ON l.MaLoaiVe=v.MaLoaiVe JOIN hoadon h ON h.MaHoaDon=d.MaHoaDon WHERE d.MaSuKien=? AND h.TrangThaiThanhToan<>'DA_HUY' ORDER BY d.ThoiGianDangKy DESC,d.MaDangKy DESC',[$event])->fetchAll();
+        $rows = $this->query('SELECT d.*, n.TenNguoiThamGia,n.Email,n.SoDienThoai,v.TenVe,v.MaLoaiVe,v.MaQR,v.TrangThaiCheckin,v.ThoiGianCheckin,l.TenLoaiVe,l.GiaVe,h.TrangThaiThanhToan,h.TongTien FROM dangky d JOIN nguoithamgia n ON n.MaNguoiThamGia=d.MaNguoiThamGia JOIN ve v ON v.MaVe=d.MaVe AND v.MaSuKien=d.MaSuKien JOIN loaive l ON l.MaLoaiVe=v.MaLoaiVe JOIN hoadon h ON h.MaHoaDon=d.MaHoaDon WHERE d.MaSuKien=? AND h.TrangThaiThanhToan<>\'DA_HUY\' ORDER BY d.ThoiGianDangKy DESC,d.MaDangKy DESC',[$event])->fetchAll();
         return array_values(array_filter($rows,function ($r) use ($filters) {
             $q=trim((string)($filters['q']??''));
             if ($q!=='' && mb_stripos(implode(' ',[$r['TenNguoiThamGia'],$r['Email'],$r['SoDienThoai'],self::ticketCode((int)$r['MaVe']),$r['TenVe']]),$q)===false) return false;
