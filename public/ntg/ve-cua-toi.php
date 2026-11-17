@@ -4,8 +4,9 @@ require_once __DIR__.'/../../app/core/ParticipantService.php';
 $person=ntgLoginRequired();
 $id=(int)($_GET['don']??0);
 if($id>0){
-    $orders=[ntgOrder($id,$person)];
-    $orders=array_filter($orders);
+    $order=ntgOrder($id,$person);
+    // Never show unpaid or canceled invoices in "My tickets", even with ?don=.
+    $orders=$order && $order['TrangThaiThanhToan']==='DA_THANH_TOAN' ? [$order] : [];
 }else{
     $s=db()->prepare("SELECT DISTINCT h.MaHoaDon FROM hoadon h JOIN dangky d ON d.MaHoaDon=h.MaHoaDon
       WHERE d.MaNguoiThamGia=? AND h.TrangThaiThanhToan='DA_THANH_TOAN' ORDER BY h.MaHoaDon DESC LIMIT 30");
@@ -23,13 +24,7 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
   <a class="ntg-primary-button" href="<?=e(url('ntg/kham-pha-su-kien.php'))?>">Khám phá sự kiện</a></section>
 <?php else:?>
  <?php foreach($orders as $order):$orderId=(int)$order['MaHoaDon']; ?>
-  <?php if($order['TrangThaiThanhToan']==='DA_HUY'):?>
-  <div class="ntg-panel ntg-alert">Đơn đã hủy vì hết hạn giữ vé. Không có mã QR hợp lệ.</div>
-  <?php elseif($order['TrangThaiThanhToan']!=='DA_THANH_TOAN'):?>
-   <div class="ntg-panel ntg-alert">Đơn VENE-<?=str_pad((string)$orderId,6,'0',STR_PAD_LEFT)?> chưa được thanh toán.
-     <a href="<?=e(url('ntg/thanh-toan-sepay.php?don='.$orderId))?>">Tiếp tục thanh toán</a>
-   </div>
-  <?php else:$tickets=ntgOrderTickets($orderId,$person);?>
+  <?php $tickets=ntgOrderTickets($orderId,$person); ?>
   <section class="ntg-ticket-group">
   <h2><?=e($order['TenSuKien'])?> · <?=count($tickets)?> vé</h2>
   <div class="ntg-digital-grid">
@@ -57,7 +52,6 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
     </article>
   <?php endforeach;?>
   </div></section>
-  <?php endif;?>
  <?php endforeach;?>
 <?php endif;?>
 <a class="ntg-secondary-link" href="<?=e(url('ntg/kham-pha-su-kien.php'))?>">← Về trang chủ</a>
