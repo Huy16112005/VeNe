@@ -15,6 +15,9 @@ if(!is_array($draft)){redirect('ntg/kham-pha-su-kien.php');}
 $person=ntgLoginRequired();
 $event=ntgEvent((int)$draft['event']);
 if(!$event){unset($_SESSION['ntg_draft']);redirect('ntg/kham-pha-su-kien.php');}
+// Release only gateway-confirmed cancellations before computing remaining stock.
+require_once __DIR__.'/../../app/core/ReservationService.php';
+reservationExpireBatch(3,(int)$event['MaSuKien']);
 $types=ntgTicketTypes((int)$event['MaSuKien']);
 $requested=is_array($draft['qty']??null)?$draft['qty']:[];
 // An existing pending invoice has already reserved these tickets.
