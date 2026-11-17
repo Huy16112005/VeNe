@@ -51,4 +51,11 @@ foreach([
     catch(DomainException $exception) { $rejected=true; }
     expectTrue($rejected, 'Invalid checkout state or amount must be rejected');
 }
+require_once __DIR__.'/../app/core/ReservationService.php';
+$createdAt='2026-11-17 10:00:00';
+$start=strtotime($createdAt);
+expectTrue(reservationDeadline($createdAt)===$start+900,'Ticket hold lasts exactly 15 minutes');
+expectTrue(!reservationExpired($createdAt,$start+899),'Ticket hold remains valid at 14m59s');
+expectTrue(reservationExpired($createdAt,$start+900),'Ticket hold expires at 15m00s');
+
 echo "SePay smoke tests passed.\n";
