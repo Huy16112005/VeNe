@@ -129,8 +129,17 @@ function qtvStats(?string $from=null,?string $to=null,int $organizer=0,int $cate
        AND EXISTS (SELECT 1 FROM dangky d JOIN sukien s ON s.MaSuKien=d.MaSuKien
                    WHERE d.MaHoaDon=h.MaHoaDon".$condition.")";
     $revenue=(float)qtvQuery($revenueSql,$params)->fetchColumn();
+    // In a filtered report the organizer KPI must use the same event filters
+    // as the charts and revenue; unfiltered overview retains all organizers.
+    $isFiltered=$from!==null || $to!==null || $organizer>0 || $category>0;
+    if($isFiltered){
+        $organizerSql='SELECT COUNT(DISTINCT s.MaBanToChuc) FROM sukien s WHERE 1=1'.$condition;
+        $organizerCount=(int)qtvQuery($organizerSql,$params)->fetchColumn();
+    }else{
+        $organizerCount=(int)qtvQuery('SELECT COUNT(*) FROM bantochuc')->fetchColumn();
+    }
     return ['events'=>$events,'events_count'=>count($events),
-      'organizers'=>(int)qtvQuery('SELECT COUNT(*) FROM bantochuc')->fetchColumn(),
+      'organizers'=>$organizerCount,
       'users'=>(int)qtvQuery('SELECT COUNT(*) FROM nguoithamgia')->fetchColumn(),
       'registrations'=>array_sum(array_column($events,'SoDangKy')),
       'checkins'=>array_sum(array_column($events,'DaCheckin')),
