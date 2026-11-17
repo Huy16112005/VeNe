@@ -34,7 +34,7 @@ function ntgLoginRequired(): array {
 }
 function ntgEvent(int $id): ?array {
     if ($id < 1) return null;
-    $stmt = db()->prepare("SELECT s.*, l.TenLoaiSuKien, b.TenBanToChuc FROM sukien s
+    $stmt = db()->prepare("SELECT s.*, l.TenLoaiSuKien, b.TenBanToChuc, b.GioiThieu AS GioiThieuBanToChuc FROM sukien s
       JOIN loaisukien l ON l.MaLoaiSuKien=s.MaLoaiSuKien
       JOIN bantochuc b ON b.MaBanToChuc=s.MaBanToChuc
       WHERE s.MaSuKien=? AND s.DaDang=1");
