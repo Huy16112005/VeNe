@@ -45,18 +45,14 @@ page_start($id?'Chỉnh sửa sự kiện':'Thêm sự kiện mới','events');
 <div class="form-grid">
 <label class="full">Ảnh poster sự kiện * (JPG, PNG hoặc WebP; tối đa 5 MB)
 <input type="file" name="poster" accept="image/jpeg,image/png,image/webp" <?= empty($originalEvent['AnhSuKien']) ? 'required' : '' ?>>
-<span class="field-help">Poster hiển thị trên thẻ sự kiện và trang chi tiết. Bỏ trống để giữ ảnh cũ khi chỉnh sửa.</span>
-<?php if($id && !empty($event['AnhSuKien'])): ?><span class="field-help">Ảnh poster hiện tại: <?= e(basename($event['AnhSuKien'])) ?></span><?php endif; ?>
 </label>
 <label class="full">Ảnh sơ đồ chỗ ngồi * (JPG, PNG hoặc WebP; tối đa 5 MB)
 <input type="file" name="seatmap" accept="image/jpeg,image/png,image/webp" <?= empty($originalEvent['AnhSoDoChonNgoi']) ? 'required' : '' ?>>
-<span class="field-help">Hiển thị trong chi tiết sự kiện để NTG tham khảo khu vực vé. Bỏ trống để giữ ảnh cũ.</span>
-<?php if($id && !empty($event['AnhSoDoChonNgoi'])): ?><span class="field-help">Ảnh sơ đồ hiện tại: <?= e(basename($event['AnhSoDoChonNgoi'])) ?></span><?php endif; ?>
 </label>
 </div><div class="form-grid">
 <label>Tên sự kiện *<input name="TenSuKien" required maxlength="200" value="<?= e($event['TenSuKien']) ?>" placeholder="Nhập tên sự kiện"></label>
 <label>Loại sự kiện *<select name="MaLoaiSuKien" required><option value="">Chọn loại sự kiện</option><?php foreach($categories as $c): ?><option value="<?= (int)$c['MaLoaiSuKien'] ?>" <?= (string)$event['MaLoaiSuKien']===(string)$c['MaLoaiSuKien']?'selected':'' ?>><?= e($c['TenLoaiSuKien']) ?></option><?php endforeach; ?></select></label>
-<?php foreach(['ThoiGianBatDau'=>'Thời gian bắt đầu','ThoiGianKetThuc'=>'Thời gian kết thúc'] as $key=>$label): $dateValue=$timeLocked?$originalEvent[$key]:$event[$key]; ?><label><?= $label ?> *<input type="datetime-local" name="<?= $key ?>" required value="<?= e($dateValue?date('Y-m-d\TH:i',strtotime($dateValue)):'') ?>" <?= $timeLocked?'readonly':'' ?> <?php if($key==='ThoiGianBatDau' && !$timeLocked): ?>min="<?= $window['min']->format('Y-m-d\TH:i') ?>" max="<?= $window['max']->format('Y-m-d\TH:i') ?>"<?php endif; ?>><span class="field-help"><?= $timeLocked?'Sự kiện đã/đang diễn ra, không thay đổi lịch.':($key==='ThoiGianBatDau'?'Chọn từ '.$window['min']->format('d/m/Y').' đến '.$window['max']->format('d/m/Y').' (3–180 ngày).':'Phải lớn hơn thời gian bắt đầu.') ?> Giờ Việt Nam (UTC+7).</span></label><?php endforeach; ?>
+<?php foreach(['ThoiGianBatDau'=>'Thời gian bắt đầu','ThoiGianKetThuc'=>'Thời gian kết thúc'] as $key=>$label): $dateValue=$timeLocked?$originalEvent[$key]:$event[$key]; ?><label><?= $label ?> *<input type="datetime-local" name="<?= $key ?>" required value="<?= e($dateValue?date('Y-m-d\TH:i',strtotime($dateValue)):'') ?>" <?= $timeLocked?'readonly':'' ?> <?php if($key==='ThoiGianBatDau' && !$timeLocked): ?>min="<?= $window['min']->format('Y-m-d\TH:i') ?>" max="<?= $window['max']->format('Y-m-d\TH:i') ?>"<?php endif; ?>></label><?php endforeach; ?>
 <label>Số người tối đa *<input type="number" name="SoVeToiDa" min="1" max="1000000" required value="<?= e($event['SoVeToiDa']) ?>" placeholder="Nhập số lượng tối đa"></label>
 <label>Địa điểm tổ chức *<input name="DiaDiemToChuc" required maxlength="255" value="<?= e($event['DiaDiemToChuc']) ?>" placeholder="Địa chỉ, tên địa điểm..."></label>
 <label class="full">Thông tin sự kiện *<textarea name="NoiDungMoTa" maxlength="30000" rows="13" required placeholder="Nhập thông tin sự kiện..."><?= e($event['NoiDungMoTa']) ?></textarea></label>
@@ -66,7 +62,7 @@ page_start($id?'Chỉnh sửa sự kiện':'Thêm sự kiện mới','events');
 <section id="paid-section"><div id="ticket-editors">
 <?php $types=$_POST['types']??($id && $editTypes ? $editTypes : [['TenLoaiVe'=>'','GiaVe'=>'','SoLuongVe'=>'','MoTa'=>'']]); foreach($types as $i=>$type): ?>
 <article class="ticket-editor"><input type="hidden" data-name="MaLoaiVe" name="types[<?= (int)$i ?>][MaLoaiVe]" value="<?= e($type['MaLoaiVe']??'') ?>"><div class="ticket-top"><h3>Thiết lập loại vé <span class="ticket-number"><?= (int)$i+1 ?></span></h3><button class="small danger remove-type" type="button" aria-label="Xóa loại vé">×</button></div><div class="form-grid"><label class="full">Tên loại vé *<input data-name="TenLoaiVe" name="types[<?= (int)$i ?>][TenLoaiVe]" maxlength="100" value="<?= e($type['TenLoaiVe']??'') ?>" placeholder="Ví dụ: Tiêu chuẩn, VIP"></label><label>Giá vé (VNĐ) *<input data-name="GiaVe" type="number" step="0.01" min="0.01" max="9999999999.99" name="types[<?= (int)$i ?>][GiaVe]" value="<?= e($type['GiaVe']??'') ?>" placeholder="Nhập giá vé"></label><label>Số lượng vé *<input data-name="SoLuongVe" type="number" min="1" max="1000000" name="types[<?= (int)$i ?>][SoLuongVe]" value="<?= e($type['SoLuongVe']??'') ?>" placeholder="Nhập số lượng"></label><label class="full">Mô tả loại vé *<textarea data-name="MoTa" name="types[<?= (int)$i ?>][MoTa]" maxlength="10000" rows="2"><?= e($type['MoTa']??'') ?></textarea></label></div></article>
-<?php endforeach; ?></div><button class="secondary" type="button" id="add-type">＋ Thêm loại vé</button><p class="hint">Tổng số lượng các loại vé không được vượt quá số người tối đa.</p></section>
+<?php endforeach; ?></div><button class="secondary" type="button" id="add-type">＋ Thêm loại vé</button></section>
 <?php else: ?>
 <section class="panel"><h2 class="section-title">CÁC LOẠI VÉ (ĐÃ KHÓA)</h2>
 <p class="hint">Sự kiện đã công khai. Không thể thêm, sửa hoặc xóa loại vé.</p>
