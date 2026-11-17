@@ -43,17 +43,30 @@ try {
   if(!preg_match('/^\d+(?:\.\d{1,2})?$/D',$txAmount) || (float)$txAmount!==(float)$existing['TongTien']){
     $pdo->rollBack();sepayReply(422,['success'=>false,'error'=>'Transaction amount mismatch']);
   }
+  $transactionId=(string)($data['transaction']['transaction_id']??'');
+  if($transactionId==='' || strlen($transactionId)>100 || preg_match('/^[a-zA-Z0-9_.:-]+$/D',$transactionId)!==1){
+    $pdo->rollBack();sepayReply(422,['success'=>false,'error'=>'Invalid transaction ID']);
+  }
+  $reference='SEPAY-'.$transactionId;
   if($existing['TrangThaiThanhToan']==='DA_THANH_TOAN'){
+    // A completed invoice must not accept a different transaction on replay.
+    if((string)$existing['MaGiaoDich']!==$reference){
+      $pdo->rollBack();sepayReply(409,['success'=>false,'error'=>'Invoice already paid by another transaction']);
+    }
     $pdo->commit();sepayReply(200,['success'=>true,'already_paid'=>true]);
   }
   if($existing['TrangThaiThanhToan']!=='CHO_THANH_TOAN'){
     $pdo->rollBack();sepayReply(409,['success'=>false,'error'=>'Invalid order state']);
   }
-  $transactionId=(string)($data['transaction']['transaction_id']??'');
-  if($transactionId===''){$pdo->rollBack();sepayReply(422,['success'=>false,'error'=>'Missing transaction ID']);}
+  // Prevent a single SePay transaction being reused for two different invoices.
+  $duplicate=$pdo->prepare('SELECT MaHoaDon FROM hoadon WHERE MaGiaoDich=? AND MaHoaDon<>? LIMIT 1');
+  $duplicate->execute([$reference,$id]);
+  if($duplicate->fetchColumn()){
+    $pdo->rollBack();sepayReply(409,['success'=>false,'error'=>'Transaction already used by another invoice']);
+  }
   $update=$pdo->prepare("UPDATE hoadon SET TrangThaiThanhToan='DA_THANH_TOAN',
     ThoiGianThanhToan=NOW(), MaGiaoDich=? WHERE MaHoaDon=? AND TrangThaiThanhToan='CHO_THANH_TOAN'");
-  $update->execute(['SEPAY-'.substr($transactionId,0,100),$id]);
+  $update->execute([$reference,$id]);
   $pdo->commit();
   sepayReply(200,['success'=>true]);
 }catch(Throwable $ex){
