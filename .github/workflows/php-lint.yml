@@ -21,5 +21,7 @@ jobs:
         run: |
           set -e
           find app public database tests scripts -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Validate Python QTV importer syntax
+        run: python3 -m py_compile scripts/import-qtv-tran.py
       - name: SePay checkout smoke tests (no database or secrets)
         run: php tests/sepay-smoke.php
