@@ -1,0 +1,104 @@
+<?php
+declare(strict_types=1);
+/**
+ * Fifteen-minute reservation expiry for SePay Sandbox.
+ *
+ * Never release inventory merely because the timer elapsed. First cancel the
+ * remote SePay checkout; a confirmed cancellation is the sole permission to
+ * mark the local order DA_HUY. Network errors, 404, unknown responses and
+ * captured payments leave the reservation untouched for reconciliation.
+ */
+require_once __DIR__.'/SepayService.php';
+
+const VENE_RESERVATION_SECONDS = 900;
+
+function reservationDeadline(string $createdAt): int {
+    return strtotime($createdAt) + VENE_RESERVATION_SECONDS;
+}
+function reservationExpired(string $createdAt, ?int $now=null): bool {
+    return ($now??time()) >= reservationDeadline($createdAt);
+}
+
+/** Return: 'canceled', 'paid', 'active', or 'reconcile'. */
+function reservationExpireInvoice(int $invoiceId): string {
+    if($invoiceId<1)return 'reconcile';
+    $pdo=db();
+    $pdo->beginTransaction();
+    try {
+        // Serialize against IPN's FOR UPDATE on this exact row.
+        $stmt=$pdo->prepare('SELECT MaHoaDon,NgayLap,TrangThaiThanhToan FROM hoadon WHERE MaHoaDon=? FOR UPDATE');
+        $stmt->execute([$invoiceId]);
+        $order=$stmt->fetch();
+        if(!$order){$pdo->commit();return 'reconcile';}
+        if($order['TrangThaiThanhToan']==='DA_THANH_TOAN'){$pdo->commit();return 'paid';}
+        if($order['TrangThaiThanhToan']==='DA_HUY'){$pdo->commit();return 'canceled';}
+        if(!reservationExpired((string)$order['NgayLap'])){$pdo->commit();return 'active';}
+
+        $cfg=sepayConfig();
+        if(!$cfg || !function_exists('curl_init')){
+            $pdo->commit();return 'reconcile';
+        }
+        $request=json_encode(['order_invoice_number'=>sepayInvoice($invoiceId)],JSON_THROW_ON_ERROR);
+        // The hostname is fixed; never accept a configurable arbitrary API host.
+        $ch=curl_init('https://pgapi-sandbox.sepay.vn/v1/order/cancel');
+        if($ch===false){$pdo->commit();return 'reconcile';}
+        curl_setopt_array($ch,[
+            CURLOPT_POST=>true,
+            CURLOPT_POSTFIELDS=>$request,
+            CURLOPT_HTTPHEADER=>[
+                'Authorization: Basic '.base64_encode((string)$cfg['merchant_id'].':'.(string)$cfg['secret_key']),
+                'Content-Type: application/json',
+                'Accept: application/json'
+            ],
+            CURLOPT_RETURNTRANSFER=>true,
+            CURLOPT_CONNECTTIMEOUT=>3,
+            CURLOPT_TIMEOUT=>8,
+            CURLOPT_FOLLOWLOCATION=>false,
+            CURLOPT_SSL_VERIFYPEER=>true,
+            CURLOPT_SSL_VERIFYHOST=>2
+        ]);
+        $response=curl_exec($ch);
+        $status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        if($response===false || $status!==200){
+            // Unknown outcome: keep the hold, do not risk selling an already-paid ticket.
+            $pdo->commit();return 'reconcile';
+        }
+
+        $payload=json_decode((string)$response,true);
+        if(!is_array($payload) || !is_string($payload['message']??null)){
+            $pdo->commit();return 'reconcile';
+        }
+        $update=$pdo->prepare("UPDATE hoadon SET TrangThaiThanhToan='DA_HUY'
+            WHERE MaHoaDon=? AND TrangThaiThanhToan='CHO_THANH_TOAN'");
+        $update->execute([$invoiceId]);
+        $pdo->commit();
+        return 'canceled';
+    }catch(Throwable $error){
+        if($pdo->inTransaction())$pdo->rollBack();
+        error_log('VéNè reservation expiry: '.$error->getMessage());
+        return 'reconcile';
+    }
+}
+
+/**
+ * Opportunistic expiry on requests; also used by the optional scheduled CLI.
+ * Query and cancel sequentially, with a cap to avoid long page loads.
+ */
+function reservationExpireBatch(int $limit=3,?int $eventId=null,?int $participantId=null): array {
+    $limit=max(1,min(50,$limit));
+    $where="h.TrangThaiThanhToan='CHO_THANH_TOAN'
+        AND h.NgayLap<=DATE_SUB(NOW(), INTERVAL 15 MINUTE)";
+    $args=[];
+    if($eventId!==null){$where.=' AND d.MaSuKien=?';$args[]=$eventId;}
+    if($participantId!==null){$where.=' AND d.MaNguoiThamGia=?';$args[]=$participantId;}
+    $stmt=db()->prepare("SELECT DISTINCT h.MaHoaDon FROM hoadon h
+        JOIN dangky d ON d.MaHoaDon=h.MaHoaDon
+        WHERE ".$where." ORDER BY h.MaHoaDon ASC LIMIT ".$limit);
+    $stmt->execute($args);
+    $results=[];
+    foreach($stmt->fetchAll(PDO::FETCH_COLUMN) as $id){
+        $results[(int)$id]=reservationExpireInvoice((int)$id);
+    }
+    return $results;
+}
