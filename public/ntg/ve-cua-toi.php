@@ -2,16 +2,16 @@
 declare(strict_types=1);
 require_once __DIR__.'/../../app/core/ParticipantService.php';
 $person=ntgLoginRequired();
+// Mỗi lượt xem vé phải xuất phát từ một đơn cụ thể trong lịch sử đặt vé.
 $id=(int)($_GET['don']??0);
-if($id>0){
-    $order=ntgOrder($id,$person);
-    // Never show unpaid or canceled invoices in "My tickets", even with ?don=.
-    $orders=$order && $order['TrangThaiThanhToan']==='DA_THANH_TOAN' ? [$order] : [];
+if($id<=0)redirect('ntg/lich-su-dat-ve.php');
+$order=ntgOrder($id,$person);
+// Chỉ người sở hữu đơn đã thanh toán mới xem được vé/QR.
+if(!$order || $order['TrangThaiThanhToan']!=='DA_THANH_TOAN'){
+    http_response_code(404);
+    $orders=[];
 }else{
-    $s=db()->prepare("SELECT DISTINCT h.MaHoaDon FROM hoadon h JOIN dangky d ON d.MaHoaDon=h.MaHoaDon
-      WHERE d.MaNguoiThamGia=? AND h.TrangThaiThanhToan='DA_THANH_TOAN' ORDER BY h.MaHoaDon DESC LIMIT 30");
-    $s->execute([(int)$person['MaNguoiThamGia']]);
-    $orders=array_filter(array_map(fn($x)=>ntgOrder((int)$x['MaHoaDon'],$person),$s->fetchAll()));
+    $orders=[$order];
 }
 $ntgTitle='Vé điện tử của tôi';
 require __DIR__.'/../../app/views/partials/ntg/header.php';
@@ -21,7 +21,7 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
 <?php if(!$orders):?>
   <section class="ntg-panel ntg-empty"><h2>Chưa có vé điện tử</h2>
   <p>Vé sẽ xuất hiện khi đơn đặt vé của bạn đã được xác nhận.</p>
-  <a class="ntg-primary-button" href="<?=e(url('ntg/kham-pha-su-kien.php'))?>">Khám phá sự kiện</a></section>
+  <a class="ntg-primary-button" href="<?=e(url('ntg/lich-su-dat-ve.php'))?>">Về lịch sử đặt vé</a></section>
 <?php else:?>
  <?php foreach($orders as $order):$orderId=(int)$order['MaHoaDon']; ?>
   <?php $tickets=ntgOrderTickets($orderId,$person); ?>
@@ -54,7 +54,7 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
   </div></section>
  <?php endforeach;?>
 <?php endif;?>
-<a class="ntg-secondary-link" href="<?=e(url('ntg/kham-pha-su-kien.php'))?>">← Về trang chủ</a>
+<a class="ntg-secondary-link" href="<?=e(url('ntg/lich-su-dat-ve.php'))?>">← Về lịch sử đặt vé</a>
 </div>
 <script src="<?=e(url('assets/vendor/qrcode.min.js'))?>" defer></script>
 <script src="<?=e(url('assets/js/ntg/ve-cua-toi.js'))?>" defer></script>
