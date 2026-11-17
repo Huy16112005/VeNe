@@ -51,6 +51,13 @@ foreach([
     catch(DomainException $exception) { $rejected=true; }
     expectTrue($rejected, 'Invalid checkout state or amount must be rejected');
 }
+$expiredCheckout=$order;
+$expiredCheckout['NgayLap']='2020-01-01 00:00:00';
+$checkoutRejected=false;
+try { sepayFields($expiredCheckout,$config,$person); }
+catch(DomainException $exception) { $checkoutRejected=true; }
+expectTrue($checkoutRejected, 'Expired orders must not produce a signed checkout form');
+
 require_once __DIR__.'/../app/core/ReservationService.php';
 $createdAt='2026-11-17 10:00:00';
 $start=strtotime($createdAt);
