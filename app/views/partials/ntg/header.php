@@ -25,7 +25,7 @@ $ntgActive = $ntgActive ?? 'kham-pha';
       <a class="<?= $ntgActive === 'kham-pha' ? 'is-active' : '' ?>" href="<?= e(url('ntg/kham-pha-su-kien.php')) ?>">Khám phá</a>
       <a href="<?= e(url('ntg/kham-pha-su-kien.php#danh-sach')) ?>">Sự kiện</a>
       <a href="<?= e(url('ntg/lich-su-dat-ve.php')) ?>">Lịch sử đặt vé</a>
-      <a href="<?= e(url('ntg/ve-cua-toi.php')) ?>">Tài khoản</a>
+      <a class="<?= $ntgActive === 'tai-khoan' ? 'is-active' : '' ?>" href="<?= e(url('ntg/tai-khoan.php')) ?>">Tài khoản</a>
     </nav>
     <?php if (function_exists('ntgPerson') && ntgPerson()): ?>
       <form action="<?= e(url('ntg/dang-xuat.php')) ?>" method="post" class="ntg-logout-form"><?= csrf_field() ?><button class="ntg-login" type="submit">Đăng xuất</button></form>
