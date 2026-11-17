@@ -76,7 +76,9 @@ function reservationExpireInvoice(int $invoiceId): string {
         }
 
         $payload=json_decode((string)$response,true);
-        if(!is_array($payload) || !is_string($payload['message']??null)){
+        // SePay documents this exact 200 response for a completed cancellation.
+        // Do not release inventory merely because the server returned any message.
+        if(!is_array($payload) || ($payload['message']??null)!=='Đã hủy đơn hàng thành công'){
             $pdo->commit();return 'reconcile';
         }
         $update=$pdo->prepare("UPDATE hoadon SET TrangThaiThanhToan='DA_HUY'
