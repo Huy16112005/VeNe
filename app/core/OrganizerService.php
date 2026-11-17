@@ -85,7 +85,7 @@ final class OrganizerService
         if (!$date || $date->format('Y-m-d\TH:i') !== $value) throw new FormValidationException($field,'Ngày và giờ không hợp lệ.');
         return $date;
     }
-    public function saveEvent(array $data, ?int $id = null): int {
+    public function saveEvent(array $data, ?int $id = null, array $images = []): int {
         $name = $this->text($data, 'TenSuKien', 200);
         $description = $this->text($data, 'NoiDungMoTa', 30000, false);
         $venue = $this->text($data, 'DiaDiemToChuc', 255);
@@ -96,7 +96,7 @@ final class OrganizerService
         if (!$this->query('SELECT MaLoaiSuKien FROM loaisukien WHERE MaLoaiSuKien=?', [$category])->fetch()) throw new FormValidationException('MaLoaiSuKien','Vui lòng chọn loại sự kiện hợp lệ.');
         if (!in_array((string)($data['CoMienPhi'] ?? ''), ['0','1'], true)) throw new DomainException('Vui lòng chọn hình thức vé.');
         $free = (int)$data['CoMienPhi'];
-        return $this->transaction(function () use ($data, $id, $name, $description, $venue, $start, $end, $capacity, $category, $free) {
+        return $this->transaction(function () use ($data, $id, $name, $description, $venue, $start, $end, $capacity, $category, $free, $images) {
             $now = ($this->clock)();
             $started=false;
             if ($id) {
@@ -120,10 +120,12 @@ final class OrganizerService
             }
             $status = self::status(['ThoiGianBatDau'=>$start->format('Y-m-d H:i:s'), 'ThoiGianKetThuc'=>$end->format('Y-m-d H:i:s')], $now);
             $values = [$name, $description, $start->format('Y-m-d H:i:s'), $end->format('Y-m-d H:i:s'), $capacity, $free, $venue, $status, $category];
+            $poster = $images['poster'] ?? null;
+            $seatmap = $images['seatmap'] ?? null;
             if ($id) {
-                $this->query('UPDATE sukien SET TenSuKien=?,NoiDungMoTa=?,ThoiGianBatDau=?,ThoiGianKetThuc=?,SoVeToiDa=?,CoMienPhi=?,DiaDiemToChuc=?,TrangThaiSuKien=?,MaLoaiSuKien=? WHERE MaSuKien=? AND MaBanToChuc=?', array_merge($values,[$id,$this->owner]));
+                $this->query('UPDATE sukien SET TenSuKien=?,NoiDungMoTa=?,ThoiGianBatDau=?,ThoiGianKetThuc=?,SoVeToiDa=?,CoMienPhi=?,DiaDiemToChuc=?,TrangThaiSuKien=?,MaLoaiSuKien=?,AnhSuKien=COALESCE(?,AnhSuKien),AnhSoDoChonNgoi=COALESCE(?,AnhSoDoChonNgoi) WHERE MaSuKien=? AND MaBanToChuc=?', array_merge($values,[$poster,$seatmap,$id,$this->owner]));
             } else {
-                $this->query('INSERT INTO sukien (TenSuKien,NoiDungMoTa,ThoiGianBatDau,ThoiGianKetThuc,SoVeToiDa,CoMienPhi,DiaDiemToChuc,TrangThaiSuKien,MaLoaiSuKien,MaBanToChuc,DaDang) VALUES (?,?,?,?,?,?,?,?,?,?,0)', array_merge($values,[$this->owner]));
+                $this->query('INSERT INTO sukien (TenSuKien,NoiDungMoTa,ThoiGianBatDau,ThoiGianKetThuc,SoVeToiDa,CoMienPhi,DiaDiemToChuc,TrangThaiSuKien,MaLoaiSuKien,MaBanToChuc,AnhSuKien,AnhSoDoChonNgoi,DaDang) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,0)', array_merge($values,[$this->owner,$poster,$seatmap]));
                 $id = (int)$this->db->lastInsertId();
                 $types = $free ? [['TenLoaiVe'=>'Vé miễn phí','GiaVe'=>'0','SoLuongVe'=>$data['free_quantity'] ?? '','MoTa'=>'']] : ($data['types'] ?? []);
                 if (!$types || count($types) > 30) throw new DomainException('Cần từ 1 đến 30 loại vé cho sự kiện.');
