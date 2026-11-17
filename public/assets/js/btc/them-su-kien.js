@@ -5,6 +5,15 @@
   const validation = window.VeneFormValidation;
   const start = form.elements.ThoiGianBatDau, end = form.elements.ThoiGianKetThuc;
   const locked = form.dataset.timeLocked === '1';
+  // Safari hiển thị ngày/giờ giả định trong ô datetime-local rỗng.
+  // Chỉ ẩn phần chữ khi chưa có giá trị; không đặt ngày mặc định.
+  for (const field of [start, end]) {
+    const syncEmpty = () => { field.dataset.empty = field.value ? '0' : '1'; };
+    field.addEventListener('input', syncEmpty);
+    field.addEventListener('change', syncEmpty);
+    field.addEventListener('blur', syncEmpty);
+    syncEmpty();
+  }
   const serverTime = Number(form.dataset.serverNow), loadedAt = performance.now();
   const vietnamOffset = 7 * 60 * 60 * 1000;
   const displayDate = value => value.slice(0, 10).split('-').reverse().join('/');
