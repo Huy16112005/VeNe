@@ -164,7 +164,7 @@ final class OrganizerService
                 throw new DomainException('Loại vé không thuộc sự kiện hoặc bị trùng.');
             if ($ticketId) $seen[$ticketId]=true;
             $name=$this->text($type,'TenLoaiVe',100);
-            $description=$this->text($type,'MoTa',10000,!$free);
+            $description=$this->text($type,'MoTa',10000,false);
             $quantity=$this->positive($type['SoLuongVe']??'','Số lượng vé','SoLuongVe');
             $price=(string)($type['GiaVe']??'');
             if (!preg_match('/^\\d{1,10}(?:\\.\\d{1,2})?$/D',$price))
@@ -226,7 +226,7 @@ final class OrganizerService
         $event = $this->event($eventId, true);
         if ((int)$event['DaDang']) throw new DomainException('Sự kiện đã công khai, không thể thay đổi loại vé.');
         $name = $this->text($data,'TenLoaiVe',100);
-        $description = $this->text($data,'MoTa',10000,!(int)$event['CoMienPhi']);
+        $description = $this->text($data,'MoTa',10000,false);
         $quantity = $this->positive($data['SoLuongVe'] ?? '','Số lượng vé','SoLuongVe');
         $price = (string)($data['GiaVe'] ?? '');
         if ($price==='') throw new FormValidationException('GiaVe','Vui lòng nhập giá vé.');
