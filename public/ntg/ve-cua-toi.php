@@ -23,7 +23,9 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
   <a class="ntg-primary-button" href="<?=e(url('ntg/kham-pha-su-kien.php'))?>">Khám phá sự kiện</a></section>
 <?php else:?>
  <?php foreach($orders as $order):$orderId=(int)$order['MaHoaDon']; ?>
-  <?php if($order['TrangThaiThanhToan']!=='DA_THANH_TOAN'):?>
+  <?php if($order['TrangThaiThanhToan']==='DA_HUY'):?>
+  <div class="ntg-panel ntg-alert">Đơn đã hủy vì hết hạn giữ vé. Không có mã QR hợp lệ.</div>
+  <?php elseif($order['TrangThaiThanhToan']!=='DA_THANH_TOAN'):?>
    <div class="ntg-panel ntg-alert">Đơn VENE-<?=str_pad((string)$orderId,6,'0',STR_PAD_LEFT)?> chưa được thanh toán.
      <a href="<?=e(url('ntg/thanh-toan-sepay.php?don='.$orderId))?>">Tiếp tục thanh toán</a>
    </div>
