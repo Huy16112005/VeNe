@@ -27,13 +27,14 @@ jobs:
         run: php tests/sepay-smoke.php
   integrate-qtv-tran:
     needs: php-lint
-    if: github.event_name == 'push'
+    if: github.event_name == 'pull_request'
     permissions:
       contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: qtv-auth-tich-hop
           persist-credentials: true
       - name: Install verified source bundle (QTV files only)
         run: |
