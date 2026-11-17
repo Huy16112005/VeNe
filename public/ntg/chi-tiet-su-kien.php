@@ -45,6 +45,11 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
      <p class="ntg-hint">Sơ đồ do Ban tổ chức cung cấp để tham khảo, không chọn vị trí ghế riêng lẻ.</p>
      <img class="ntg-seatmap" src="<?=e($seating)?>" alt="Sơ đồ khu vực vé của sự kiện">
    <?php endif;?>
+   <h2>BAN TỔ CHỨC</h2>
+   <p><strong><?=e($event['TenBanToChuc'])?></strong></p>
+   <?php if(trim((string)($event['GioiThieuBanToChuc']??''))!==''):?>
+     <p class="ntg-description"><?=nl2br(e($event['GioiThieuBanToChuc']))?></p>
+   <?php endif;?>
    <h2>CHỌN LOẠI VÉ</h2>
    <p class="ntg-hint">Chọn loại vé và số lượng. Mỗi vé nhận một mã QR riêng.</p>
    <form action="<?=e(url('ntg/xac-nhan-dat-ve.php'))?>" method="post" id="ntg-ticket-form">
