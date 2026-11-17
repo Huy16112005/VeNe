@@ -4,6 +4,11 @@ require_once __DIR__.'/../../app/core/ParticipantService.php';
 $id=(int)($_GET['id']??0);
 $event=ntgEvent($id);
 if(!$event){http_response_code(404);}
+// Reconcile old holds before displaying availability.
+if($event){
+    require_once __DIR__.'/../../app/core/ReservationService.php';
+    reservationExpireBatch(3,$id);
+}
 $types=$event?ntgTicketTypes($id):[];
 $ntgTitle=$event?$event['TenSuKien']:'Không tìm thấy sự kiện';
 require __DIR__.'/../../app/views/partials/ntg/header.php';
