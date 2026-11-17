@@ -65,7 +65,7 @@ jobs:
                   raise RuntimeError(f'Unexpected source files: {sorted(names^files)}')
               for member in members:
                   payload=tar.extractfile(member).read()
-                  if not payload or b'<?php' not in payload[:100] and member.name.endswith('.php'):
+                  if not payload or (member.name.endswith('.php') and b'<?' not in payload):
                       raise RuntimeError(f'Invalid source file: {member.name}')
                   dest=Path(member.name)
                   dest.parent.mkdir(parents=True,exist_ok=True)
