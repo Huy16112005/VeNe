@@ -111,7 +111,8 @@ final class OrganizerService
                 $ticketCapacity = (int)$this->query('SELECT COALESCE(SUM(SoLuongVe),0) FROM loaive WHERE MaSuKien=?', [$id])->fetchColumn();
                 if ($capacity < max($issued, $ticketCapacity)) throw new DomainException('Sức chứa không được nhỏ hơn tổng số lượng loại vé hoặc vé đã phát hành.');
                 if ($free !== (int)$old['CoMienPhi'] && $issued) throw new DomainException('Không thể đổi hình thức miễn phí/có phí khi đã phát hành vé.');
-                if ($free !== (int)$old['CoMienPhi'] && $this->ticketTypes($id)) throw new DomainException('Hãy xóa các loại vé hiện tại trước khi đổi hình thức vé.');
+                if ((int)$old['DaDang'] && $free !== (int)$old['CoMienPhi'])
+                    throw new DomainException('Sự kiện đã công khai, không thể thay đổi hình thức vé.');
             }
             if ($end <= $start) throw new FormValidationException('ThoiGianKetThuc','Thời gian kết thúc phải lớn hơn thời gian bắt đầu.');
             if (!$started) {
@@ -137,8 +138,66 @@ final class OrganizerService
                     }
                 }
             }
+            if ($id && isset($old) && !(int)$old['DaDang']) {
+                $this->syncDraftTicketTypes($id, $data, $free, $capacity);
+            }
             return $id;
         });
+    }
+
+    /** Synchronize all draft event ticket types atomically. */
+    private function syncDraftTicketTypes(int $eventId, array $data, int $free, int $capacity): void {
+        $rows=$this->query('SELECT * FROM loaive WHERE MaSuKien=?'.$this->lock(),[$eventId])->fetchAll();
+        $existing=[];
+        foreach ($rows as $row) $existing[(int)$row['MaLoaiVe']]=$row;
+        $types=$free
+            ? [['MaLoaiVe'=>count($existing)===1?(string)array_key_first($existing):'',
+                'TenLoaiVe'=>'Vé miễn phí','GiaVe'=>'0','SoLuongVe'=>$data['free_quantity']??'','MoTa'=>'']]
+            : ($data['types']??[]);
+        if (!is_array($types) || count($types)<1 || count($types)>30)
+            throw new DomainException('Cần từ 1 đến 30 loại vé cho sự kiện.');
+        $validated=[]; $seen=[]; $total=0;
+        foreach ($types as $type) {
+            if (!is_array($type)) throw new DomainException('Thông tin loại vé không hợp lệ.');
+            $ticketId=(int)($type['MaLoaiVe']??0);
+            if ($ticketId && (!isset($existing[$ticketId]) || isset($seen[$ticketId])))
+                throw new DomainException('Loại vé không thuộc sự kiện hoặc bị trùng.');
+            if ($ticketId) $seen[$ticketId]=true;
+            $name=$this->text($type,'TenLoaiVe',100);
+            $description=$this->text($type,'MoTa',10000,false);
+            $quantity=$this->positive($type['SoLuongVe']??'','Số lượng vé','SoLuongVe');
+            $price=(string)($type['GiaVe']??'');
+            if (!preg_match('/^\\d{1,10}(?:\\.\\d{1,2})?$/D',$price))
+                throw new DomainException('Giá vé không hợp lệ.');
+            if ($free && (float)$price!==0.0) throw new DomainException('Vé miễn phí phải có giá bằng 0.');
+            if (!$free && (float)$price<=0.0) throw new DomainException('Loại vé có phí phải có giá lớn hơn 0.');
+            $total+=$quantity;
+            if ($total>$capacity)throw new DomainException('Tổng số lượng các loại vé vượt quá sức chứa sự kiện.');
+            $validated[]=['id'=>$ticketId,'name'=>$name,'description'=>$description,'quantity'=>$quantity,'price'=>$price];
+        }
+        // Never change a ticket type with historical tickets, including canceled ones.
+        foreach ($existing as $ticketId=>$oldType) {
+            $hasTickets=(int)$this->query('SELECT COUNT(*) FROM ve WHERE MaLoaiVe=?',[$ticketId])->fetchColumn()>0;
+            $newType=null;
+            foreach($validated as $item)if($item['id']===$ticketId){$newType=$item;break;}
+            if ($hasTickets && (!$newType || $newType['name']!==(string)$oldType['TenLoaiVe']
+                || $newType['description']!==(string)$oldType['MoTa']
+                || (float)$newType['price']!==(float)$oldType['GiaVe']
+                || $newType['quantity']!==(int)$oldType['SoLuongVe']))
+                throw new DomainException('Loại vé đã phát hành không thể thay đổi hoặc xóa.');
+        }
+        foreach ($existing as $ticketId=>$row) {
+            if (!isset($seen[$ticketId])) $this->query('DELETE FROM loaive WHERE MaLoaiVe=? AND MaSuKien=?',[$ticketId,$eventId]);
+        }
+        foreach ($validated as $item) {
+            if ($item['id']) {
+                $this->query('UPDATE loaive SET TenLoaiVe=?,MoTa=?,GiaVe=?,SoLuongVe=? WHERE MaLoaiVe=? AND MaSuKien=?',
+                    [$item['name'],$item['description'],$item['price'],$item['quantity'],$item['id'],$eventId]);
+            } else {
+                $this->query('INSERT INTO loaive (TenLoaiVe,MoTa,GiaVe,SoLuongVe,MaSuKien) VALUES (?,?,?,?,?)',
+                    [$item['name'],$item['description'],$item['price'],$item['quantity'],$eventId]);
+            }
+        }
     }
     public function publish(int $id): void {
         $this->transaction(function () use ($id) {
@@ -165,7 +224,7 @@ final class OrganizerService
     }
     private function writeTicketType(int $eventId, array $data, ?int $id = null): void {
         $event = $this->event($eventId, true);
-        if (self::status($event, ($this->clock)()) === 2) throw new DomainException('Sự kiện đã kết thúc, không thể thay đổi loại vé.');
+        if ((int)$event['DaDang']) throw new DomainException('Sự kiện đã công khai, không thể thay đổi loại vé.');
         $name = $this->text($data,'TenLoaiVe',100);
         $description = $this->text($data,'MoTa',10000,false);
         $quantity = $this->positive($data['SoLuongVe'] ?? '','Số lượng vé','SoLuongVe');
@@ -190,7 +249,7 @@ final class OrganizerService
     public function deleteTicketType(int $eventId, int $id): void {
         $this->transaction(function () use ($eventId,$id) {
             $event = $this->event($eventId,true);
-            if (self::status($event, ($this->clock)()) === 2) throw new DomainException('Sự kiện đã kết thúc, không thể thay đổi loại vé.');
+            if ((int)$event['DaDang']) throw new DomainException('Sự kiện đã công khai, không thể thay đổi loại vé.');
             $type = $this->query('SELECT * FROM loaive WHERE MaLoaiVe=? AND MaSuKien=?',[$id,$eventId])->fetch();
             if (!$type) throw new DomainException('Không tìm thấy loại vé.');
             // Preserve historical canceled tickets and their invoice references as well.
