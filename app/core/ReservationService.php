@@ -126,11 +126,14 @@ function reservationExpireBatch(int $limit=3,?int $eventId=null,?int $participan
     $where="h.TrangThaiThanhToan='CHO_THANH_TOAN'
         AND h.NgayLap<=DATE_SUB(NOW(), INTERVAL 15 MINUTE)";
     $args=[];
-    if($eventId!==null){$where.=' AND d.MaSuKien=?';$args[]=$eventId;}
-    if($participantId!==null){$where.=' AND d.MaNguoiThamGia=?';$args[]=$participantId;}
-    $stmt=db()->prepare("SELECT DISTINCT h.MaHoaDon FROM hoadon h
-        JOIN dangky d ON d.MaHoaDon=h.MaHoaDon
-        WHERE ".$where." ORDER BY h.MaHoaDon ASC LIMIT ".$limit);
+    $registrationWhere='d.MaHoaDon=h.MaHoaDon';
+    if($eventId!==null){$registrationWhere.=' AND d.MaSuKien=?';$args[]=$eventId;}
+    if($participantId!==null){$registrationWhere.=' AND d.MaNguoiThamGia=?';$args[]=$participantId;}
+    // Prefer invoices never sent to checkout, which can safely be released.
+    // Correlated EXISTS avoids DISTINCT + ORDER BY issues on MySQL/MariaDB.
+    $stmt=db()->prepare("SELECT h.MaHoaDon FROM hoadon h
+        WHERE ".$where." AND EXISTS (SELECT 1 FROM dangky d WHERE ".$registrationWhere.")
+        ORDER BY (h.ThanhToanBatDauLuc IS NOT NULL),h.MaHoaDon DESC LIMIT ".$limit);
     $stmt->execute($args);
     $results=[];
     foreach($stmt->fetchAll(PDO::FETCH_COLUMN) as $id){
