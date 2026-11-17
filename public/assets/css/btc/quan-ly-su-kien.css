@@ -4,3 +4,6 @@
 
 /* Tách nhóm tải ảnh khỏi hàng tên và loại sự kiện. */
 .event-form > .form-grid + .form-grid{margin-top:24px}
+
+/* Khoảng cách rõ ràng giữa vùng tải 2 ảnh và thông tin cơ bản. */
+.event-form .event-basic-fields{margin-top:40px}
