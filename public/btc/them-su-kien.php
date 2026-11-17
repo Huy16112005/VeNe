@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
 $categories=$svc->categories();
 page_start($id?'Chỉnh sửa sự kiện':'Thêm sự kiện mới','events');
 ?>
-<section class="panel page-heading"><div><h1><?= $id?'Chỉnh sửa sự kiện':'Thêm sự kiện mới' ?></h1><p><?= $id?'Cập nhật thông tin và lịch tổ chức.':'Hoàn thiện thông tin, lưu bản nháp rồi đăng tải khi sẵn sàng.' ?></p></div><a class="button outline" href="<?= e(url('btc/danh-sach-su-kien.php')) ?>">Quay lại</a></section>
+<section class="panel page-heading"><div><h1><?= $id?'Chỉnh sửa sự kiện':'Thêm sự kiện mới' ?></h1></div><a class="button outline" href="<?= e(url('btc/danh-sach-su-kien.php')) ?>">Quay lại</a></section>
 <?php if ($error): ?><div class="notice error" role="alert"><?= e($error) ?></div><?php endif; ?>
 <?php if (!$categories): ?><div class="notice error">Chưa có loại sự kiện. Cần thêm danh mục vào bảng loaisukien trước khi tạo sự kiện.</div><?php endif; ?>
 <form class="panel event-form" method="post" enctype="multipart/form-data" id="event-form" data-server-now="<?= $now->getTimestamp()*1000 ?>" data-time-locked="<?= $timeLocked?'1':'0' ?>" data-server-errors="<?= e(json_encode($fieldErrors,JSON_UNESCAPED_UNICODE)) ?>"><?= csrf_field() ?><h2 class="section-title">THÔNG TIN SỰ KIỆN</h2>
