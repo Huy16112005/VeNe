@@ -37,7 +37,7 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
 <p>Đơn chỉ chuyển sang trạng thái <strong>Đã thanh toán</strong> khi VéNè nhận IPN hợp lệ từ SePay.</p>
 <?php if($error):?><div class="ntg-alert"><?=e($error)?></div><?php endif;?>
 <?php if($order['TrangThaiThanhToan']==='DA_HUY'):?>
-<div class="ntg-alert">Đơn đã hết hạn giữ vé và được hủy trên SePay. Vé đã được trả về kho.</div>
+<div class="ntg-alert">Đơn đã hết hạn giữ vé và đã được hủy an toàn. Vé đã được trả về kho.</div>
 <?php elseif($expired):?>
 <div class="ntg-alert">Đã quá 15 phút giữ vé. Hệ thống đang đối soát với SePay; chưa thể tiếp tục thanh toán hoặc giải phóng vé cho đến khi SePay xác nhận hủy.</div>
 <?php endif;?>
