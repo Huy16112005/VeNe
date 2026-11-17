@@ -11,7 +11,14 @@ function authCurrent(): ?array {
     $q->execute([$id]);
     $account=$q->fetch();
     if(!$account){unset($_SESSION['account_id'],$_SESSION['ntg_account_id']);return null;}
-    if($account['VaiTro']!=='NGUOI_THAM_GIA')unset($_SESSION['ntg_account_id']);
+    // Keep legacy NTG session strictly aligned with the authenticated account.
+    // Never allow an old NTG ID to outlive a switch to BTC/QTV.
+    $_SESSION['account_id']=(int)$account['MaTaiKhoan'];
+    if($account['VaiTro']==='NGUOI_THAM_GIA'){
+        $_SESSION['ntg_account_id']=(int)$account['MaTaiKhoan'];
+    }else{
+        unset($_SESSION['ntg_account_id']);
+    }
     return $account;
 }
 function authHome(string $role): string {
