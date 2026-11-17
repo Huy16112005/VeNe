@@ -26,13 +26,23 @@ function reservationExpireInvoice(int $invoiceId): string {
     $pdo->beginTransaction();
     try {
         // Serialize against IPN's FOR UPDATE on this exact row.
-        $stmt=$pdo->prepare('SELECT MaHoaDon,NgayLap,TrangThaiThanhToan FROM hoadon WHERE MaHoaDon=? FOR UPDATE');
+        $stmt=$pdo->prepare('SELECT MaHoaDon,NgayLap,TrangThaiThanhToan,ThanhToanBatDauLuc FROM hoadon WHERE MaHoaDon=? FOR UPDATE');
         $stmt->execute([$invoiceId]);
         $order=$stmt->fetch();
         if(!$order){$pdo->commit();return 'reconcile';}
         if($order['TrangThaiThanhToan']==='DA_THANH_TOAN'){$pdo->commit();return 'paid';}
         if($order['TrangThaiThanhToan']==='DA_HUY'){$pdo->commit();return 'canceled';}
         if(!reservationExpired((string)$order['NgayLap'])){$pdo->commit();return 'active';}
+
+        if($order['ThanhToanBatDauLuc']===null){
+            // No checkout form was ever issued, so SePay cannot have a signed
+            // payment initiated through this version of the application.
+            $update=$pdo->prepare("UPDATE hoadon SET TrangThaiThanhToan='DA_HUY'
+                WHERE MaHoaDon=? AND TrangThaiThanhToan='CHO_THANH_TOAN'");
+            $update->execute([$invoiceId]);
+            $pdo->commit();
+            return 'canceled';
+        }
 
         $cfg=sepayConfig();
         if(!$cfg || !function_exists('curl_init')){
@@ -78,6 +88,30 @@ function reservationExpireInvoice(int $invoiceId): string {
         if($pdo->inTransaction())$pdo->rollBack();
         error_log('VéNè reservation expiry: '.$error->getMessage());
         return 'reconcile';
+    }
+}
+
+/**
+ * Mark an invoice before a signed SePay form can be shown to the browser.
+ * Taking the same invoice lock as expiry/IPN prevents stale checkout forms
+ * being generated concurrently with a confirmed cancellation.
+ */
+function reservationMarkCheckout(int $invoiceId): bool {
+    if($invoiceId<1)return false;
+    $pdo=db();$pdo->beginTransaction();
+    try{
+        $s=$pdo->prepare('SELECT NgayLap,TrangThaiThanhToan FROM hoadon WHERE MaHoaDon=? FOR UPDATE');
+        $s->execute([$invoiceId]);$order=$s->fetch();
+        if(!$order || $order['TrangThaiThanhToan']!=='CHO_THANH_TOAN'
+            || reservationExpired((string)$order['NgayLap'])){
+            $pdo->commit();return false;
+        }
+        $u=$pdo->prepare('UPDATE hoadon SET ThanhToanBatDauLuc=COALESCE(ThanhToanBatDauLuc,NOW()) WHERE MaHoaDon=?');
+        $u->execute([$invoiceId]);$pdo->commit();return true;
+    }catch(Throwable $error){
+        if($pdo->inTransaction())$pdo->rollBack();
+        error_log('VéNè checkout reservation: '.$error->getMessage());
+        return false;
     }
 }
 
