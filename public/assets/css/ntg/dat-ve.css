@@ -78,3 +78,9 @@
 .ntg-logout-form button{font-family:inherit;border:0;cursor:pointer}
 @media(max-width:850px){.ntg-two-cols,.ntg-detail-top,.ntg-digital-ticket{grid-template-columns:1fr}.ntg-ticket-row{grid-template-columns:1fr 150px}.ntg-ticket-row .ntg-counter{grid-column:1/-1;max-width:150px}.ntg-subpage{width:calc(100% - 28px);margin:20px auto 45px}.ntg-page-title h1{font-size:25px}.ntg-panel{padding:20px}.ntg-detail-cover{min-height:230px}}
 @media(max-width:480px){.ntg-checkout-footer{flex-direction:column;align-items:stretch}.ntg-checkout-footer button{width:100%}.ntg-ticket-row{gap:10px}.ntg-ticket-row>strong{font-size:14px}.ntg-info-line{font-size:12px}.ntg-info-line strong{font-size:12px}}
+
+/* Hồ sơ NTG: tách khỏi danh sách vé, xem QR theo đơn trong lịch sử */
+.ntg-account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.ntg-account-grid .ntg-form{margin-top:18px}
+.ntg-account-success{padding:14px 18px;border-radius:12px;border:1px solid #bde6c9;background:#e9f8ef;color:#236a3d;font-weight:600}
+@media(max-width:800px){.ntg-account-grid{grid-template-columns:1fr}}
