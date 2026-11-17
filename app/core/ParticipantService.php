@@ -57,6 +57,40 @@ function ntgCreateOrder(int $eventId, array $requested, array $person): int {
         $stmt = $pdo->prepare('SELECT * FROM loaive WHERE MaSuKien=? ORDER BY MaLoaiVe FOR UPDATE');
         $stmt->execute([$eventId]); $types=$stmt->fetchAll();
         $byId=[];foreach($types as $row)$byId[(int)$row['MaLoaiVe']]=$row;
+        // Serialize orders for the same event through the locked sukien row above.
+        // Pending tickets already reserve capacity; avoid accumulating additional unpaid
+        // reservations by the same person for the same event.
+        $pendingStmt=$pdo->prepare("SELECT h.MaHoaDon FROM hoadon h
+            JOIN dangky d ON d.MaHoaDon=h.MaHoaDon
+            WHERE d.MaNguoiThamGia=? AND d.MaSuKien=?
+              AND h.TrangThaiThanhToan='CHO_THANH_TOAN'
+            GROUP BY h.MaHoaDon ORDER BY h.MaHoaDon DESC LIMIT 1");
+        $pendingStmt->execute([(int)$person['MaNguoiThamGia'],$eventId]);
+        $pendingId=(int)($pendingStmt->fetchColumn() ?: 0);
+        if($pendingId>0){
+            // A retry with the identical selection resumes the existing invoice,
+            // rather than charging the user twice or reserving more tickets.
+            $oldStmt=$pdo->prepare('SELECT v.MaLoaiVe,COUNT(*) AS SoVe
+                FROM dangky d JOIN ve v ON v.MaVe=d.MaVe
+                WHERE d.MaHoaDon=? AND d.MaNguoiThamGia=? AND d.MaSuKien=?
+                GROUP BY v.MaLoaiVe');
+            $oldStmt->execute([$pendingId,(int)$person['MaNguoiThamGia'],$eventId]);
+            $old=[];
+            foreach($oldStmt->fetchAll() as $line) $old[(int)$line['MaLoaiVe']]=(int)$line['SoVe'];
+            $wanted=[];
+            foreach($requested as $typeId=>$count){
+                if(!ctype_digit((string)$typeId) || !ctype_digit((string)$count)
+                    || (int)$count<0 || (int)$count>10 || !isset($byId[(int)$typeId]))
+                    throw new DomainException('Lựa chọn vé không hợp lệ.');
+                if((int)$count>0) $wanted[(int)$typeId]=(int)$count;
+            }
+            ksort($old);ksort($wanted);
+            if($old!==$wanted)
+                throw new DomainException('Bạn đang có đơn VENE-'.str_pad((string)$pendingId,6,'0',STR_PAD_LEFT).
+                    ' chờ thanh toán cho sự kiện này. Vào Lịch sử đặt vé để hoàn tất đơn trước.');
+            $pdo->commit();
+            return $pendingId;
+        }
         $counts = $pdo->prepare('SELECT MaLoaiVe,COUNT(*) FROM ve WHERE MaSuKien=? GROUP BY MaLoaiVe');
         $counts->execute([$eventId]); $issued=$counts->fetchAll(PDO::FETCH_KEY_PAIR);
         $totalCount = array_sum(array_map('intval',$issued));
