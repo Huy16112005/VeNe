@@ -118,7 +118,7 @@ function qtvStats(?string $from=null,?string $to=null,int $organizer=0,int $cate
        JOIN bantochuc b ON b.MaBanToChuc=s.MaBanToChuc
        JOIN loaisukien l ON l.MaLoaiSuKien=s.MaLoaiSuKien
        LEFT JOIN dangky d ON d.MaSuKien=s.MaSuKien
-       LEFT JOIN hoadon h ON h.MaHoaDon=d.MaHoaDon AND h.TrangThaiThanhToan<>'DA_HUY'
+       LEFT JOIN hoadon h ON h.MaHoaDon=d.MaHoaDon AND h.TrangThaiThanhToan<>\'DA_HUY\'
        LEFT JOIN ve v ON v.MaVe=d.MaVe AND h.MaHoaDon IS NOT NULL
        WHERE 1=1'.$condition.'
        GROUP BY s.MaSuKien,s.TenSuKien,s.ThoiGianBatDau,s.DaDang,s.SoVeToiDa,b.TenBanToChuc,l.TenLoaiSuKien
