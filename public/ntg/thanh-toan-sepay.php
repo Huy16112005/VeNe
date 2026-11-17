@@ -10,8 +10,10 @@ $config=sepayConfig();
 $error='';
 $fields=null;
 if($order && $config && $order['TrangThaiThanhToan']==='CHO_THANH_TOAN') {
-    try{$fields=sepayFields($order,$config,$person);}
-    catch(DomainException $ex){$error=$ex->getMessage();}
+    if(reservationMarkCheckout($id)){
+        try{$fields=sepayFields($order,$config,$person);}
+        catch(DomainException $ex){$error=$ex->getMessage();}
+    }
 }
 $expired=$order && $order['TrangThaiThanhToan']==='CHO_THANH_TOAN'
     && reservationExpired((string)$order['NgayLap']);
