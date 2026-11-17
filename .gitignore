@@ -4,3 +4,5 @@
 __MACOSX/
 /storage/mysql-integration-data/
 /storage/demo.sqlite
+# Ảnh sự kiện do BTC tải lên (chỉ lưu trên server)
+/public/assets/images/events/
