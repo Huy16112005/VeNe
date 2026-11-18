@@ -58,23 +58,27 @@ $ntgTitle='Xác nhận đặt vé';
 require __DIR__.'/../../app/views/partials/ntg/header.php';
 ?>
 <div class="ntg-subpage ntg-confirm-page">
-<header class="ntg-page-title"><h1>Xác nhận đặt vé</h1></header>
+<header class="ntg-page-title"><h1>Xác nhận đặt vé</h1><p>Kiểm tra thông tin trước khi tiếp tục thanh toán.</p></header>
 <?php if($error):?><div class="ntg-alert" role="alert"><?=e($error)?></div><?php endif;?>
 <div class="ntg-two-cols ntg-confirm-grid">
- <section class="ntg-panel">
+ <section class="ntg-panel ntg-confirm-person">
    <h2>THÔNG TIN NGƯỜI ĐẶT VÉ</h2>
    <div class="ntg-info-line"><span>Họ và tên</span><strong><?=e($person['TenNguoiThamGia'])?></strong></div>
    <div class="ntg-info-line"><span>Email</span><strong><?=e($person['Email'])?></strong></div>
    <div class="ntg-info-line"><span>Số điện thoại</span><strong><?=e($person['SoDienThoai']??'Chưa cập nhật')?></strong></div>
+   <p class="ntg-confirm-note">Mỗi vé sẽ có mã QR riêng sau khi thanh toán thành công. Vé miễn phí được xác nhận ngay.</p>
  </section>
- <section class="ntg-panel">
+ <section class="ntg-panel ntg-confirm-order">
    <h2>THÔNG TIN ĐẶT VÉ</h2>
    <h3><?=e($event['TenSuKien'])?></h3>
-   <p class="ntg-hint"><?=e(date('d/m/Y, H:i',strtotime($event['ThoiGianBatDau'])))?> · <?=e($event['DiaDiemToChuc']??'')?></p>
+   <div class="ntg-confirm-event-meta">
+     <p><strong>Thời gian</strong><span><?=e(date('d/m/Y, H:i',strtotime($event['ThoiGianBatDau'])))?></span></p>
+     <p><strong>Địa điểm</strong><span><?=e($event['DiaDiemToChuc']??'Đang cập nhật')?></span></p>
+   </div>
    <?php foreach($selected as $line):?>
    <div class="ntg-info-line"><span><?=e($line['type']['TenLoaiVe'])?> × <?=$line['qty']?></span><strong><?=e(ntgMoney((float)$line['type']['GiaVe']*$line['qty']))?></strong></div>
    <?php endforeach;?>
-   <div class="ntg-info-line ntg-total"><span>Tổng thanh toán · <?=$qtyTotal?> vé</span><strong><?=e(ntgMoney($total))?></strong></div>
+   <div class="ntg-info-line ntg-total"><span>Tạm tính · <?=$qtyTotal?> vé</span><strong><?=e(ntgMoney($total))?></strong></div>
  </section>
 </div>
 <div class="ntg-confirm-actions">
