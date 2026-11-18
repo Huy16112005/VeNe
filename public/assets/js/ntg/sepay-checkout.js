@@ -66,7 +66,7 @@
       button.textContent = buttonLabel;
       if (status) {
         const message = error instanceof Error ? error.message : '';
-        status.textContent = message.startsWith('Đ') || message.startsWith('K') || message.startsWith('M')
+        status.textContent = (error instanceof Error && error.name === 'Error')
           ? message : 'Không thể mở thanh toán. Vui lòng tải lại trang và thử lại.';
       }
     }
