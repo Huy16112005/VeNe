@@ -15,6 +15,12 @@ body.ntg-body{margin:0;color:var(--ntg-navy);background:var(--ntg-bg);font-famil
 .ntg-nav a:hover,.ntg-nav a.is-active{color:var(--ntg-primary)}
 .ntg-login{background:var(--ntg-primary);color:#fff!important;min-height:46px;min-width:194px;padding:12px 30px;border-radius:11px;text-align:center;font-size:14px;font-weight:700}
 .ntg-login:hover,.ntg-search-button:hover{background:#6341d9}
+/* Signed-in participant: minimal account shortcut at the top right. */
+.ntg-account-shortcut{flex:0 0 46px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:46px;height:46px;border:1px solid #e5dcff;border-radius:50%;background:#f2edff;color:#6745db!important;text-decoration:none;transition:background .15s,border-color .15s,transform .15s}
+.ntg-account-shortcut:hover,.ntg-account-shortcut.is-active{background:#e9e1ff;border-color:#cbbaff}
+.ntg-account-shortcut:focus-visible{outline:3px solid #7655e8;outline-offset:3px}
+.ntg-account-shortcut svg{display:block;flex-shrink:0}
+@media(max-width:700px){.ntg-account-shortcut{flex-basis:42px;width:42px;height:42px;margin-left:auto}}
 .ntg-container{max-width:1440px;padding:42px 58px 44px;margin:auto}
 .ntg-hero{min-height:228px;position:relative;overflow:hidden;border-radius:16px;background:linear-gradient(90deg,rgba(15,21,48,.32),rgba(20,27,54,.05)),url('../../images/ntg/banner-kham-pha.jpg') center center/cover no-repeat;display:flex;align-items:center}
 .ntg-hero:before{content:"";position:absolute;inset:0;opacity:.55;background:radial-gradient(circle at 88% 45%,#a99afc 0%,transparent 34%),radial-gradient(circle at 55% 120%,#7655e8 0%,transparent 29%)}
