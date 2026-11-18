@@ -20,7 +20,11 @@
     if (status) status.textContent = '';
 
     try {
-      const response = await fetch(form.action, {
+      // The form contains <input name="action">, which can shadow
+      // HTMLFormElement.action in Safari. Read the actual attribute.
+      const endpoint = form.getAttribute('action');
+      if (!endpoint) throw new Error('Không tìm thấy địa chỉ xử lý thanh toán.');
+      const response = await fetch(endpoint, {
         method: 'POST',
         body: new FormData(form),
         credentials: 'same-origin',
@@ -30,6 +34,11 @@
           'X-Requested-With': 'XMLHttpRequest'
         }
       });
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.toLowerCase().includes('application/json')) {
+        // A redirect, login page or PHP error is HTML, not signed checkout data.
+        throw new Error('Máy chủ chưa trả dữ liệu thanh toán hợp lệ. Vui lòng tải lại trang.');
+      }
       const data = await response.json();
       if (!response.ok || data?.success !== true
           || !data.fields || typeof data.fields !== 'object'
@@ -56,8 +65,9 @@
       button.disabled = false;
       button.textContent = buttonLabel;
       if (status) {
-        status.textContent = error instanceof Error ? error.message
-          : 'Không thể mở thanh toán. Vui lòng thử lại.';
+        const message = error instanceof Error ? error.message : '';
+        status.textContent = message.startsWith('Đ') || message.startsWith('K') || message.startsWith('M')
+          ? message : 'Không thể mở thanh toán. Vui lòng tải lại trang và thử lại.';
       }
     }
   });
