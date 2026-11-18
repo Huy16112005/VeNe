@@ -38,11 +38,14 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
    </div>
  </div>
  <section class="ntg-panel ntg-detail-content">
-   <h2>THÔNG TIN CHI TIẾT</h2>
+   <div class="ntg-booking-layout <?= $seating ? 'has-seatmap' : 'no-seatmap' ?>">
    <?php if($seating):?>
-     <h3>Sơ đồ khu vực vé</h3>
-     <img class="ntg-seatmap" src="<?=e($seating)?>" alt="Sơ đồ khu vực vé của sự kiện">
+     <div class="ntg-booking-seatmap">
+       <h2>SƠ ĐỒ KHU VỰC VÉ</h2>
+       <img class="ntg-seatmap" src="<?=e($seating)?>" alt="Sơ đồ khu vực vé của sự kiện">
+     </div>
    <?php endif;?>
+   <div class="ntg-booking-tickets">
    <h2>CHỌN LOẠI VÉ</h2>
    <form action="<?=e(url('ntg/xac-nhan-dat-ve.php'))?>" method="post" id="ntg-ticket-form">
      <?=csrf_field()?><input type="hidden" name="event_id" value="<?=$id?>">
@@ -65,6 +68,8 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
      <div class="ntg-checkout-footer"><p id="ntg-selection-summary" aria-live="polite">Chưa chọn vé</p>
      <button class="ntg-primary-button" type="submit" <?=!$types||$ended?'disabled':''?>>Tiếp tục đặt vé →</button></div>
    </form>
+   </div>
+   </div>
  </section>
 <?php endif;?>
 </div>
