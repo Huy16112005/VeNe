@@ -46,6 +46,15 @@ try {
     $error = 'Không thể tải sự kiện lúc này. Vui lòng thử lại sau.';
 }
 
+/** Tóm tắt địa điểm trên thẻ; trang chi tiết vẫn dùng địa chỉ đầy đủ. */
+function ntgCityLabel(?string $venue): string {
+    $venue = trim((string)$venue);
+    if ($venue === '') return 'Đang cập nhật địa điểm';
+    $parts = preg_split('/[,，]/u', $venue);
+    $city = trim((string)end($parts));
+    return $city !== '' ? $city : $venue;
+}
+
 function ntgPrice(array $event): string {
     if ((int)$event['CoMienPhi'] === 1) return 'Miễn phí';
     if ($event['GiaThapNhat'] === null) return 'Đang cập nhật giá vé';
@@ -128,7 +137,7 @@ require __DIR__ . '/../../app/views/partials/ntg/header.php';
             <div class="ntg-card-body">
               <h3><?= e($event['TenSuKien']) ?></h3>
               <p class="ntg-card-price"><?= e($fromPrice) ?></p>
-              <p class="ntg-card-meta ntg-card-place-date"><?= e($event['DiaDiemToChuc'] ?: 'Đang cập nhật địa điểm') ?> · <?= e(date('d/m/Y', strtotime($event['ThoiGianBatDau']))) ?></p>
+              <p class="ntg-card-meta ntg-card-place-date"><?= e(ntgCityLabel($event['DiaDiemToChuc'] ?? null)) ?> · <?= e(date('d/m/Y', strtotime($event['ThoiGianBatDau']))) ?></p>
              </div>
           </a>
         <?php endforeach; ?>
