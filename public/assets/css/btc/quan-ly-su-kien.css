@@ -79,3 +79,12 @@
 .btc-plain-page-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 22px}
 .btc-plain-page-heading h1,.btc-plain-page-title{font-size:23px;font-weight:750;margin:0 0 22px}
 .btc-plain-page-heading h1{margin:0}
+
+/* Keep event-list actions on one row even when a venue address is long. */
+.btc-events-table{table-layout:fixed;min-width:1040px}
+.btc-events-table th,.btc-events-table td{padding-left:10px;padding-right:10px}
+.btc-events-table td{overflow-wrap:anywhere}
+.btc-events-table .actions{flex-wrap:nowrap;gap:6px;white-space:nowrap}
+.btc-events-table .actions form{flex-shrink:0}
+.btc-events-table .actions .small{padding:7px 9px}
+.btc-events-table td small{line-height:1.45}
