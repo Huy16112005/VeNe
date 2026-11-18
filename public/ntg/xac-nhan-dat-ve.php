@@ -28,6 +28,7 @@ $pendingStmt=db()->prepare("SELECT v.MaLoaiVe,COUNT(*) AS SoVe
     JOIN ve v ON v.MaVe=d.MaVe
     WHERE d.MaNguoiThamGia=? AND d.MaSuKien=?
       AND h.TrangThaiThanhToan='CHO_THANH_TOAN'
+      AND h.NgayLap > DATE_SUB(NOW(), INTERVAL 15 MINUTE)
     GROUP BY v.MaLoaiVe");
 $pendingStmt->execute([(int)$person['MaNguoiThamGia'],(int)$event['MaSuKien']]);
 foreach($pendingStmt->fetchAll() as $line)
