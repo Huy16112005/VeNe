@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/../../app/core/ReservationService.php';
+require_once __DIR__.'/../../app/core/SePayQrTestService.php';
 $person=ntgLoginRequired();
 $id=(int)($_GET['don']??0);
 $order=ntgOrder($id,$person);
@@ -16,6 +17,18 @@ $checkoutFields=null;
 $expired=$order && $order['TrangThaiThanhToan']==='CHO_THANH_TOAN'
     && reservationExpired((string)$order['NgayLap']);
 $deadline=$order?date('d/m/Y H:i:s',reservationDeadline((string)$order['NgayLap'])):'';
+// The two SePay products have separate checkout flows. Embedded QR is available
+// only for newly reserved orders that were never opened on Payment Gateway.
+$qrTestCfg=sepayQrTestConfig();
+$checkoutStarted=false;
+if($order){
+    $startedStatement=db()->prepare('SELECT ThanhToanBatDauLuc FROM hoadon WHERE MaHoaDon=?');
+    $startedStatement->execute([$id]);
+    $checkoutStarted=$startedStatement->fetchColumn()!==null;
+}
+$embeddedQr=$order && $qrTestCfg && !$checkoutStarted
+    && $order['TrangThaiThanhToan']==='CHO_THANH_TOAN' && !$expired;
+$qrImageUrl=$embeddedQr?sepayQrTestImageUrl($order,$qrTestCfg):null;
 
 // Viewing this page must NOT mark checkout as started. Only the user's
 // explicit payment click creates a signed SePay handoff.
@@ -28,6 +41,8 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
             $error='Yêu cầu thanh toán không hợp lệ.';
         }elseif(!$order || $order['TrangThaiThanhToan']!=='CHO_THANH_TOAN' || $expired){
             $error='Đơn này đã hết hạn hoặc không còn chờ thanh toán.';
+        }elseif($embeddedQr){
+            $error='Đơn này đang dùng mã QR Test Mode trực tiếp trên VéNè.';
         }elseif(!$config){
             $error='Chưa cấu hình SePay Sandbox.';
         }elseif(!reservationMarkCheckout($id)){
@@ -100,7 +115,7 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
     <header class="ntg-page-title ntg-sepay-header">
       <div class="ntg-sepay-header-copy">
         <h1>Thanh toán SePay</h1>
-        <p>Thanh toán thử nghiệm bằng QR chuyển khoản trên SePay Sandbox.</p>
+        <p><?= $embeddedQr?'Thanh toán bằng VietQR mô phỏng của SePay Test Mode ngay trên VéNè.':'Thanh toán thử nghiệm bằng QR chuyển khoản trên SePay Sandbox.' ?></p>
       </div>
       <?php if($order && $order['TrangThaiThanhToan']==='CHO_THANH_TOAN' && !$expired):?>
       <div class="ntg-sepay-timer" role="timer" aria-label="Thời gian giữ vé còn lại" title="Giữ vé đến <?=e($deadline)?>">
@@ -114,10 +129,32 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
     <?php else:?>
     <div class="ntg-sepay-grid">
       <section class="ntg-panel ntg-sepay-panel ntg-sepay-gateway">
-        <h2>CỔNG THANH TOÁN</h2>
-        <h3 class="ntg-pay-logo">SePay</h3>
-        <p class="ntg-sandbox">Môi trường Sandbox – không phát sinh tiền thật.</p>
-        <p class="ntg-sepay-note">Đơn chỉ được xác nhận thanh toán khi hệ thống nhận IPN hợp lệ từ SePay.</p>
+        <?php if($embeddedQr):?>
+          <h2>QUÉT MÃ QR THANH TOÁN</h2>
+          <div class="ntg-embedded-qr-layout" id="vene-qr-payment"
+              data-status-url="<?=e(url('ntg/trang-thai-qr.php?don='.$id))?>"
+              data-success-url="<?=e(url('ntg/ket-qua-thanh-toan.php?don='.$id))?>">
+            <div class="ntg-embedded-qr-picture">
+              <img src="<?=e($qrImageUrl)?>" alt="Mã VietQR Test Mode cho <?=e(sepayInvoice($id))?>" width="210" height="210">
+            </div>
+            <div class="ntg-embedded-qr-info">
+              <p class="ntg-embedded-qr-amount"><?=e(ntgMoney((float)$order['TongTien']))?></p>
+              <div class="ntg-embedded-qr-line"><span>Ngân hàng Test Mode</span><strong><?=e($qrTestCfg['bank'])?></strong></div>
+              <div class="ntg-embedded-qr-line"><span>Số tài khoản giả lập</span><strong><?=e($qrTestCfg['account_number'])?></strong></div>
+              <?php if($qrTestCfg['account_name']!==''):?>
+              <div class="ntg-embedded-qr-line"><span>Tên tài khoản</span><strong><?=e($qrTestCfg['account_name'])?></strong></div>
+              <?php endif;?>
+              <div class="ntg-embedded-qr-line"><span>Nội dung</span><strong><?=e(sepayQrTestCode($id))?></strong></div>
+              <p class="ntg-embedded-qr-wait" id="vene-qr-wait" role="status" aria-live="polite">Đang chờ xác nhận thanh toán…</p>
+            </div>
+          </div>
+          <p class="ntg-embedded-qr-disclaimer">Chỉ để thử nghiệm: QR này không nhận tiền thật. Hãy mô phỏng giao dịch đúng số tiền và nội dung tại SePay Test Mode. Không quét bằng ứng dụng ngân hàng thật.</p>
+        <?php else:?>
+          <h2>CỔNG THANH TOÁN</h2>
+          <h3 class="ntg-pay-logo">SePay</h3>
+          <p class="ntg-sandbox">Môi trường Sandbox – không phát sinh tiền thật.</p>
+          <p class="ntg-sepay-note">Đơn chỉ được xác nhận thanh toán khi hệ thống nhận IPN hợp lệ từ SePay.</p>
+        <?php endif;?>
 
         <?php if($error):?><div class="ntg-alert" role="alert"><?=e($error)?></div><?php endif;?>
         <?php if($order['TrangThaiThanhToan']==='DA_HUY'):?>
@@ -169,6 +206,8 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
           <a class="ntg-primary-button" href="<?=e(url('ntg/ket-qua-thanh-toan.php?don='.$id))?>">Xem vé điện tử →</a>
         <?php elseif($order['TrangThaiThanhToan']==='DA_HUY' || $expired):?>
           <?php /* No checkout action while canceled or pending gateway cancellation. */ ?>
+        <?php elseif($embeddedQr):?>
+          <span class="ntg-embedded-qr-action">Đang chờ giao dịch Test Mode…</span>
         <?php elseif($config):?>
           <form method="post" action="<?=e(url('ntg/thanh-toan-sepay.php?don='.$id))?>" data-sepay-checkout>
             <?=csrf_field()?>
@@ -183,5 +222,6 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
   </div>
 </div>
 <script src="<?=e(url('assets/js/ntg/giu-ve.js'))?>" defer></script>
+<?php if($embeddedQr):?><script src="<?=e(url('assets/js/ntg/sepay-qr-test.js'))?>?v=<?= (int)filemtime(dirname(__DIR__).'/assets/js/ntg/sepay-qr-test.js') ?>" defer></script><?php endif;?>
 <script src="<?=e(url('assets/js/ntg/sepay-checkout.js'))?>?v=<?= (int)filemtime(dirname(__DIR__).'/assets/js/ntg/sepay-checkout.js') ?>" defer></script>
 <?php require __DIR__.'/../../app/views/partials/ntg/footer.php'; ?>
