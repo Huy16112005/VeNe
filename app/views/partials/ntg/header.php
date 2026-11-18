@@ -29,7 +29,6 @@ $ntgActive = $ntgActive ?? 'kham-pha';
       <a class="<?= $ntgActive === 'kham-pha' ? 'is-active' : '' ?>" href="<?= e(url('ntg/kham-pha-su-kien.php')) ?>">Khám phá</a>
       <a href="<?= e(url('ntg/kham-pha-su-kien.php#danh-sach')) ?>">Sự kiện</a>
       <a href="<?= e(url('ntg/lich-su-dat-ve.php')) ?>">Lịch sử đặt vé</a>
-      <a class="<?= $ntgActive === 'tai-khoan' ? 'is-active' : '' ?>" href="<?= e(url('ntg/tai-khoan.php')) ?>">Tài khoản</a>
     </nav>
     <?php if (function_exists('ntgPerson') && ntgPerson()): ?>
       <a class="ntg-account-shortcut<?= $ntgActive === 'tai-khoan' ? ' is-active' : '' ?>" href="<?= e(url('ntg/tai-khoan.php')) ?>" aria-label="Tài khoản của tôi" title="Tài khoản của tôi"<?= $ntgActive === 'tai-khoan' ? ' aria-current="page"' : '' ?>>
