@@ -12,7 +12,7 @@
     if (seconds === 0 && !refreshed) {
       refreshed = true;
       // The server confirms gateway cancellation; the browser never frees stock.
-      document.querySelectorAll('form[action*="pay-sandbox.sepay.vn"] button')
+      document.querySelectorAll('form[action*="pay-sandbox.sepay.vn"] button, form[data-sepay-checkout] button')
         .forEach((button) => { button.disabled = true; });
       window.location.reload();
     }
