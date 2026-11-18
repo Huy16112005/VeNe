@@ -19,7 +19,7 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
             $birthday=trim((string)($_POST['birthday']??''));
             if(mb_strlen($name)<2 || mb_strlen($name)>150)throw new DomainException('Họ tên phải từ 2 đến 150 ký tự.');
             if(!filter_var($email,FILTER_VALIDATE_EMAIL) || strlen($email)>150)throw new DomainException('Email không hợp lệ.');
-            if($phone!=='' && !preg_match('/^[0-9+(). -]{8,20}$/D',$phone))throw new DomainException('Số điện thoại không hợp lệ.');
+            if($phone!=='' && !preg_match('/^[0-9]{1,11}$/D',$phone))throw new DomainException('Số điện thoại chỉ được nhập chữ số và tối đa 11 số.');
             if($birthday!==''){
                 $date=DateTimeImmutable::createFromFormat('!Y-m-d',$birthday);
                 if(!$date || $date->format('Y-m-d')!==$birthday || $date>new DateTimeImmutable('today'))
@@ -115,7 +115,7 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
           <input type="email" name="email" maxlength="150" autocomplete="email" required value="<?=e(($_POST['action']??'')==='profile'?($_POST['email']??$person['Email']):$person['Email'])?>">
         </label>
         <label>Số điện thoại
-          <input type="tel" name="phone" maxlength="20" autocomplete="tel" value="<?=e(($_POST['action']??'')==='profile'?($_POST['phone']??$person['SoDienThoai']):$person['SoDienThoai'])?>">
+          <input type="tel" name="phone" maxlength="11" inputmode="numeric" pattern="[0-9]{1,11}" title="Chỉ nhập chữ số, tối đa 11 số." autocomplete="tel" value="<?=e(($_POST['action']??'')==='profile'?($_POST['phone']??$person['SoDienThoai']):$person['SoDienThoai'])?>">
         </label>
         <label>Ngày sinh
           <input type="date" name="birthday" autocomplete="bday" value="<?=e(($_POST['action']??'')==='profile'?($_POST['birthday']??$person['NgaySinh']):$person['NgaySinh'])?>">
@@ -154,4 +154,20 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
     <a class="ntg-secondary-link ntg-account-history-link" href="<?=e(url('ntg/lich-su-dat-ve.php'))?>">← Xem lịch sử đặt vé</a>
   <?php endif;?>
 </div>
+<script>
+(() => {
+  const phone = document.querySelector('.ntg-account-profile-form input[name="phone"]');
+  if (!phone) return;
+  const sanitize = () => {
+    const digits = phone.value.replace(/[^0-9]/g, '').slice(0, 11);
+    if (phone.value !== digits) phone.value = digits;
+  };
+  phone.addEventListener('beforeinput', event => {
+    if (event.data && /[^0-9]/.test(event.data)) event.preventDefault();
+  });
+  phone.addEventListener('input', sanitize);
+  phone.addEventListener('change', sanitize);
+  phone.addEventListener('paste', () => requestAnimationFrame(sanitize));
+})();
+</script>
 <?php require __DIR__.'/../../app/views/partials/ntg/footer.php'; ?>
