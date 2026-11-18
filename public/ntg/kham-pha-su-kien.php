@@ -119,8 +119,7 @@ require __DIR__ . '/../../app/views/partials/ntg/header.php';
           $id = (int)$event['MaSuKien'];
           $detail = url('ntg/chi-tiet-su-kien.php?id=' . $id);
           $image = ntgPublicImage($event['AnhSuKien'] ?? null);
-          $description = trim(strip_tags((string)($event['NoiDungMoTa'] ?? '')));
-          $description = mb_strimwidth($description, 0, 100, '…', 'UTF-8');
+          $fromPrice = (int)$event['CoMienPhi'] === 1 ? 'Miễn phí' : ($event['GiaThapNhat'] === null ? 'Đang cập nhật giá' : 'Từ ' . number_format((float)$event['GiaThapNhat'], 0, ',', '.') . 'đ');
         ?>
           <a class="ntg-event-card" href="<?= e($detail) ?>" aria-label="<?= e('Xem chi tiết ' . $event['TenSuKien']) ?>">
             <div class="ntg-card-image <?= $image ? 'has-image' : '' ?>">
@@ -128,10 +127,8 @@ require __DIR__ . '/../../app/views/partials/ntg/header.php';
             </div>
             <div class="ntg-card-body">
               <h3><?= e($event['TenSuKien']) ?></h3>
-              <p class="ntg-card-meta"><span class="ntg-meta-label">Thời gian:</span> <?= e(date('d/m/Y, H:i', strtotime($event['ThoiGianBatDau']))) ?> - <?= e(date('H:i', strtotime($event['ThoiGianKetThuc']))) ?></p>
-              <p class="ntg-card-meta"><span class="ntg-meta-label">Địa điểm:</span> <?= e($event['DiaDiemToChuc'] ?: 'Đang cập nhật địa điểm') ?></p>
-              <p class="ntg-card-meta"><span class="ntg-meta-label">Giá vé:</span> <?= e(ntgPrice($event)) ?></p>
-              <p class="ntg-card-description"><?= e($description) ?></p>
+              <p class="ntg-card-price"><?= e($fromPrice) ?></p>
+              <p class="ntg-card-meta ntg-card-place-date"><?= e($event['DiaDiemToChuc'] ?: 'Đang cập nhật địa điểm') ?> · <?= e(date('d/m/Y', strtotime($event['ThoiGianBatDau']))) ?></p>
              </div>
           </a>
         <?php endforeach; ?>
