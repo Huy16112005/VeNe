@@ -22,6 +22,23 @@ if($order && $config && $order['TrangThaiThanhToan']==='CHO_THANH_TOAN') {
 $expired=$order && $order['TrangThaiThanhToan']==='CHO_THANH_TOAN'
     && reservationExpired((string)$order['NgayLap']);
 $deadline=$order?date('d/m/Y H:i:s',reservationDeadline((string)$order['NgayLap'])):'';
+
+// Group the actual tickets belonging to this invoice, not an old draft.
+// Each issued ticket belongs to one type; display a per-type quantity and amount.
+$ticketLines=[];
+if($order){
+    foreach(ntgOrderTickets($id,$person) as $ticket){
+        $typeId=(int)$ticket['MaLoaiVe'];
+        if(!isset($ticketLines[$typeId])){
+            $ticketLines[$typeId]=[
+                'name'=>(string)$ticket['TenLoaiVe'],
+                'price'=>(float)$ticket['GiaVe'],
+                'qty'=>0,
+            ];
+        }
+        $ticketLines[$typeId]['qty']++;
+    }
+}
 $ntgTitle='Thanh toán SePay Sandbox';
 require __DIR__.'/../../app/views/partials/ntg/header.php';
 ?>
@@ -62,6 +79,17 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
 <h3><?=e($order['TenSuKien'])?></h3>
 <div class="ntg-info-line"><span>Người đặt</span><strong><?=e($person['TenNguoiThamGia'])?></strong></div>
 <div class="ntg-info-line"><span>Số lượng</span><strong><?=(int)$order['SoLuong']?> vé</strong></div>
+<?php if($ticketLines):?>
+<div class="ntg-sepay-ticket-details">
+  <p class="ntg-sepay-ticket-heading">Chi tiết vé</p>
+  <?php foreach($ticketLines as $line):?>
+  <div class="ntg-info-line ntg-sepay-ticket-line">
+    <span><?=e($line['name'])?> × <?=(int)$line['qty']?></span>
+    <strong><?=e(ntgMoney($line['price']*$line['qty']))?></strong>
+  </div>
+  <?php endforeach;?>
+</div>
+<?php endif;?>
 <div class="ntg-info-line ntg-total"><span>Tổng tiền</span><strong><?=e(ntgMoney((float)$order['TongTien']))?></strong></div>
 <div class="ntg-info-line"><span>Giữ vé đến</span><strong><?=e($deadline)?></strong></div>
 <?php if($order['TrangThaiThanhToan']==='CHO_THANH_TOAN' && !$expired):?>
