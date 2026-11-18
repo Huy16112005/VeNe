@@ -66,3 +66,16 @@
 @media(max-width:760px){
   .btc-profile-page .btc-account-edit-grid{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Account actions share the profile header; password form lives inside details card. */
+.btc-profile-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin-left:auto}
+.btc-profile-actions .btc-profile-edit-button,
+.btc-profile-actions .btc-profile-password-button{margin-left:0}
+.btc-profile-page .btc-password-inline-form{width:100%;max-width:650px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:22px}
+.btc-password-inline-form > label{margin:0;min-width:0}
+.btc-password-inline-form > .form-actions{grid-column:1/-1}
+@media(max-width:760px){
+.btc-profile-actions{width:100%;margin-left:0}
+.btc-profile-actions .btc-profile-edit-button,
+.btc-profile-actions .btc-profile-password-button{flex:1 1 100%;width:100%}
+}
