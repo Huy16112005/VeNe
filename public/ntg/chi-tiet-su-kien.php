@@ -39,19 +39,11 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
  </div>
  <section class="ntg-panel ntg-detail-content">
    <h2>THÔNG TIN CHI TIẾT</h2>
-   <p class="ntg-description"><?=nl2br(e($event['NoiDungMoTa']??'Chưa có mô tả.'))?></p>
    <?php if($seating):?>
      <h3>Sơ đồ khu vực vé</h3>
-     <p class="ntg-hint">Sơ đồ do Ban tổ chức cung cấp để tham khảo, không chọn vị trí ghế riêng lẻ.</p>
      <img class="ntg-seatmap" src="<?=e($seating)?>" alt="Sơ đồ khu vực vé của sự kiện">
    <?php endif;?>
-   <h2>BAN TỔ CHỨC</h2>
-   <p><strong><?=e($event['TenBanToChuc'])?></strong></p>
-   <?php if(trim((string)($event['GioiThieuBanToChuc']??''))!==''):?>
-     <p class="ntg-description"><?=nl2br(e($event['GioiThieuBanToChuc']))?></p>
-   <?php endif;?>
    <h2>CHỌN LOẠI VÉ</h2>
-   <p class="ntg-hint">Chọn loại vé và số lượng. Mỗi vé nhận một mã QR riêng.</p>
    <form action="<?=e(url('ntg/xac-nhan-dat-ve.php'))?>" method="post" id="ntg-ticket-form">
      <?=csrf_field()?><input type="hidden" name="event_id" value="<?=$id?>">
      <?php if(!$types):?><p class="ntg-alert">Ban tổ chức chưa mở bán loại vé nào.</p><?php endif;?>
