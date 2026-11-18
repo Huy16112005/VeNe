@@ -162,9 +162,60 @@
  .ntg-confirm-actions .ntg-secondary-link{justify-content:center}
 }
 
-/* SePay order recap: ticket types, quantities and line totals. */
-.ntg-sepay-ticket-details{margin-top:4px;padding:8px 0 4px;border-bottom:1px solid #f0f1f5}
-.ntg-sepay-ticket-heading{margin:6px 0 4px;color:#526079;font-size:13px;font-weight:800}
-.ntg-sepay-ticket-details .ntg-sepay-ticket-line{padding:10px 0;border:0;align-items:flex-start}
+
+/* SePay UI-04: reference layout with two balanced cards and action row. */
+.ntg-sepay-page{width:min(1360px,calc(100% - 42px));margin:28px auto 58px;min-height:0}
+.ntg-sepay-shell{background:#fff;border:1px solid #e5e8f0;border-radius:24px;padding:24px;box-shadow:0 4px 18px rgba(25,35,60,.035)}
+.ntg-sepay-shell .ntg-page-title{padding:4px 0 22px;margin:0}
+.ntg-sepay-shell .ntg-page-title h1{font-size:30px;margin:0 0 7px}
+.ntg-sepay-shell .ntg-page-title p{margin:0;font-size:14px;color:#7b8297}
+.ntg-sepay-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+.ntg-sepay-grid>.ntg-sepay-panel{display:flex;flex-direction:column;min-width:0;min-height:470px;background:#f6f7fa;border:0;border-radius:20px;box-shadow:none;padding:26px 28px}
+.ntg-sepay-panel h2{font-size:17px;margin:0 0 24px;padding-left:0;color:#16213e}
+.ntg-sepay-panel h2:before{display:none}
+.ntg-sepay-gateway .ntg-pay-logo{margin:2px 0 18px;font-size:42px;line-height:1.1;color:#16213e}
+.ntg-sepay-gateway .ntg-sandbox{align-self:flex-start;max-width:100%;margin:12px 0 20px;padding:13px 16px;background:#eeebfc;color:#6947de;border-radius:10px;font-size:13px;line-height:1.5}
+.ntg-sepay-gateway .ntg-sepay-note{margin:8px 0 14px;color:#38445b;max-width:550px;font-size:14px;line-height:1.65}
+.ntg-sepay-gateway .ntg-alert{margin:14px 0 0}
+.ntg-sepay-order h3{margin:0 0 16px;color:#16213e;font-size:21px;line-height:1.4}
+.ntg-sepay-order .ntg-info-line{padding:12px 0;gap:16px;align-items:center;border-color:#e5e8ee}
+.ntg-sepay-order .ntg-info-line>span{min-width:0;color:#737f96}
+.ntg-sepay-order .ntg-info-line>strong{font-size:14px;text-align:right;max-width:60%;overflow-wrap:anywhere}
+.ntg-sepay-ticket-details{margin:12px 0 0;padding:14px 0 12px;border-bottom:1px solid #e2e5ed}
+.ntg-sepay-ticket-heading{margin:0 0 8px;color:#4f5c77;font-size:13px;font-weight:800}
+.ntg-sepay-ticket-details .ntg-sepay-ticket-line{padding:9px 0;border:0;align-items:center}
 .ntg-sepay-ticket-details .ntg-sepay-ticket-line span{min-width:0;overflow-wrap:anywhere}
-.ntg-sepay-ticket-details .ntg-sepay-ticket-line strong{max-width:48%;white-space:nowrap}
+.ntg-sepay-ticket-details .ntg-sepay-ticket-line strong{max-width:49%;white-space:nowrap;font-size:14px}
+.ntg-sepay-total{display:flex;flex-direction:column;gap:10px;padding:19px 0 23px;border-bottom:1px solid #e2e5ed}
+.ntg-sepay-total span{color:#65728b;font-size:14px}
+.ntg-sepay-total strong{align-self:flex-end;text-align:right;font-size:28px;line-height:1.25;color:#7655e8;font-weight:900;white-space:nowrap}
+.ntg-sepay-order-status-block{margin-top:auto;padding-top:16px}
+.ntg-sepay-order-status-block .ntg-info-line:last-child{border-bottom:0;padding-bottom:0}
+.ntg-sepay-order-status-block .ntg-sepay-time-row>strong{font-size:20px;color:#16213e;font-variant-numeric:tabular-nums}
+.ntg-sepay-status{display:inline-block;width:max-content;padding:6px 10px;border-radius:99px;font-size:12px!important;font-weight:800}
+.ntg-sepay-status.is-pending{color:#98620b!important;background:#fff1d8}
+.ntg-sepay-status.is-paid{color:#187745!important;background:#e5f7eb}
+.ntg-sepay-status.is-canceled{color:#ad3d3d!important;background:#fbe8e8}
+.ntg-sepay-actions{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-top:20px;min-height:48px}
+.ntg-sepay-actions .ntg-secondary-link{display:inline-flex;align-items:center;min-height:44px;margin:0;color:#7655e8!important;text-decoration:none}
+.ntg-sepay-action-primary{display:flex;align-items:center;justify-content:flex-end;margin-left:auto}
+.ntg-sepay-action-primary form{margin:0}
+.ntg-sepay-action-primary .ntg-primary-button{margin:0;min-width:220px;padding:14px 24px;border-radius:12px;white-space:nowrap}
+@media(max-width:900px){
+ .ntg-sepay-grid{grid-template-columns:1fr;gap:16px}
+ .ntg-sepay-grid>.ntg-sepay-panel{min-height:0}
+ .ntg-sepay-order-status-block{margin-top:12px}
+}
+@media(max-width:480px){
+ .ntg-sepay-page{width:calc(100% - 24px);margin:16px auto 40px}
+ .ntg-sepay-shell{padding:14px;border-radius:18px}
+ .ntg-sepay-shell .ntg-page-title{padding:2px 2px 18px}
+ .ntg-sepay-shell .ntg-page-title h1{font-size:25px}
+ .ntg-sepay-grid>.ntg-sepay-panel{padding:20px;border-radius:15px}
+ .ntg-sepay-order h3{font-size:19px}
+ .ntg-sepay-total strong{font-size:24px}
+ .ntg-sepay-actions{align-items:stretch;flex-direction:column-reverse;gap:8px}
+ .ntg-sepay-action-primary{width:100%}
+ .ntg-sepay-action-primary form,.ntg-sepay-action-primary .ntg-primary-button{width:100%}
+ .ntg-sepay-actions .ntg-secondary-link{justify-content:center}
+}
