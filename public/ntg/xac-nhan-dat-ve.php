@@ -57,16 +57,15 @@ if($_SERVER['REQUEST_METHOD']==='POST' && ($_POST['action']??'')==='place'){
 $ntgTitle='Xác nhận đặt vé';
 require __DIR__.'/../../app/views/partials/ntg/header.php';
 ?>
-<div class="ntg-subpage">
-<header class="ntg-page-title"><h1>Xác nhận đặt vé</h1><p>Kiểm tra thông tin trước khi tiếp tục thanh toán.</p></header>
+<div class="ntg-subpage ntg-confirm-page">
+<header class="ntg-page-title"><h1>Xác nhận đặt vé</h1></header>
 <?php if($error):?><div class="ntg-alert" role="alert"><?=e($error)?></div><?php endif;?>
-<div class="ntg-two-cols">
+<div class="ntg-two-cols ntg-confirm-grid">
  <section class="ntg-panel">
    <h2>THÔNG TIN NGƯỜI ĐẶT VÉ</h2>
    <div class="ntg-info-line"><span>Họ và tên</span><strong><?=e($person['TenNguoiThamGia'])?></strong></div>
    <div class="ntg-info-line"><span>Email</span><strong><?=e($person['Email'])?></strong></div>
    <div class="ntg-info-line"><span>Số điện thoại</span><strong><?=e($person['SoDienThoai']??'Chưa cập nhật')?></strong></div>
-   <p class="ntg-hint">Mỗi vé trong đơn sẽ có mã QR riêng sau khi thanh toán thành công. Vé miễn phí được xác nhận ngay.</p>
  </section>
  <section class="ntg-panel">
    <h2>THÔNG TIN ĐẶT VÉ</h2>
@@ -75,10 +74,13 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
    <?php foreach($selected as $line):?>
    <div class="ntg-info-line"><span><?=e($line['type']['TenLoaiVe'])?> × <?=$line['qty']?></span><strong><?=e(ntgMoney((float)$line['type']['GiaVe']*$line['qty']))?></strong></div>
    <?php endforeach;?>
-   <div class="ntg-info-line ntg-total"><span>Tạm tính <?=$qtyTotal?> vé</span><strong><?=e(ntgMoney($total))?></strong></div>
-   <form method="post"><?=csrf_field()?><input type="hidden" name="action" value="place">
-   <button class="ntg-primary-button" type="submit" <?=$error!==''?'disabled':''?>><?=$total>0?'Tiếp tục thanh toán':'Xác nhận vé miễn phí'?> →</button></form>
-   <a class="ntg-secondary-link" href="<?=e(url('ntg/chi-tiet-su-kien.php?id='.(int)$event['MaSuKien']))?>">← Quay lại chọn vé</a>
+   <div class="ntg-info-line ntg-total"><span>Tổng thanh toán · <?=$qtyTotal?> vé</span><strong><?=e(ntgMoney($total))?></strong></div>
+   <div class="ntg-confirm-actions">
+     <a class="ntg-secondary-link" href="<?=e(url('ntg/chi-tiet-su-kien.php?id='.(int)$event['MaSuKien']))?>">← Quay lại chọn vé</a>
+     <form method="post"><?=csrf_field()?><input type="hidden" name="action" value="place">
+       <button class="ntg-primary-button" type="submit" <?=$error!==''?'disabled':''?>><?=$total>0?'Tiếp tục thanh toán':'Xác nhận vé miễn phí'?> →</button>
+     </form>
+   </div>
  </section>
 </div>
 </div>
