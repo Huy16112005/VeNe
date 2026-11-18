@@ -28,7 +28,7 @@ function sepayQrTestConfig(): ?array {
         'bank'=>$bank,
         'account_number'=>$account,
         'receiving_account_number'=>$receiving,
-        'account_name'=>mb_substr(trim((string)($cfg['account_name']??'')),0,100),
+        'account_name'=>substr(trim((string)($cfg['account_name']??'')),0,100),
         'webhook_secret'=>$secret,
     ];
 }
