@@ -6,6 +6,7 @@ declare(strict_types=1);
  * IMPORTANT: Not the Payment Gateway IPN endpoint. HMAC is mandatory.
  */
 require_once __DIR__.'/../../app/core/SePayQrTestService.php';
+require_once __DIR__.'/../../app/core/ReservationService.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
