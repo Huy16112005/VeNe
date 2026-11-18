@@ -65,17 +65,27 @@ page_start('Tài khoản Ban tổ chức','account');
       <h2><?=e($user['TenBanToChuc'])?></h2>
       <span class="btc-profile-tag">Ban tổ chức</span>
     </div>
-    <?php if($mode!=='edit'):?>
-      <a class="button btc-profile-edit-button" href="<?=e(url('btc/tai-khoan.php?mode=edit'))?>">✎ &nbsp;Chỉnh sửa thông tin</a>
+    <?php if($mode==='view'):?>
+      <div class="btc-profile-actions">
+        <a class="button btc-profile-edit-button" href="<?=e(url('btc/tai-khoan.php?mode=edit'))?>">✎ &nbsp;Chỉnh sửa thông tin</a>
+        <a class="button btc-profile-password-button" href="<?=e(url('btc/tai-khoan.php?mode=password'))?>">Đổi mật khẩu</a>
+      </div>
     <?php endif;?>
   </section>
 
   <section class="panel btc-profile-card">
     <div class="btc-profile-section-heading">
       <span class="btc-profile-section-icon" aria-hidden="true">ⓘ</span>
-      <h2>Thông tin chi tiết</h2>
+      <h2><?= $mode==='password' ? 'Đổi mật khẩu' : 'Thông tin chi tiết' ?></h2>
     </div>
-    <?php if($mode==='edit'):?>
+    <?php if($mode==='password'):?>
+      <form method="post" class="form-grid btc-account-form btc-password-inline-form"><?=csrf_field()?><input type="hidden" name="action" value="password">
+        <label class="full">Mật khẩu hiện tại *<input type="password" name="current_password" autocomplete="current-password" required></label>
+        <label class="full">Mật khẩu mới *<input type="password" name="new_password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+        <label class="full">Nhập lại mật khẩu mới *<input type="password" name="confirm_password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+        <div class="full form-actions"><a class="button secondary" href="<?=e(url('btc/tai-khoan.php'))?>">Hủy</a><button type="submit">Xác nhận đổi mật khẩu</button></div>
+      </form>
+    <?php elseif($mode==='edit'):?>
       <form method="post" class="form-grid btc-account-form btc-account-edit-grid"><?=csrf_field()?><input type="hidden" name="action" value="profile">
         <label>Tên đăng nhập<input value="<?=e($user['TenDangNhap'])?>" disabled></label>
         <label>Tên ban tổ chức *<input name="name" maxlength="150" required value="<?=e(($_POST['action']??'')==='profile'?($_POST['name']??$user['TenBanToChuc']):$user['TenBanToChuc'])?>"></label>
@@ -106,22 +116,5 @@ page_start('Tài khoản Ban tổ chức','account');
     <?php endif;?>
   </section>
 
-  <section class="panel btc-profile-security">
-    <span class="btc-profile-security-icon" aria-hidden="true">🔒</span>
-    <div class="btc-profile-security-content">
-      <h2>Bảo mật tài khoản</h2>
-      <?php if($mode!=='password'):?><p>Thay đổi mật khẩu để tăng cường bảo mật cho tài khoản.</p><?php endif;?>
-    </div>
-    <?php if($mode!=='password'):?>
-      <a class="button btc-profile-password-button" href="<?=e(url('btc/tai-khoan.php?mode=password'))?>">Đổi mật khẩu</a>
-    <?php else:?>
-      <form method="post" class="form-grid btc-account-form btc-profile-password-form"><?=csrf_field()?><input type="hidden" name="action" value="password">
-        <label class="full">Mật khẩu hiện tại *<input type="password" name="current_password" autocomplete="current-password" required></label>
-        <label class="full">Mật khẩu mới *<input type="password" name="new_password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
-        <label class="full">Nhập lại mật khẩu mới *<input type="password" name="confirm_password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
-        <div class="full form-actions"><a class="button secondary" href="<?=e(url('btc/tai-khoan.php'))?>">Hủy</a><button type="submit">Xác nhận đổi mật khẩu</button></div>
-      </form>
-    <?php endif;?>
-  </section>
 </div>
 <?php page_end(); ?>
