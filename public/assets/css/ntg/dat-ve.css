@@ -161,3 +161,10 @@
  .ntg-confirm-actions .ntg-primary-button{width:100%;min-width:0}
  .ntg-confirm-actions .ntg-secondary-link{justify-content:center}
 }
+
+/* SePay order recap: ticket types, quantities and line totals. */
+.ntg-sepay-ticket-details{margin-top:4px;padding:8px 0 4px;border-bottom:1px solid #f0f1f5}
+.ntg-sepay-ticket-heading{margin:6px 0 4px;color:#526079;font-size:13px;font-weight:800}
+.ntg-sepay-ticket-details .ntg-sepay-ticket-line{padding:10px 0;border:0;align-items:flex-start}
+.ntg-sepay-ticket-details .ntg-sepay-ticket-line span{min-width:0;overflow-wrap:anywhere}
+.ntg-sepay-ticket-details .ntg-sepay-ticket-line strong{max-width:48%;white-space:nowrap}
