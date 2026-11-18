@@ -40,6 +40,7 @@ final class OrganizerService
     }
     public static function deletionReason(array $event, int $registrations, ?DateTimeImmutable $now = null): ?string {
         $now = $now ?? new DateTimeImmutable();
+        if ((int)$event['DaDang'] === 1) return 'Sự kiện đã công khai không được xóa.';
         if ((int)$event['TrangThaiSuKien'] > 0 || new DateTimeImmutable($event['ThoiGianBatDau']) <= $now) return 'Sự kiện đã hoặc đang diễn ra không được xóa.';
         if ($registrations > 0) return 'Sự kiện đã có người đăng ký, không thể xóa.';
         if ((new DateTimeImmutable($event['ThoiGianBatDau']))->getTimestamp() - $now->getTimestamp() < 3 * 86400) return 'Chỉ được xóa khi còn ít nhất 72 giờ trước thời gian bắt đầu.';
