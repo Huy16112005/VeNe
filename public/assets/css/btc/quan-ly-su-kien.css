@@ -74,3 +74,8 @@
 .btc-profile-security-content{flex-basis:calc(100% - 65px)}
 .btc-profile-password-button{width:100%}
 }
+
+/* Plain headings replace oversized cards on registration and check-in pages. */
+.btc-plain-page-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 22px}
+.btc-plain-page-heading h1,.btc-plain-page-title{font-size:23px;font-weight:750;margin:0 0 22px}
+.btc-plain-page-heading h1{margin:0}
