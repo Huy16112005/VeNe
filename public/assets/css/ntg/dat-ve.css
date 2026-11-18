@@ -126,34 +126,38 @@
 .ntg-booking-layout.has-seatmap .ntg-checkout-footer{margin-top:18px}
 }
 
-/* Confirmation step: balanced information / order summary and aligned actions. */
-.ntg-confirm-page .ntg-page-title{padding:0 4px;margin-bottom:24px}
-.ntg-confirm-grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;align-items:start}
-.ntg-confirm-grid .ntg-panel{padding:26px 28px}
-.ntg-confirm-grid .ntg-panel h2{margin-bottom:20px}
-.ntg-confirm-grid .ntg-info-line{gap:16px}
-.ntg-confirm-grid .ntg-total{border-bottom:0;margin-top:5px}
-.ntg-confirm-grid .ntg-total strong{max-width:none;white-space:nowrap}
-.ntg-confirm-actions{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid #f0f1f5;padding-top:18px}
-.ntg-confirm-actions form{margin:0;flex-shrink:0}
-.ntg-confirm-actions .ntg-secondary-link{margin:0;display:inline-flex;align-items:center;min-height:44px}
-.ntg-confirm-actions .ntg-primary-button{margin:0;padding:12px 18px;white-space:nowrap}
-@media(max-width:850px){.ntg-confirm-grid{grid-template-columns:1fr}}
-@media(max-width:480px){.ntg-confirm-grid .ntg-panel{padding:20px}.ntg-confirm-actions{flex-direction:column-reverse;align-items:stretch}.ntg-confirm-actions form{width:100%}.ntg-confirm-actions .ntg-primary-button{width:100%}.ntg-confirm-actions .ntg-secondary-link{justify-content:center}.ntg-confirm-grid .ntg-total strong{font-size:21px}}
-
-/* Confirmation page: balanced panels and a shared action row below both cards. */
+/* Confirmation UI-03: balanced cards and a shared action row beneath them. */
 .ntg-confirm-page{max-width:1180px}
-.ntg-confirm-page .ntg-page-title{margin-bottom:18px}
-.ntg-confirm-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:stretch}
-.ntg-confirm-grid>.ntg-panel{background:#fff;border:1px solid #ecebf5;box-shadow:0 4px 14px rgba(29,32,70,.04);padding:26px 28px;min-width:0}
-.ntg-confirm-grid .ntg-info-line:last-child:not(.ntg-total){border-bottom:0}
-.ntg-confirm-grid .ntg-info-line{gap:12px}
-.ntg-confirm-grid .ntg-panel h3{margin:0 0 8px}
-.ntg-confirm-grid .ntg-panel .ntg-hint{margin:6px 0 16px}
-.ntg-confirm-grid .ntg-total{margin-top:8px}
-.ntg-confirm-actions{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:20px;padding:0 4px}
-.ntg-confirm-actions .ntg-secondary-link{display:inline-flex;align-items:center;margin:0}
-.ntg-confirm-actions form{margin:0}
-.ntg-confirm-actions .ntg-primary-button{margin:0}
-@media(max-width:850px){.ntg-confirm-grid{grid-template-columns:1fr}.ntg-confirm-actions{flex-wrap:wrap}}
-@media(max-width:480px){.ntg-confirm-actions{flex-direction:column-reverse;align-items:stretch}.ntg-confirm-actions form,.ntg-confirm-actions .ntg-primary-button{width:100%}.ntg-confirm-actions .ntg-secondary-link{justify-content:center}}
+.ntg-confirm-page .ntg-page-title{padding:0 4px;margin-bottom:26px}
+.ntg-confirm-page .ntg-page-title p{margin:8px 0 0;color:#7b8297;font-size:14px}
+.ntg-confirm-grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:22px;align-items:stretch}
+.ntg-confirm-grid>.ntg-panel{display:flex;flex-direction:column;min-width:0;padding:26px 28px;background:#fff;border:1px solid #ecebf5;box-shadow:0 4px 14px rgba(29,32,70,.04)}
+.ntg-confirm-grid .ntg-panel h2{margin:0 0 20px}
+.ntg-confirm-grid .ntg-info-line{gap:16px;align-items:flex-start}
+.ntg-confirm-grid .ntg-info-line strong{max-width:65%;overflow-wrap:anywhere}
+.ntg-confirm-person .ntg-info-line:last-of-type{border-bottom:0}
+.ntg-confirm-person .ntg-confirm-note{margin:auto 0 0;padding-top:22px;font-size:13px;line-height:1.6;color:#7b8297}
+.ntg-confirm-order h3{margin:0 0 10px;font-size:20px}
+.ntg-confirm-event-meta{display:grid;gap:6px;margin:4px 0 22px}
+.ntg-confirm-event-meta p{display:grid;grid-template-columns:80px minmax(0,1fr);gap:12px;margin:0;font-size:14px;line-height:1.55;color:#7b8297}
+.ntg-confirm-event-meta p strong{color:#526079;font-weight:700}
+.ntg-confirm-event-meta p span{min-width:0;overflow-wrap:anywhere}
+.ntg-confirm-order .ntg-total{margin-top:auto;padding:20px 0 0;border-top:1px solid #eceef5;border-bottom:0;align-items:center}
+.ntg-confirm-order .ntg-total strong{max-width:none;white-space:nowrap;font-size:24px;color:#7655e8}
+.ntg-confirm-actions{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:20px;padding:0 4px;border:0}
+.ntg-confirm-actions .ntg-secondary-link{display:inline-flex;align-items:center;min-height:44px;margin:0;text-decoration:none}
+.ntg-confirm-actions form{margin:0 0 0 auto;flex-shrink:0}
+.ntg-confirm-actions .ntg-primary-button{margin:0;min-width:220px;padding:14px 26px;white-space:nowrap}
+@media(max-width:850px){
+ .ntg-confirm-grid{grid-template-columns:1fr;gap:18px}
+ .ntg-confirm-person .ntg-confirm-note{margin-top:8px}
+}
+@media(max-width:480px){
+ .ntg-confirm-grid>.ntg-panel{padding:20px}
+ .ntg-confirm-event-meta p{grid-template-columns:72px minmax(0,1fr);gap:8px}
+ .ntg-confirm-order .ntg-total strong{font-size:21px}
+ .ntg-confirm-actions{flex-direction:column-reverse;align-items:stretch;gap:6px}
+ .ntg-confirm-actions form{width:100%;margin:0}
+ .ntg-confirm-actions .ntg-primary-button{width:100%;min-width:0}
+ .ntg-confirm-actions .ntg-secondary-link{justify-content:center}
+}
