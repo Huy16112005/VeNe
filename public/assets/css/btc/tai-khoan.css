@@ -79,3 +79,15 @@
 .btc-profile-actions .btc-profile-edit-button,
 .btc-profile-actions .btc-profile-password-button{flex:1 1 100%;width:100%}
 }
+
+/* Center password editor as one balanced column inside the details card. */
+.btc-profile-page .btc-password-inline-form{
+  width:min(100%,720px);
+  max-width:720px;
+  margin:24px auto 0;
+  grid-template-columns:minmax(0,1fr);
+}
+.btc-profile-page .btc-password-inline-form > label,
+.btc-profile-page .btc-password-inline-form > .form-actions{width:100%;min-width:0}
+.btc-profile-page .btc-password-inline-form input{width:100%;box-sizing:border-box}
+.btc-profile-page .btc-password-inline-form .form-actions{margin-top:8px}
