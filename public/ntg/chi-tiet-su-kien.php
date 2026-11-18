@@ -29,6 +29,36 @@ if(($_GET['restore']??'')==='1'
         if($wanted>$maxQty)$restoreAdjusted=true;
     }
 }
+// Rebook a canceled order: verify it belongs to the logged-in participant,
+// matches the event, and was actually canceled before restoring quantities.
+$restoreNotice='';
+if($event && isset($_GET['dat_lai'])){
+    $originalOrderId=(int)$_GET['dat_lai'];
+    $person=ntgLoginRequired();
+    $originalOrder=$originalOrderId>0?ntgOrder($originalOrderId,$person):null;
+    if(!$originalOrder
+        || $originalOrder['TrangThaiThanhToan']!=='DA_HUY'
+        || (int)$originalOrder['MaSuKien']!==$id){
+        $restoreNotice='Không thể khôi phục lựa chọn vé từ đơn đã hủy này.';
+    }else{
+        $oldCounts=[];
+        foreach(ntgOrderTickets($originalOrderId,$person) as $oldTicket){
+            $oldTypeId=(int)$oldTicket['MaLoaiVe'];
+            $oldCounts[$oldTypeId]=($oldCounts[$oldTypeId]??0)+1;
+        }
+        $restoredQty=[];
+        foreach($types as $type){
+            $typeId=(int)$type['MaLoaiVe'];
+            $wanted=(int)($oldCounts[$typeId]??0);
+            $remaining=max(0,(int)$type['SoLuongVe']-(int)$type['Issued']);
+            $allowed=min(10,$remaining);
+            $restoredQty[$typeId]=min($wanted,$allowed);
+            if($wanted>$allowed)$restoreAdjusted=true;
+            unset($oldCounts[$typeId]);
+        }
+        if($oldCounts)$restoreAdjusted=true;
+    }
+}
 $ntgTitle=$event?$event['TenSuKien']:'Không tìm thấy sự kiện';
 require __DIR__.'/../../app/views/partials/ntg/header.php';
 ?>
@@ -66,7 +96,8 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
    <?php endif;?>
    <div class="ntg-booking-tickets">
    <h2>CHỌN LOẠI VÉ</h2>
-   <?php if($restoreAdjusted):?><p class="ntg-alert" role="alert">Số vé còn lại đã thay đổi. Hệ thống đã cập nhật số lượng có thể đặt, vui lòng kiểm tra lại.</p><?php endif;?>
+   <?php if($restoreNotice):?><p class="ntg-alert" role="alert"><?=e($restoreNotice)?></p><?php endif;?>
+   <?php if($restoreAdjusted):?><p class="ntg-alert" role="alert">Số vé còn lại hoặc loại vé đã thay đổi. Hệ thống đã cập nhật số lượng có thể đặt, vui lòng kiểm tra lại.</p><?php endif;?>
    <form action="<?=e(url('ntg/xac-nhan-dat-ve.php'))?>" method="post" id="ntg-ticket-form">
      <?=csrf_field()?><input type="hidden" name="event_id" value="<?=$id?>">
      <?php if(!$types):?><p class="ntg-alert">Ban tổ chức chưa mở bán loại vé nào.</p><?php endif;?>
