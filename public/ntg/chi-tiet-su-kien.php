@@ -30,9 +30,9 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
      <h1><?=e($event['TenSuKien'])?></h1>
      <p><?=e($event['TenLoaiSuKien'])?></p>
      <ul>
-       <li>▣ <?=e(date('d/m/Y, H:i',strtotime($event['ThoiGianBatDau'])))?> – <?=e(date('H:i',strtotime($event['ThoiGianKetThuc'])))?></li>
-       <li>⌖ <?=e($event['DiaDiemToChuc']??'Đang cập nhật')?></li>
-       <li>◈ <?=e($event['TenBanToChuc'])?></li>
+       <li><strong>Thời gian:</strong> <?=e(date('d/m/Y, H:i',strtotime($event['ThoiGianBatDau'])))?> – <?=e(date('H:i',strtotime($event['ThoiGianKetThuc'])))?></li>
+       <li><strong>Địa điểm:</strong> <?=e($event['DiaDiemToChuc']??'Đang cập nhật')?></li>
+       <li><strong>Tổ chức:</strong> <?=e($event['TenBanToChuc'])?></li>
      </ul>
      <strong class="ntg-pill"><?= $ended?'Đã bắt đầu':'Còn vé' ?></strong>
    </div>
