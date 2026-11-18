@@ -151,9 +151,6 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
     <?php endif;?>
   </section>
   <div class="ntg-account-bottom-actions">
-    <?php if($mode==='view'):?>
-      <a class="ntg-secondary-link ntg-account-history-link" href="<?=e(url('ntg/lich-su-dat-ve.php'))?>">← Xem lịch sử đặt vé</a>
-    <?php endif;?>
     <form action="<?=e(url('ntg/dang-xuat.php'))?>" method="post" class="ntg-account-logout-form">
       <?=csrf_field()?>
       <button type="submit" class="ntg-account-logout-button">Đăng xuất</button>
