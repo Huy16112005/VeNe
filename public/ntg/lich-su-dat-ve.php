@@ -32,7 +32,7 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
    <td><?=(int)$o['SoVe']?></td>
    <td><?=e(ntgMoney((float)$o['TongTien']))?></td>
    <td><span class="ntg-status <?=$paid?'paid':'pending'?>"><?=$paid?'Đã thanh toán':($canceled?'Đã hủy':($expired?'Hết hạn – chờ đối soát':'Chờ thanh toán'))?></span></td>
-   <td><?php if($canceled):?><a class="ntg-purple" href="<?=e(url('ntg/chi-tiet-su-kien.php?id='.(int)$o['MaSuKien']))?>">Đặt vé lại</a><?php else:?><a class="ntg-purple" href="<?=e(url(($paid?'ntg/ve-cua-toi.php':'ntg/thanh-toan-sepay.php').'?don='.$id))?>"><?=$paid?'Xem vé':($expired?'Kiểm tra đơn':'Thanh toán')?></a><?php endif;?></td>
+   <td><?php if($canceled):?><a class="ntg-purple" href="<?=e(url('ntg/chi-tiet-su-kien.php?id='.(int)$o['MaSuKien'].'&dat_lai='.$id))?>#ntg-ticket-form">Đặt vé lại</a><?php else:?><a class="ntg-purple" href="<?=e(url(($paid?'ntg/ve-cua-toi.php':'ntg/thanh-toan-sepay.php').'?don='.$id))?>"><?=$paid?'Xem vé':($expired?'Kiểm tra đơn':'Thanh toán')?></a><?php endif;?></td>
   </tr>
   <?php endforeach;?>
   </tbody>
