@@ -24,9 +24,9 @@
 .ntg-total{padding:20px 0;font-weight:900}
 .ntg-total strong{font-size:24px;color:#7655e8}
 .ntg-panel .ntg-primary-button{margin-top:18px}
-.ntg-detail-top{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px;margin-bottom:16px;align-items:start}
-.ntg-detail-cover{width:100%;max-width:360px;aspect-ratio:3/4;background:linear-gradient(135deg,#17214b,#7655e8);border-radius:17px;overflow:hidden}
-.ntg-detail-cover img{width:100%;height:100%;object-fit:contain;display:block}
+.ntg-detail-top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;margin-bottom:16px;align-items:start}
+.ntg-detail-cover{width:100%;aspect-ratio:16/9;background:#e9ebf4;border-radius:17px;overflow:hidden}
+.ntg-detail-cover img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 .ntg-detail-summary h1{font-size:28px;margin:20px 0 6px}
 .ntg-detail-summary ul{padding:0;list-style:none;color:#717e99;line-height:2.3}
 .ntg-detail-summary li strong{color:#51409b;font-weight:700;margin-right:7px}
@@ -77,7 +77,7 @@
 .ntg-orders-table th,.ntg-orders-table td{padding:15px 13px;border-bottom:1px solid #e4e8f0}
 .ntg-logout-form{margin:0}
 .ntg-logout-form button{font-family:inherit;border:0;cursor:pointer}
-@media(max-width:850px){.ntg-two-cols,.ntg-detail-top,.ntg-digital-ticket{grid-template-columns:1fr}.ntg-ticket-row{grid-template-columns:1fr 150px}.ntg-ticket-row .ntg-counter{grid-column:1/-1;max-width:150px}.ntg-subpage{width:calc(100% - 28px);margin:20px auto 45px}.ntg-page-title h1{font-size:25px}.ntg-panel{padding:20px}.ntg-detail-cover{width:min(100%,360px);min-height:0;margin:0 auto}}
+@media(max-width:850px){.ntg-two-cols,.ntg-detail-top,.ntg-digital-ticket{grid-template-columns:1fr}.ntg-ticket-row{grid-template-columns:1fr 150px}.ntg-ticket-row .ntg-counter{grid-column:1/-1;max-width:150px}.ntg-subpage{width:calc(100% - 28px);margin:20px auto 45px}.ntg-page-title h1{font-size:25px}.ntg-panel{padding:20px}.ntg-detail-cover{width:100%;min-height:0;margin:0}}
 @media(max-width:480px){.ntg-checkout-footer{flex-direction:column;align-items:stretch}.ntg-checkout-footer button{width:100%}.ntg-ticket-row{gap:10px}.ntg-ticket-row>strong{font-size:14px}.ntg-info-line{font-size:12px}.ntg-info-line strong{font-size:12px}}
 
 /* Hồ sơ NTG: tách khỏi danh sách vé, xem QR theo đơn trong lịch sử */
