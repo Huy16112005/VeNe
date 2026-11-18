@@ -88,7 +88,7 @@
 
 
 /* Event booking: zone diagram and compact ticket chooser side by side. */
-.ntg-booking-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+.ntg-booking-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:stretch}
 .ntg-booking-layout.no-seatmap{grid-template-columns:1fr}
 .ntg-booking-seatmap,.ntg-booking-tickets{min-width:0}
 .ntg-booking-layout .ntg-seatmap{width:100%;max-width:none;max-height:none;height:auto;object-fit:contain;margin:14px 0 0}
@@ -116,3 +116,12 @@
 .ntg-booking-layout .ntg-ticket-subtotal{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #e4e8f0;padding:18px 0 6px;margin-top:2px;color:#515c73;font-weight:700;font-size:14px}
 .ntg-booking-layout .ntg-ticket-subtotal strong{color:#6947de;font-size:21px;font-weight:850;white-space:nowrap}
 @media(max-width:480px){.ntg-booking-layout .ntg-ticket-subtotal strong{font-size:18px}}
+
+/* Keep the booking action at the lower-right corner alongside the seating diagram. */
+.ntg-booking-layout.has-seatmap .ntg-booking-tickets{display:flex;flex-direction:column}
+.ntg-booking-layout.has-seatmap #ntg-ticket-form{display:flex;flex:1;flex-direction:column}
+.ntg-booking-layout.has-seatmap .ntg-checkout-footer{margin-top:auto;padding-top:22px;justify-content:space-between;align-items:center}
+.ntg-booking-layout.has-seatmap .ntg-checkout-footer .ntg-primary-button{margin-left:auto}
+@media(max-width:980px){
+.ntg-booking-layout.has-seatmap .ntg-checkout-footer{margin-top:18px}
+}
