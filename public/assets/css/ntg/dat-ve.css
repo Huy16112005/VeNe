@@ -226,3 +226,9 @@
  .ntg-sepay-action-primary form,.ntg-sepay-action-primary .ntg-primary-button{width:100%}
  .ntg-sepay-actions .ntg-secondary-link{justify-content:center}
 }
+
+/* Keep SePay transfer feedback within the current payment screen. */
+.ntg-sepay-action-primary form[data-sepay-checkout]{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.ntg-sepay-transfer-status{max-width:280px;text-align:right;font-size:12px;line-height:1.45;color:#b73c3c}
+.ntg-sepay-transfer-status:empty{display:none}
+@media(max-width:480px){.ntg-sepay-action-primary form[data-sepay-checkout]{align-items:stretch}.ntg-sepay-transfer-status{text-align:center;max-width:none}}
