@@ -3,9 +3,16 @@
  if(!form)return;
  const rows=[...form.querySelectorAll('.ntg-counter')];
  const label=document.getElementById('ntg-selection-summary');
+ const subtotal=document.getElementById('ntg-ticket-subtotal');
+ const currency=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:0});
  function update(){
    const count=rows.reduce((n,row)=>n+Number(row.querySelector('input').value||0),0);
+   const total=rows.reduce((sum,row)=>{
+     const price=Number(row.closest('.ntg-ticket-row')?.dataset.price||0);
+     return sum+Number(row.querySelector('input').value||0)*price;
+   },0);
    label.textContent=count?('Đã chọn '+count+' vé'):'Chưa chọn vé';
+   if(subtotal)subtotal.textContent=currency.format(total)+'đ';
  }
  for(const row of rows){
    const input=row.querySelector('input'),max=Number(row.dataset.max||0);
