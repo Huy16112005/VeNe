@@ -128,9 +128,9 @@ require __DIR__ . '/../../app/views/partials/ntg/header.php';
             </div>
             <div class="ntg-card-body">
               <h3><?= e($event['TenSuKien']) ?></h3>
-              <p class="ntg-card-meta"><span aria-hidden="true">▣</span> <?= e(date('d/m/Y, H:i', strtotime($event['ThoiGianBatDau']))) ?> - <?= e(date('H:i', strtotime($event['ThoiGianKetThuc']))) ?></p>
-              <p class="ntg-card-meta"><span aria-hidden="true">⌖</span> <?= e($event['DiaDiemToChuc'] ?: 'Đang cập nhật địa điểm') ?></p>
-              <p class="ntg-card-meta"><span aria-hidden="true">◇</span> <?= e(ntgPrice($event)) ?></p>
+              <p class="ntg-card-meta"><span class="ntg-meta-label">Thời gian:</span> <?= e(date('d/m/Y, H:i', strtotime($event['ThoiGianBatDau']))) ?> - <?= e(date('H:i', strtotime($event['ThoiGianKetThuc']))) ?></p>
+              <p class="ntg-card-meta"><span class="ntg-meta-label">Địa điểm:</span> <?= e($event['DiaDiemToChuc'] ?: 'Đang cập nhật địa điểm') ?></p>
+              <p class="ntg-card-meta"><span class="ntg-meta-label">Giá vé:</span> <?= e(ntgPrice($event)) ?></p>
               <p class="ntg-card-description"><?= e($description) ?></p>
              </div>
           </a>
