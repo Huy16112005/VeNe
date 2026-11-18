@@ -115,7 +115,7 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
     <header class="ntg-page-title ntg-sepay-header">
       <div class="ntg-sepay-header-copy">
         <h1>Thanh toán SePay</h1>
-        <p><?= $embeddedQr?'Thanh toán bằng VietQR mô phỏng của SePay Test Mode ngay trên VéNè.':'Thanh toán thử nghiệm bằng QR chuyển khoản trên SePay Sandbox.' ?></p>
+        <?php if(!$embeddedQr):?><p>Thanh toán thử nghiệm bằng QR chuyển khoản trên SePay Sandbox.</p><?php endif;?>
       </div>
       <?php if($order && $order['TrangThaiThanhToan']==='CHO_THANH_TOAN' && !$expired):?>
       <div class="ntg-sepay-timer" role="timer" aria-label="Thời gian giữ vé còn lại" title="Giữ vé đến <?=e($deadline)?>">
@@ -148,7 +148,6 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
               <p class="ntg-embedded-qr-wait" id="vene-qr-wait" role="status" aria-live="polite">Đang chờ xác nhận thanh toán…</p>
             </div>
           </div>
-          <p class="ntg-embedded-qr-disclaimer">Chỉ để thử nghiệm: QR này không nhận tiền thật. Hãy mô phỏng giao dịch đúng số tiền và nội dung tại SePay Test Mode. Không quét bằng ứng dụng ngân hàng thật.</p>
         <?php else:?>
           <h2>CỔNG THANH TOÁN</h2>
           <h3 class="ntg-pay-logo">SePay</h3>
