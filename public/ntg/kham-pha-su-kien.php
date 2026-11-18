@@ -122,19 +122,18 @@ require __DIR__ . '/../../app/views/partials/ntg/header.php';
           $description = trim(strip_tags((string)($event['NoiDungMoTa'] ?? '')));
           $description = mb_strimwidth($description, 0, 100, '…', 'UTF-8');
         ?>
-          <article class="ntg-event-card">
-            <a class="ntg-card-image <?= $image ? 'has-image' : '' ?>" href="<?= e($detail) ?>" aria-label="<?= e('Xem chi tiết ' . $event['TenSuKien']) ?>">
+          <a class="ntg-event-card" href="<?= e($detail) ?>" aria-label="<?= e('Xem chi tiết ' . $event['TenSuKien']) ?>">
+            <div class="ntg-card-image <?= $image ? 'has-image' : '' ?>">
               <?php if ($image): ?><img src="<?= e($image) ?>" alt="<?= e($event['TenSuKien']) ?>" loading="lazy"><?php else: ?><span class="ntg-image-fallback">VéNè <small><?= e($event['TenLoaiSuKien']) ?></small></span><?php endif; ?>
-            </a>
+            </div>
             <div class="ntg-card-body">
-              <h3><a href="<?= e($detail) ?>"><?= e($event['TenSuKien']) ?></a></h3>
+              <h3><?= e($event['TenSuKien']) ?></h3>
               <p class="ntg-card-meta"><span aria-hidden="true">▣</span> <?= e(date('d/m/Y, H:i', strtotime($event['ThoiGianBatDau']))) ?> - <?= e(date('H:i', strtotime($event['ThoiGianKetThuc']))) ?></p>
               <p class="ntg-card-meta"><span aria-hidden="true">⌖</span> <?= e($event['DiaDiemToChuc'] ?: 'Đang cập nhật địa điểm') ?></p>
               <p class="ntg-card-meta"><span aria-hidden="true">◇</span> <?= e(ntgPrice($event)) ?></p>
               <p class="ntg-card-description"><?= e($description) ?></p>
-              <a class="ntg-card-link" href="<?= e($detail) ?>">Xem chi tiết <span aria-hidden="true">→</span></a>
-            </div>
-          </article>
+             </div>
+          </a>
         <?php endforeach; ?>
       </div>
     <?php endif; ?>
