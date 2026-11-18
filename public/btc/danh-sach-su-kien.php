@@ -13,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
 $events=$svc->events($_GET);
 page_start('Quản lý sự kiện','events');
 ?>
-<section class="panel page-heading"><div><h1>Quản lý sự kiện</h1><p>Tạo trải nghiệm mới, kết nối những người cùng đam mê.</p></div><a class="button" href="<?= e(url('btc/them-su-kien.php')) ?>">＋ Thêm sự kiện</a></section>
+<section class="panel page-heading"><div><h1>Quản lý sự kiện</h1></div><a class="button" href="<?= e(url('btc/them-su-kien.php')) ?>">＋ Thêm sự kiện</a></section>
 <form class="panel filters" method="get"><label class="search"><span>Tìm kiếm</span><input name="q" value="<?= e($_GET['q']??'') ?>" placeholder="Tìm tên sự kiện..."></label>
 <label><span>Trạng thái sự kiện</span><select name="status"><option value="">Tất cả sự kiện</option><?php foreach([0,1,2] as $s): ?><option value="<?= $s ?>" <?= (string)($_GET['status']??'')===(string)$s?'selected':'' ?>><?= OrganizerService::statusLabel($s) ?></option><?php endforeach; ?></select></label>
 <label><span>Trạng thái đăng</span><select name="published"><option value="">Tất cả trạng thái đăng</option><option value="0" <?= ($_GET['published']??'')==='0'?'selected':'' ?>>Chưa công khai</option><option value="1" <?= ($_GET['published']??'')==='1'?'selected':'' ?>>Đã công khai</option></select></label><button>Lọc</button><a class="button outline" href="<?= e(url('btc/danh-sach-su-kien.php')) ?>">Đặt lại</a></form>
