@@ -42,64 +42,91 @@ if($order){
 $ntgTitle='Thanh toán SePay Sandbox';
 require __DIR__.'/../../app/views/partials/ntg/header.php';
 ?>
-<div class="ntg-subpage">
-<header class="ntg-page-title"><h1>Thanh toán SePay</h1><p>Thanh toán thử nghiệm bằng QR chuyển khoản trên SePay Sandbox.</p></header>
-<?php if(!$order):?><section class="ntg-panel ntg-empty">Không tìm thấy đơn đặt vé.</section>
-<?php else:?>
-<div class="ntg-two-cols">
-<section class="ntg-panel">
-<h2>CỔNG THANH TOÁN SEPAY</h2>
-<h1 class="ntg-pay-logo">SePay</h1>
-<p class="ntg-sandbox">Môi trường Sandbox – giao dịch thử nghiệm, không phát sinh tiền thật.</p>
-<p>Đơn chỉ chuyển sang trạng thái <strong>Đã thanh toán</strong> khi VéNè nhận IPN hợp lệ từ SePay.</p>
-<?php if($error):?><div class="ntg-alert"><?=e($error)?></div><?php endif;?>
-<?php if($order['TrangThaiThanhToan']==='DA_HUY'):?>
-<div class="ntg-alert">Đơn đã hết hạn giữ vé và đã được hủy an toàn. Vé đã được trả về kho.</div>
-<?php elseif($expired):?>
-<div class="ntg-alert">Đã quá 15 phút giữ vé. Hệ thống đang đối soát với SePay; chưa thể tiếp tục thanh toán hoặc giải phóng vé cho đến khi SePay xác nhận hủy.</div>
-<?php endif;?>
-<?php if($order['TrangThaiThanhToan']==='DA_THANH_TOAN'):?>
-<a class="ntg-primary-button" href="<?=e(url('ntg/ket-qua-thanh-toan.php?don='.$id))?>">Xem vé điện tử</a>
-<?php elseif($order['TrangThaiThanhToan']==='DA_HUY' || $expired):?>
-<?php elseif(!$config):?>
-<div class="ntg-alert">Chưa cấu hình Merchant ID và Secret Key Sandbox trong app/config/local.php. Đơn vẫn chờ thanh toán.</div>
-<?php elseif($fields):?>
-<form action="https://pay-sandbox.sepay.vn/v1/checkout/init" method="post">
-<?php foreach($fields as $name=>$value):?>
-<input type="hidden" name="<?=e($name)?>" value="<?=e($value)?>">
-<?php endforeach;?>
-<button class="ntg-primary-button" type="submit">Tiếp tục thanh toán SePay →</button>
-</form>
-<?php endif;?>
-<a class="ntg-secondary-link" href="<?=e(url('ntg/lich-su-dat-ve.php'))?>">Quay lại lịch sử đặt vé</a>
-</section>
-<section class="ntg-panel">
-<h2>THÔNG TIN ĐƠN ĐẶT VÉ</h2>
-<div class="ntg-info-line"><span>Mã đơn</span><strong><?=e(sepayInvoice($id))?></strong></div>
-<h3><?=e($order['TenSuKien'])?></h3>
-<div class="ntg-info-line"><span>Người đặt</span><strong><?=e($person['TenNguoiThamGia'])?></strong></div>
-<div class="ntg-info-line"><span>Số lượng</span><strong><?=(int)$order['SoLuong']?> vé</strong></div>
-<?php if($ticketLines):?>
-<div class="ntg-sepay-ticket-details">
-  <p class="ntg-sepay-ticket-heading">Chi tiết vé</p>
-  <?php foreach($ticketLines as $line):?>
-  <div class="ntg-info-line ntg-sepay-ticket-line">
-    <span><?=e($line['name'])?> × <?=(int)$line['qty']?></span>
-    <strong><?=e(ntgMoney($line['price']*$line['qty']))?></strong>
+
+<div class="ntg-subpage ntg-sepay-page">
+  <div class="ntg-sepay-shell">
+    <header class="ntg-page-title">
+      <h1>Thanh toán SePay</h1>
+      <p>Thanh toán thử nghiệm bằng QR chuyển khoản trên SePay Sandbox.</p>
+    </header>
+    <?php if(!$order):?>
+      <section class="ntg-panel ntg-empty">Không tìm thấy đơn đặt vé.</section>
+    <?php else:?>
+    <div class="ntg-sepay-grid">
+      <section class="ntg-panel ntg-sepay-panel ntg-sepay-gateway">
+        <h2>CỔNG THANH TOÁN</h2>
+        <h3 class="ntg-pay-logo">SePay</h3>
+        <p class="ntg-sandbox">Môi trường Sandbox – không phát sinh tiền thật.</p>
+        <p class="ntg-sepay-note">Đơn chỉ được xác nhận thanh toán khi hệ thống nhận IPN hợp lệ từ SePay.</p>
+
+        <?php if($error):?><div class="ntg-alert" role="alert"><?=e($error)?></div><?php endif;?>
+        <?php if($order['TrangThaiThanhToan']==='DA_HUY'):?>
+          <div class="ntg-alert">Đơn đã hết hạn giữ vé và đã được hủy an toàn. Vé đã được trả về kho.</div>
+        <?php elseif($expired):?>
+          <div class="ntg-alert">Đã quá 15 phút giữ vé. Hệ thống đang đối soát với SePay; chưa thể tiếp tục thanh toán hoặc giải phóng vé cho đến khi SePay xác nhận hủy.</div>
+        <?php elseif($order['TrangThaiThanhToan']==='CHO_THANH_TOAN' && !$config):?>
+          <div class="ntg-alert">Chưa cấu hình Merchant ID và Secret Key Sandbox trong app/config/local.php. Đơn vẫn chờ thanh toán.</div>
+        <?php endif;?>
+      </section>
+
+      <section class="ntg-panel ntg-sepay-panel ntg-sepay-order">
+        <h2>THÔNG TIN ĐƠN VÉ</h2>
+        <h3><?=e($order['TenSuKien'])?></h3>
+        <div class="ntg-info-line"><span>Mã đơn</span><strong><?=e(sepayInvoice($id))?></strong></div>
+        <div class="ntg-info-line"><span>Người đặt</span><strong><?=e($person['TenNguoiThamGia'])?></strong></div>
+        <div class="ntg-info-line"><span>Số lượng</span><strong><?=(int)$order['SoLuong']?> vé</strong></div>
+
+        <?php if($ticketLines):?>
+        <div class="ntg-sepay-ticket-details">
+          <p class="ntg-sepay-ticket-heading">Chi tiết vé</p>
+          <?php foreach($ticketLines as $line):?>
+          <div class="ntg-info-line ntg-sepay-ticket-line">
+            <span><?=e($line['name'])?> × <?=(int)$line['qty']?></span>
+            <strong><?=e(ntgMoney($line['price']*$line['qty']))?></strong>
+          </div>
+          <?php endforeach;?>
+        </div>
+        <?php endif;?>
+
+        <div class="ntg-sepay-total">
+          <span>Tổng thanh toán</span>
+          <strong><?=e(ntgMoney((float)$order['TongTien']))?></strong>
+        </div>
+
+        <div class="ntg-sepay-order-status-block">
+          <?php if($order['TrangThaiThanhToan']==='CHO_THANH_TOAN' && !$expired):?>
+          <div class="ntg-info-line ntg-sepay-time-row">
+            <span>Thời gian còn lại</span>
+            <strong id="vene-hold-countdown" data-deadline="<?=reservationDeadline((string)$order['NgayLap'])*1000?>" title="Giữ vé đến <?=e($deadline)?>">Đang tính…</strong>
+          </div>
+          <?php endif;?>
+          <div class="ntg-info-line ntg-sepay-status-row">
+            <span>Trạng thái</span>
+            <strong class="ntg-sepay-status <?=e($order['TrangThaiThanhToan']==='DA_THANH_TOAN'?'is-paid':($order['TrangThaiThanhToan']==='DA_HUY'?'is-canceled':'is-pending'))?>"><?=e($order['TrangThaiThanhToan']==='DA_THANH_TOAN'?'Đã thanh toán':($order['TrangThaiThanhToan']==='DA_HUY'?'Đã hủy':($expired?'Hết hạn – đang đối soát':'Chờ thanh toán')))?></strong>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="ntg-sepay-actions">
+      <a class="ntg-secondary-link" href="<?=e(url('ntg/lich-su-dat-ve.php'))?>">← Lịch sử đặt vé</a>
+      <div class="ntg-sepay-action-primary">
+        <?php if($order['TrangThaiThanhToan']==='DA_THANH_TOAN'):?>
+          <a class="ntg-primary-button" href="<?=e(url('ntg/ket-qua-thanh-toan.php?don='.$id))?>">Xem vé điện tử →</a>
+        <?php elseif($order['TrangThaiThanhToan']==='DA_HUY' || $expired):?>
+          <?php /* No checkout action while canceled or pending gateway cancellation. */ ?>
+        <?php elseif($fields):?>
+          <form action="https://pay-sandbox.sepay.vn/v1/checkout/init" method="post">
+            <?php foreach($fields as $name=>$value):?>
+            <input type="hidden" name="<?=e($name)?>" value="<?=e($value)?>">
+            <?php endforeach;?>
+            <button class="ntg-primary-button" type="submit">Tiếp tục thanh toán →</button>
+          </form>
+        <?php endif;?>
+      </div>
+    </div>
+    <?php endif;?>
   </div>
-  <?php endforeach;?>
-</div>
-<?php endif;?>
-<div class="ntg-info-line ntg-total"><span>Tổng tiền</span><strong><?=e(ntgMoney((float)$order['TongTien']))?></strong></div>
-<div class="ntg-info-line"><span>Giữ vé đến</span><strong><?=e($deadline)?></strong></div>
-<?php if($order['TrangThaiThanhToan']==='CHO_THANH_TOAN' && !$expired):?>
-<div class="ntg-info-line"><span>Thời gian còn lại</span>
-<strong id="vene-hold-countdown" data-deadline="<?=reservationDeadline((string)$order['NgayLap'])*1000?>">Đang tính…</strong></div>
-<?php endif;?>
-<div class="ntg-info-line"><span>Trạng thái</span><strong><?=e($order['TrangThaiThanhToan']==='DA_THANH_TOAN'?'Đã thanh toán':($order['TrangThaiThanhToan']==='DA_HUY'?'Đã hủy':($expired?'Hết hạn – đang đối soát':'Chờ thanh toán')))?></strong></div>
-</section>
-</div>
-<?php endif;?>
 </div>
 <script src="<?=e(url('assets/js/ntg/giu-ve.js'))?>" defer></script>
 <?php require __DIR__.'/../../app/views/partials/ntg/footer.php'; ?>
