@@ -117,4 +117,17 @@ page_start('Tài khoản Ban tổ chức','account');
   </section>
 
 </div>
+<script>
+(() => {
+  const phone = document.querySelector('input[name="phone"]');
+  if (!phone) return;
+  const sanitize = () => {
+    const digits = phone.value.replace(/[^0-9]/g, '').slice(0, 11);
+    if (phone.value !== digits) phone.value = digits;
+  };
+  phone.addEventListener('input', sanitize);
+  phone.addEventListener('change', sanitize);
+  phone.addEventListener('paste', () => requestAnimationFrame(sanitize));
+})();
+</script>
 <?php page_end(); ?>
