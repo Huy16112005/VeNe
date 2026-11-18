@@ -16,7 +16,7 @@ if (($_SERVER['REQUEST_METHOD']??'GET')==='POST') {
             $intro=trim((string)($_POST['intro']??''));
             if (mb_strlen($name)<2 || mb_strlen($name)>150) throw new DomainException('Tên ban tổ chức phải từ 2 đến 150 ký tự.');
             if (!filter_var($email,FILTER_VALIDATE_EMAIL) || mb_strlen($email)>150) throw new DomainException('Email không hợp lệ.');
-            if ($phone!=='' && !preg_match('/^0(?:[35789][0-9]{8}|2[0-9]{8,9})$/D',$phone)) throw new DomainException('Số điện thoại phải có 10–11 chữ số và đúng đầu số Việt Nam.');
+            if ($phone!=='' && !preg_match('/^[0-9]{1,11}$/D',$phone)) throw new DomainException('Số điện thoại chỉ được nhập chữ số và tối đa 11 số.');
             if (mb_strlen($intro)>1000) throw new DomainException('Giới thiệu ban tổ chức không được vượt quá 1000 ký tự.');
             $stmt=db()->prepare('UPDATE bantochuc SET TenBanToChuc=?, Email=?, SoDienThoai=?, GioiThieu=? WHERE MaBanToChuc=? AND MaTaiKhoan=?');
             $stmt->execute([$name,$email,$phone?:null,$intro?:null,(int)$user['MaBanToChuc'],(int)$user['MaTaiKhoan']]);
@@ -90,7 +90,7 @@ page_start('Tài khoản Ban tổ chức','account');
         <label>Tên đăng nhập<input value="<?=e($user['TenDangNhap'])?>" disabled></label>
         <label>Tên ban tổ chức *<input name="name" maxlength="150" required value="<?=e(($_POST['action']??'')==='profile'?($_POST['name']??$user['TenBanToChuc']):$user['TenBanToChuc'])?>"></label>
         <label>Email *<input type="email" name="email" maxlength="150" required value="<?=e(($_POST['action']??'')==='profile'?($_POST['email']??$user['Email']):$user['Email'])?>"></label>
-        <label>Số điện thoại<input type="tel" name="phone" inputmode="numeric" autocomplete="tel-national" maxlength="11" pattern="0([35789][0-9]{8}|2[0-9]{8,9})" title="Số di động 10 chữ số hoặc số cố định 10–11 chữ số, bắt đầu bằng 0." value="<?=e(($_POST['action']??'')==='profile'?($_POST['phone']??$user['SoDienThoai']):$user['SoDienThoai'])?>"></label>
+        <label>Số điện thoại<input type="tel" name="phone" inputmode="numeric" autocomplete="tel-national" maxlength="11" pattern="[0-9]{1,11}" title="Chỉ nhập chữ số, tối đa 11 số." value="<?=e(($_POST['action']??'')==='profile'?($_POST['phone']??$user['SoDienThoai']):$user['SoDienThoai'])?>"></label>
         <label class="full">Giới thiệu ban tổ chức<textarea name="intro" maxlength="1000" rows="5" placeholder="Giới thiệu ngắn về ban tổ chức..."><?=e(($_POST['action']??'')==='profile'?($_POST['intro']??$user['GioiThieu']):($user['GioiThieu']??''))?></textarea></label>
         <div class="full form-actions"><a class="button secondary" href="<?=e(url('btc/tai-khoan.php'))?>">Hủy</a><button type="submit">Lưu thông tin</button></div>
       </form>
