@@ -257,3 +257,53 @@
  .ntg-embedded-qr-picture img{max-width:190px}
  .ntg-sepay-gateway .ntg-embedded-qr-amount{text-align:center}
 }
+
+
+/* NTG Account UI redesign */
+.ntg-account-page{width:min(1324px,calc(100% - 42px));margin:24px auto 56px;min-height:0}
+.ntg-account-shell{background:#fff;border:1px solid #e5e8f0;border-radius:23px;padding:22px;box-shadow:0 4px 18px rgba(25,35,60,.035)}
+.ntg-account-page .ntg-account-top{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0;padding:4px 2px 18px}
+.ntg-account-page .ntg-account-top h1{font-size:28px;line-height:1.25;margin:0 0 6px}
+.ntg-account-page .ntg-account-top p{font-size:13px;line-height:1.5;margin:0;color:#7b8297}
+.ntg-account-history{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:42px;padding:10px 16px;white-space:nowrap;border-radius:11px;background:#f4f0ff;color:#7655e8!important;font-size:13px;font-weight:800;text-decoration:none}
+.ntg-account-history:hover{background:#ebe4ff}
+.ntg-account-identity{display:flex;align-items:center;gap:13px;padding:12px 16px;margin:0 0 16px;border-radius:14px;background:#f7f5ff;border:1px solid #ede8fb}
+.ntg-account-avatar{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border-radius:14px;background:#7655e8;color:#fff;font-size:21px;font-weight:800}
+.ntg-account-identity-info{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}
+.ntg-account-identity-info strong{color:#16213e;font-size:16px;overflow-wrap:anywhere}
+.ntg-account-identity-info span{color:#78849d;font-size:12px;overflow-wrap:anywhere}
+.ntg-account-role{padding:7px 11px;border-radius:999px;border:1px solid #e6e1f4;background:#fff;color:#67559b;font-size:12px;font-weight:700;white-space:nowrap}
+.ntg-account-page .ntg-account-message{margin:0 0 16px}
+.ntg-account-page .ntg-account-grid{display:grid;grid-template-columns:minmax(0,1.07fr) minmax(0,.93fr);align-items:stretch;gap:16px}
+.ntg-account-page .ntg-account-panel{display:flex;flex-direction:column;min-width:0;min-height:386px;border:0;border-radius:18px;background:#f6f7fa;padding:22px 24px;box-shadow:none}
+.ntg-account-page .ntg-account-section-head h2{font-size:16px;line-height:1.35;margin:0 0 6px}
+.ntg-account-page .ntg-account-section-head h2:before{height:20px}
+.ntg-account-page .ntg-account-section-head p{font-size:13px;line-height:1.5;color:#7b8297;margin:0 0 8px}
+.ntg-account-page .ntg-account-form{display:flex;flex:1;flex-direction:column;gap:0;margin:12px 0 0}
+.ntg-account-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.ntg-account-fields label{display:flex;flex-direction:column;min-width:0;gap:7px;font-size:13px;font-weight:700;color:#16213e}
+.ntg-account-page .ntg-account-fields input{box-sizing:border-box;width:100%;min-width:0;height:45px;border:1px solid #dde3ed;border-radius:10px;background:#fff;color:#16213e;padding:0 13px;font-size:14px;font-weight:500;transition:border-color .15s,box-shadow .15s}
+.ntg-account-page .ntg-account-fields input:focus-visible{outline:0;border-color:#7655e8;box-shadow:0 0 0 3px rgba(118,85,232,.13)}
+.ntg-account-page .ntg-account-fields input[type="date"]{color-scheme:light}
+.ntg-account-password-fields label:first-child{grid-column:1/-1}
+.ntg-account-form-actions{display:flex;justify-content:flex-end;align-items:flex-end;margin-top:auto;padding-top:22px}
+.ntg-account-page .ntg-account-form-actions .ntg-primary-button{margin:0;min-width:180px;padding:12px 22px;font-weight:750}
+@media(max-width:960px){
+ .ntg-account-page .ntg-account-grid{grid-template-columns:1fr}
+ .ntg-account-page .ntg-account-panel{min-height:0}
+ .ntg-account-form-actions{margin-top:0}
+}
+@media(max-width:600px){
+ .ntg-account-page{width:calc(100% - 24px);margin:14px auto 32px}
+ .ntg-account-shell{padding:14px;border-radius:17px}
+ .ntg-account-page .ntg-account-top{align-items:flex-start;flex-direction:column;gap:12px;padding:2px 2px 15px}
+ .ntg-account-page .ntg-account-top h1{font-size:24px}
+ .ntg-account-history{width:100%;box-sizing:border-box}
+ .ntg-account-identity{gap:10px;padding:11px 12px}
+ .ntg-account-avatar{flex-basis:41px;width:41px;height:41px}
+ .ntg-account-role{display:none}
+ .ntg-account-page .ntg-account-panel{padding:18px;border-radius:14px}
+ .ntg-account-fields{grid-template-columns:1fr;gap:13px}
+ .ntg-account-password-fields label:first-child{grid-column:auto}
+ .ntg-account-page .ntg-account-form-actions .ntg-primary-button{width:100%}
+}
