@@ -18,7 +18,7 @@ $ntgTitle=$paid?'Đặt vé thành công':'Kết quả thanh toán';
 require __DIR__.'/../../app/views/partials/ntg/header.php';
 ?>
 <div class="ntg-subpage">
-<header class="ntg-page-title"><h1><?=$paid?'Thanh toán thành công':'Kết quả đặt vé'?></h1></header>
+<header class="ntg-page-title"><h1><?=$paid?'Thông báo':'Kết quả đặt vé'?></h1></header>
 <section class="ntg-panel ntg-result">
 <?php if($error):?><div class="ntg-alert" role="alert"><?=e($error)?></div><?php endif;?>
 <?php if(!$order):?>
@@ -26,7 +26,7 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
   <a class="ntg-primary-button" href="<?=e(url('ntg/lich-su-dat-ve.php'))?>">Xem lịch sử</a>
 <?php elseif($paid):?>
   <div class="ntg-success-icon" aria-hidden="true">✓</div>
-  <h2>THÔNG BÁO THÀNH CÔNG</h2>
+  <h2>THANH TOÁN THÀNH CÔNG</h2>
   <p>Đơn VENE-<?=str_pad((string)$id,6,'0',STR_PAD_LEFT)?> đã được xác nhận. Vé điện tử của bạn đã sẵn sàng.</p>
   <div class="ntg-result-details">
     <h3>THÔNG TIN ĐƠN ĐÃ THANH TOÁN</h3>
