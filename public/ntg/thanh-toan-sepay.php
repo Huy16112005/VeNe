@@ -19,24 +19,41 @@ $deadline=$order?date('d/m/Y H:i:s',reservationDeadline((string)$order['NgayLap'
 
 // Viewing this page must NOT mark checkout as started. Only the user's
 // explicit payment click creates a signed SePay handoff.
+$isAjax=($_SERVER['HTTP_X_REQUESTED_WITH']??'')==='XMLHttpRequest'
+    && str_contains((string)($_SERVER['HTTP_ACCEPT']??''),'application/json');
 if($_SERVER['REQUEST_METHOD']==='POST'){
-    verify_csrf();
-    if(($_POST['action']??'')!=='begin_checkout'){
-        http_response_code(400);
-        $error='Yêu cầu thanh toán không hợp lệ.';
-    }elseif(!$order || $order['TrangThaiThanhToan']!=='CHO_THANH_TOAN' || $expired){
-        $error='Đơn này đã hết hạn hoặc không còn chờ thanh toán.';
-    }elseif(!$config){
-        $error='Chưa cấu hình SePay Sandbox.';
-    }elseif(!reservationMarkCheckout($id)){
-        $error='Không thể mở thanh toán cho đơn này. Vui lòng tải lại trang.';
-    }else{
-        // The server has locked and marked this invoice as checkout-started.
-        // Generate the signed form only for the actual browser handoff.
-        try{$checkoutFields=sepayFields($order,$config,$person);}
-        catch(DomainException $ex){$error=$ex->getMessage();}
+    try{
+        verify_csrf();
+        if(($_POST['action']??'')!=='begin_checkout'){
+            $error='Yêu cầu thanh toán không hợp lệ.';
+        }elseif(!$order || $order['TrangThaiThanhToan']!=='CHO_THANH_TOAN' || $expired){
+            $error='Đơn này đã hết hạn hoặc không còn chờ thanh toán.';
+        }elseif(!$config){
+            $error='Chưa cấu hình SePay Sandbox.';
+        }elseif(!reservationMarkCheckout($id)){
+            $error='Không thể mở thanh toán cho đơn này. Vui lòng tải lại trang.';
+        }else{
+            // Only the explicit payment click marks checkout as started.
+            // Both fetch and the no-JS fallback use this same checked endpoint.
+            $checkoutFields=sepayFields($order,$config,$person);
+        }
+    }catch(DomainException $ex){
+        $error=$ex->getMessage();
     }
 }
+if($isAjax && $_SERVER['REQUEST_METHOD']==='POST'){
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: private, no-store');
+    if($checkoutFields!==null){
+        echo json_encode(['success'=>true,'fields'=>$checkoutFields],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
+    }else{
+        http_response_code(422);
+        echo json_encode(['success'=>false,'error'=>$error?:'Không thể bắt đầu thanh toán.'],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
+    }
+    exit;
+}
+// Fallback for browsers with JavaScript disabled. Normal browsers stay on
+// VéNè while fetching signed fields, then post directly to SePay.
 if($checkoutFields!==null){
     header('Cache-Control: private, no-store');
     ?>
@@ -153,10 +170,11 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
         <?php elseif($order['TrangThaiThanhToan']==='DA_HUY' || $expired):?>
           <?php /* No checkout action while canceled or pending gateway cancellation. */ ?>
         <?php elseif($config):?>
-          <form method="post" action="<?=e(url('ntg/thanh-toan-sepay.php?don='.$id))?>">
+          <form method="post" action="<?=e(url('ntg/thanh-toan-sepay.php?don='.$id))?>" data-sepay-checkout>
             <?=csrf_field()?>
             <input type="hidden" name="action" value="begin_checkout">
             <button class="ntg-primary-button" type="submit">Tiếp tục thanh toán →</button>
+            <span id="vene-sepay-ajax-status" class="ntg-sepay-transfer-status" role="status" aria-live="polite"></span>
           </form>
         <?php endif;?>
       </div>
@@ -165,4 +183,5 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
   </div>
 </div>
 <script src="<?=e(url('assets/js/ntg/giu-ve.js'))?>" defer></script>
+<script src="<?=e(url('assets/js/ntg/sepay-checkout.js'))?>?v=<?= (int)filemtime(dirname(__DIR__).'/assets/js/ntg/sepay-checkout.js') ?>" defer></script>
 <?php require __DIR__.'/../../app/views/partials/ntg/footer.php'; ?>
