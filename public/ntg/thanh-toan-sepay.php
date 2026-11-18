@@ -45,9 +45,17 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
 
 <div class="ntg-subpage ntg-sepay-page">
   <div class="ntg-sepay-shell">
-    <header class="ntg-page-title">
-      <h1>Thanh toán SePay</h1>
-      <p>Thanh toán thử nghiệm bằng QR chuyển khoản trên SePay Sandbox.</p>
+    <header class="ntg-page-title ntg-sepay-header">
+      <div class="ntg-sepay-header-copy">
+        <h1>Thanh toán SePay</h1>
+        <p>Thanh toán thử nghiệm bằng QR chuyển khoản trên SePay Sandbox.</p>
+      </div>
+      <?php if($order && $order['TrangThaiThanhToan']==='CHO_THANH_TOAN' && !$expired):?>
+      <div class="ntg-sepay-timer" role="timer" aria-label="Thời gian giữ vé còn lại" title="Giữ vé đến <?=e($deadline)?>">
+        <span class="ntg-sepay-timer-label">Thời gian còn lại</span>
+        <strong id="vene-hold-countdown" data-deadline="<?=reservationDeadline((string)$order['NgayLap'])*1000?>">Đang tính…</strong>
+      </div>
+      <?php endif;?>
     </header>
     <?php if(!$order):?>
       <section class="ntg-panel ntg-empty">Không tìm thấy đơn đặt vé.</section>
@@ -94,12 +102,6 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
         </div>
 
         <div class="ntg-sepay-order-status-block">
-          <?php if($order['TrangThaiThanhToan']==='CHO_THANH_TOAN' && !$expired):?>
-          <div class="ntg-info-line ntg-sepay-time-row">
-            <span>Thời gian còn lại</span>
-            <strong id="vene-hold-countdown" data-deadline="<?=reservationDeadline((string)$order['NgayLap'])*1000?>" title="Giữ vé đến <?=e($deadline)?>">Đang tính…</strong>
-          </div>
-          <?php endif;?>
           <div class="ntg-info-line ntg-sepay-status-row">
             <span>Trạng thái</span>
             <strong class="ntg-sepay-status <?=e($order['TrangThaiThanhToan']==='DA_THANH_TOAN'?'is-paid':($order['TrangThaiThanhToan']==='DA_HUY'?'is-canceled':'is-pending'))?>"><?=e($order['TrangThaiThanhToan']==='DA_THANH_TOAN'?'Đã thanh toán':($order['TrangThaiThanhToan']==='DA_HUY'?'Đã hủy':($expired?'Hết hạn – đang đối soát':'Chờ thanh toán')))?></strong>
