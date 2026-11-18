@@ -12,7 +12,7 @@ if ($event && ($_GET['export']??'')==='csv') {
 }
 $events=$svc->events($_GET);page_start('Danh sách người đăng ký','registrations');
 ?>
-<section class="panel page-heading"><div><h1>Người đăng ký</h1><p><?= $event?e($event['TenSuKien']):'Chọn một sự kiện để xem danh sách người đăng ký.' ?></p></div><?php if($event): ?><a class="button outline" href="<?= e(url('btc/danh-sach-dang-ky.php')) ?>">Đổi sự kiện</a><?php endif; ?></section>
+<div class="btc-plain-page-heading"><h1>Người đăng ký</h1><?php if($event): ?><a class="button outline" href="<?= e(url('btc/danh-sach-dang-ky.php')) ?>">Đổi sự kiện</a><?php endif; ?></div>
 <?php if(!$event): ?>
 <form class="panel filters"><label class="search"><span>Tìm sự kiện</span><input name="q" value="<?= e($_GET['q']??'') ?>" placeholder="Nhập tên sự kiện..."></label><button>Tìm kiếm</button></form>
 <?php $pickerTarget='danh-sach-dang-ky.php';$pickerText='Xem danh sách';require __DIR__.'/../../app/views/partials/btc/event-picker.php'; ?>
