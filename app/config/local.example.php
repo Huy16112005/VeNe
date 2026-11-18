@@ -14,4 +14,19 @@ return [
     //     'ipn_secret' => 'YOUR-SEPARATE-LONG-RANDOM-IPN-SECRET',
     //     // 'return_base_url' => 'https://YOUR-PUBLIC-HOST/VeNe/public/ntg/ket-qua-thanh-toan.php',
     // ],
+
+    // OPTIONAL: Embedded QR in VéNè using SePay Test Mode (NOT the gateway Sandbox above).
+    // Enable only after creating a TEST bank account and HMAC webhook inside
+    // my.sepay.vn → Test Mode. Never use a real bank account here.
+    // Webhook URL: https://YOUR-TUNNEL/VeNe/public/api/sepay-qr-test-webhook.php
+    // SePay webhook security type: HMAC-SHA256, JSON, incoming transactions.
+    // No login secrets/tokens should be committed to GitHub.
+    // 'sepay_qr_test' => [
+    //     'enabled' => true,
+    //     'bank' => 'Vietcombank', // Your TEST bank's VietQR code/alias
+    //     'account_number' => 'TESTACCOUNT123', // TEST account or VA used in QR
+    //     // 'receiving_account_number' => 'TESTACCOUNT123', // bank account in webhook (if different from VA)
+    //     'account_name' => 'VENE TEST',
+    //     'webhook_secret' => 'PASTE-AT-LEAST-32-CHARS-OF-TEST-MODE-HMAC-SECRET',
+    // ],
 ];
