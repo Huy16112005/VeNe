@@ -10,6 +10,25 @@ if($event){
     reservationExpireBatch(3,$id);
 }
 $types=$event?ntgTicketTypes($id):[];
+
+// Restore the last selection only when returning from the confirmation page
+// for this same event. Other event pages start with zero tickets selected.
+$restoredQty=[];
+$restoreAdjusted=false;
+$draft=$_SESSION['ntg_draft']??null;
+if(($_GET['restore']??'')==='1'
+    && is_array($draft)
+    && (int)($draft['event']??0)===$id
+    && is_array($draft['qty']??null)){
+    foreach($types as $type){
+        $ticketId=(int)$type['MaLoaiVe'];
+        $raw=$draft['qty'][$ticketId]??0;
+        $wanted=(is_scalar($raw) && ctype_digit((string)$raw))?(int)$raw:0;
+        $maxQty=max(0,min(10,(int)$type['SoLuongVe']-(int)$type['Issued']));
+        $restoredQty[$ticketId]=min($wanted,$maxQty);
+        if($wanted>$maxQty)$restoreAdjusted=true;
+    }
+}
 $ntgTitle=$event?$event['TenSuKien']:'Không tìm thấy sự kiện';
 require __DIR__.'/../../app/views/partials/ntg/header.php';
 ?>
@@ -47,6 +66,7 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
    <?php endif;?>
    <div class="ntg-booking-tickets">
    <h2>CHỌN LOẠI VÉ</h2>
+   <?php if($restoreAdjusted):?><p class="ntg-alert" role="alert">Số vé còn lại đã thay đổi. Hệ thống đã cập nhật số lượng có thể đặt, vui lòng kiểm tra lại.</p><?php endif;?>
    <form action="<?=e(url('ntg/xac-nhan-dat-ve.php'))?>" method="post" id="ntg-ticket-form">
      <?=csrf_field()?><input type="hidden" name="event_id" value="<?=$id?>">
      <?php if(!$types):?><p class="ntg-alert">Ban tổ chức chưa mở bán loại vé nào.</p><?php endif;?>
@@ -60,7 +80,7 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
        <strong><?=e(ntgMoney((float)$type['GiaVe']))?></strong>
        <div class="ntg-counter" data-max="<?=min(10,$remaining)?>">
          <button type="button" aria-label="Giảm số lượng" data-change="-1" <?= $remaining<1||$ended?'disabled':'' ?>>−</button>
-         <input type="number" name="qty[<?= (int)$type['MaLoaiVe'] ?>]" min="0" max="<?=min(10,$remaining)?>" value="0" inputmode="numeric" aria-label="<?=e('Số lượng '.$type['TenLoaiVe'])?>" <?= $remaining<1||$ended?'disabled':'' ?>>
+         <input type="number" name="qty[<?= (int)$type['MaLoaiVe'] ?>]" min="0" max="<?=min(10,$remaining)?>" value="<?= (int)($restoredQty[(int)$type['MaLoaiVe']]??0) ?>" inputmode="numeric" aria-label="<?=e('Số lượng '.$type['TenLoaiVe'])?>" <?= $remaining<1||$ended?'disabled':'' ?>>
          <button type="button" aria-label="Tăng số lượng" data-change="1" <?= $remaining<1||$ended?'disabled':'' ?>>+</button>
        </div>
      </div>
