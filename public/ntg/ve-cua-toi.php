@@ -17,7 +17,7 @@ $ntgTitle='Vé điện tử của tôi';
 require __DIR__.'/../../app/views/partials/ntg/header.php';
 ?>
 <div class="ntg-subpage">
-<header class="ntg-page-title"><h1>Vé điện tử</h1><p>Người tham gia xuất trình mã QR tại cổng check-in.</p></header>
+<header class="ntg-page-title"><h1>Vé điện tử</h1></header>
 <?php if(!$orders):?>
   <section class="ntg-panel ntg-empty"><h2>Chưa có vé điện tử</h2>
   <p>Vé sẽ xuất hiện khi đơn đặt vé của bạn đã được xác nhận.</p>
@@ -45,7 +45,6 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
         <div class="ntg-info-line"><span>Trạng thái check-in</span><strong><?= $ticket['TrangThaiCheckin']?'Đã check-in':'Chưa check-in' ?></strong></div>
       </div>
       <div class="ntg-qr-side">
-        <h3>VÙNG HIỂN THỊ MÃ QR</h3>
         <div class="ntg-qr" data-qr="<?=e($qr)?>" aria-label="<?=e('Mã QR cho vé '.$qr)?>"></div>
         <p>Đưa mã này cho nhân viên quét tại cổng check-in.</p>
       </div>
