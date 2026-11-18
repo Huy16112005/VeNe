@@ -32,7 +32,12 @@ $ntgActive = $ntgActive ?? 'kham-pha';
       <a class="<?= $ntgActive === 'tai-khoan' ? 'is-active' : '' ?>" href="<?= e(url('ntg/tai-khoan.php')) ?>">Tài khoản</a>
     </nav>
     <?php if (function_exists('ntgPerson') && ntgPerson()): ?>
-      <form action="<?= e(url('ntg/dang-xuat.php')) ?>" method="post" class="ntg-logout-form"><?= csrf_field() ?><button class="ntg-login" type="submit">Đăng xuất</button></form>
+      <a class="ntg-account-shortcut<?= $ntgActive === 'tai-khoan' ? ' is-active' : '' ?>" href="<?= e(url('ntg/tai-khoan.php')) ?>" aria-label="Tài khoản của tôi" title="Tài khoản của tôi"<?= $ntgActive === 'tai-khoan' ? ' aria-current="page"' : '' ?>>
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="8" r="4"></circle>
+          <path d="M4.5 20c0-4.2 3.1-6.5 7.5-6.5s7.5 2.3 7.5 6.5"></path>
+        </svg>
+      </a>
     <?php else: ?>
       <a class="ntg-login" href="<?= e(url('ntg/dang-nhap.php')) ?>">Đăng nhập</a>
     <?php endif; ?>
