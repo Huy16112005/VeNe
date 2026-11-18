@@ -75,13 +75,13 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
    <div class="ntg-info-line"><span><?=e($line['type']['TenLoaiVe'])?> × <?=$line['qty']?></span><strong><?=e(ntgMoney((float)$line['type']['GiaVe']*$line['qty']))?></strong></div>
    <?php endforeach;?>
    <div class="ntg-info-line ntg-total"><span>Tổng thanh toán · <?=$qtyTotal?> vé</span><strong><?=e(ntgMoney($total))?></strong></div>
-   <div class="ntg-confirm-actions">
-     <a class="ntg-secondary-link" href="<?=e(url('ntg/chi-tiet-su-kien.php?id='.(int)$event['MaSuKien']))?>">← Quay lại chọn vé</a>
-     <form method="post"><?=csrf_field()?><input type="hidden" name="action" value="place">
-       <button class="ntg-primary-button" type="submit" <?=$error!==''?'disabled':''?>><?=$total>0?'Tiếp tục thanh toán':'Xác nhận vé miễn phí'?> →</button>
-     </form>
-   </div>
  </section>
+</div>
+<div class="ntg-confirm-actions">
+  <a class="ntg-secondary-link" href="<?=e(url('ntg/chi-tiet-su-kien.php?id='.(int)$event['MaSuKien']))?>">← Quay lại chọn vé</a>
+  <form method="post"><?=csrf_field()?><input type="hidden" name="action" value="place">
+    <button class="ntg-primary-button" type="submit" <?=$error!==''?'disabled':''?>><?=$total>0?'Tiếp tục thanh toán':'Xác nhận vé miễn phí'?> →</button>
+  </form>
 </div>
 </div>
 <?php require __DIR__.'/../../app/views/partials/ntg/footer.php'; ?>
