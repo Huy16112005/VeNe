@@ -76,12 +76,14 @@ function ntgCreateOrder(int $eventId, array $requested, array $person): int {
         $stmt->execute([$eventId]); $types=$stmt->fetchAll();
         $byId=[];foreach($types as $row)$byId[(int)$row['MaLoaiVe']]=$row;
         // Serialize orders for the same event through the locked sukien row above.
-        // Pending tickets already reserve capacity; avoid accumulating additional unpaid
-        // reservations by the same person for the same event.
+        // Only ACTIVE pending invoices block a second checkout. Expired invoices
+        // still keep their own stock until safely reconciled, but must not trap this
+        // participant in an unpayable invoice forever.
         $pendingStmt=$pdo->prepare("SELECT h.MaHoaDon FROM hoadon h
             JOIN dangky d ON d.MaHoaDon=h.MaHoaDon
             WHERE d.MaNguoiThamGia=? AND d.MaSuKien=?
               AND h.TrangThaiThanhToan='CHO_THANH_TOAN'
+              AND h.NgayLap > DATE_SUB(NOW(), INTERVAL 15 MINUTE)
             GROUP BY h.MaHoaDon ORDER BY h.MaHoaDon DESC LIMIT 1");
         $pendingStmt->execute([(int)$person['MaNguoiThamGia'],$eventId]);
         $pendingId=(int)($pendingStmt->fetchColumn() ?: 0);
