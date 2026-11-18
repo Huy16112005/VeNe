@@ -11,8 +11,12 @@ $ntgActive = $ntgActive ?? 'kham-pha';
   <meta name="theme-color" content="#7655e8">
   <meta name="description" content="VéNè – khám phá các sự kiện âm nhạc, nghệ thuật, thể thao và giải trí.">
   <title><?= e($ntgTitle) ?> · VéNè</title>
-  <link rel="stylesheet" href="<?= e(url('assets/css/ntg/trang-chu.css')) ?>">
-  <link rel="stylesheet" href="<?= e(url('assets/css/ntg/dat-ve.css')) ?>">
+  <?php foreach (['trang-chu.css', 'dat-ve.css'] as $cssFile):
+    $cssPath = dirname(__DIR__, 4) . '/public/assets/css/ntg/' . $cssFile;
+    $cssVersion = is_file($cssPath) ? (string)filemtime($cssPath) : '1';
+  ?>
+  <link rel="stylesheet" href="<?= e(url('assets/css/ntg/' . $cssFile)) ?>?v=<?= e($cssVersion) ?>">
+  <?php endforeach; ?>
 </head>
 <body class="ntg-body">
 <a class="ntg-skip" href="#noi-dung">Đến nội dung chính</a>
