@@ -16,7 +16,7 @@ $ntgTitle='Lịch sử đặt vé';
 require __DIR__.'/../../app/views/partials/ntg/header.php';
 ?>
 <div class="ntg-subpage">
-<header class="ntg-page-title"><h1>Lịch sử đặt vé</h1><p>Theo dõi các đơn đặt vé và trạng thái thanh toán của bạn.</p></header>
+<header class="ntg-page-title"><h1>Lịch sử đặt vé</h1></header>
 <section class="ntg-panel">
 <h2>DANH SÁCH ĐƠN HÀNG</h2>
 <?php if(!$orders):?>
