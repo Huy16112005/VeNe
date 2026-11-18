@@ -42,8 +42,8 @@ body.ntg-body{margin:0;color:var(--ntg-navy);background:var(--ntg-bg);font-famil
 .ntg-event-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .ntg-event-card{min-width:0;background:#fff;border:1px solid #e1dcf5;border-radius:14px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 6px 18px rgba(38,31,88,.12);transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
 .ntg-event-card:hover,.ntg-event-card:focus-visible{transform:translateY(-3px);border-color:#af9cf1;box-shadow:0 12px 28px rgba(61,42,126,.2);cursor:pointer}
-.ntg-card-image{display:block;width:45%;max-width:100%;flex:none;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:linear-gradient(120deg,#322f78,#7655e8 55%,#b6a8fc)}
-.ntg-card-image img{display:block;width:100%;height:100%;object-fit:contain}
+.ntg-card-image{display:block;width:100%;flex:none;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:linear-gradient(120deg,#322f78,#7655e8 55%,#b6a8fc)}
+.ntg-card-image img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
 .ntg-image-fallback{color:#fff;width:100%;height:100%;display:flex;justify-content:center;align-items:center;flex-direction:column;font-size:28px;font-weight:900;letter-spacing:.03em}
 .ntg-image-fallback small{font-size:12px;font-weight:500;opacity:.85}
 .ntg-card-body{position:relative;width:100%;min-height:0;padding:0 4px 3px;text-align:left}
