@@ -4,9 +4,9 @@ declare(strict_types=1);
  * Fifteen-minute reservation expiry for SePay Sandbox.
  *
  * Never release inventory merely because the timer elapsed. First cancel the
- * remote SePay checkout; a confirmed cancellation is the sole permission to
- * mark the local order DA_HUY. Network errors, 404, unknown responses and
- * captured payments leave the reservation untouched for reconciliation.
+ * remote SePay checkout if it has started. Expired unpaid orders are removed
+ * from local storage only when no checkout was issued or cancellation was
+ * confirmed by SePay. Unknown outcomes remain internally for reconciliation.
  */
 require_once __DIR__.'/SepayService.php';
 
@@ -19,29 +19,64 @@ function reservationExpired(string $createdAt, ?int $now=null): bool {
     return ($now??time()) >= reservationDeadline($createdAt);
 }
 
-/** Return: 'canceled', 'paid', 'active', or 'reconcile'. */
+/**
+ * Delete an unpaid order and its tickets inside an existing invoice-row lock.
+ * Only call after verifying there was NO remote checkout or after SePay has
+ * confirmed cancellation. The helper never deletes a recorded payment.
+ */
+function reservationDeleteUnpaidLocked(PDO $pdo, array $order): bool {
+    if(!in_array((string)$order['TrangThaiThanhToan'],['CHO_THANH_TOAN','DA_HUY'],true)
+        || $order['MaGiaoDich']!==null || $order['ThoiGianThanhToan']!==null){
+        return false;
+    }
+    $invoiceId=(int)$order['MaHoaDon'];
+    $stmt=$pdo->prepare('SELECT MaVe FROM dangky WHERE MaHoaDon=? FOR UPDATE');
+    $stmt->execute([$invoiceId]);
+    $ticketIds=array_map('intval',$stmt->fetchAll(PDO::FETCH_COLUMN));
+
+    // Registration rows reference tickets, so delete registrations first.
+    $deleteRegistrations=$pdo->prepare('DELETE FROM dangky WHERE MaHoaDon=?');
+    $deleteRegistrations->execute([$invoiceId]);
+    $deleteTicket=$pdo->prepare('DELETE FROM ve WHERE MaVe=?');
+    foreach($ticketIds as $ticketId)$deleteTicket->execute([$ticketId]);
+
+    $deleteInvoice=$pdo->prepare("DELETE FROM hoadon WHERE MaHoaDon=?
+        AND TrangThaiThanhToan IN ('CHO_THANH_TOAN','DA_HUY')
+        AND MaGiaoDich IS NULL AND ThoiGianThanhToan IS NULL");
+    $deleteInvoice->execute([$invoiceId]);
+    if($deleteInvoice->rowCount()!==1)throw new RuntimeException('Unable to remove unpaid invoice safely.');
+    return true;
+}
+
+/** Return: 'canceled' (removed), 'paid', 'active', or 'reconcile'. */
 function reservationExpireInvoice(int $invoiceId): string {
     if($invoiceId<1)return 'reconcile';
     $pdo=db();
     $pdo->beginTransaction();
     try {
         // Serialize against IPN's FOR UPDATE on this exact row.
-        $stmt=$pdo->prepare('SELECT MaHoaDon,NgayLap,TrangThaiThanhToan,ThanhToanBatDauLuc FROM hoadon WHERE MaHoaDon=? FOR UPDATE');
+        $stmt=$pdo->prepare('SELECT MaHoaDon,NgayLap,TrangThaiThanhToan,ThanhToanBatDauLuc,MaGiaoDich,ThoiGianThanhToan FROM hoadon WHERE MaHoaDon=? FOR UPDATE');
         $stmt->execute([$invoiceId]);
         $order=$stmt->fetch();
         if(!$order){$pdo->commit();return 'reconcile';}
         if($order['TrangThaiThanhToan']==='DA_THANH_TOAN'){$pdo->commit();return 'paid';}
-        if($order['TrangThaiThanhToan']==='DA_HUY'){$pdo->commit();return 'canceled';}
+        if($order['TrangThaiThanhToan']==='DA_HUY'){
+            // Remove legacy canceled test orders with no recorded payment.
+            if(!reservationDeleteUnpaidLocked($pdo,$order)){$pdo->commit();return 'reconcile';}
+            $pdo->commit();return 'canceled';
+        }
         if(!reservationExpired((string)$order['NgayLap'])){$pdo->commit();return 'active';}
 
         if($order['ThanhToanBatDauLuc']===null){
-            // No checkout form was ever issued, so SePay cannot have a signed
-            // payment initiated through this version of the application.
-            $update=$pdo->prepare("UPDATE hoadon SET TrangThaiThanhToan='DA_HUY'
-                WHERE MaHoaDon=? AND TrangThaiThanhToan='CHO_THANH_TOAN'");
-            $update->execute([$invoiceId]);
+            // Never presented SePay checkout: safe to remove the whole draft.
+            if(!reservationDeleteUnpaidLocked($pdo,$order)){$pdo->commit();return 'reconcile';}
             $pdo->commit();
             return 'canceled';
+        }
+
+        // A recorded payment or ambiguous local state must not be deleted.
+        if($order['MaGiaoDich']!==null || $order['ThoiGianThanhToan']!==null){
+            $pdo->commit();return 'reconcile';
         }
 
         $cfg=sepayConfig();
@@ -81,9 +116,9 @@ function reservationExpireInvoice(int $invoiceId): string {
         if(!is_array($payload) || ($payload['message']??null)!=='Đã hủy đơn hàng thành công'){
             $pdo->commit();return 'reconcile';
         }
-        $update=$pdo->prepare("UPDATE hoadon SET TrangThaiThanhToan='DA_HUY'
-            WHERE MaHoaDon=? AND TrangThaiThanhToan='CHO_THANH_TOAN'");
-        $update->execute([$invoiceId]);
+        // SePay confirmed cancellation: local unpaid invoice and its ticket
+        // records can now be discarded without consuming available capacity.
+        if(!reservationDeleteUnpaidLocked($pdo,$order)){$pdo->commit();return 'reconcile';}
         $pdo->commit();
         return 'canceled';
     }catch(Throwable $error){
@@ -140,4 +175,29 @@ function reservationExpireBatch(int $limit=3,?int $eventId=null,?int $participan
         $results[(int)$id]=reservationExpireInvoice((int)$id);
     }
     return $results;
+}
+
+/**
+ * Purge previously canceled unpaid invoices (e.g. test data made under older
+ * versions) without touching completed payments or pending reconciliation.
+ */
+function reservationPurgeCanceledBatch(int $limit=50,?int $participantId=null): int {
+    $limit=max(1,min(50,$limit));
+    $args=[];
+    $extra='';
+    if($participantId!==null){
+        $extra=' AND EXISTS (SELECT 1 FROM dangky d
+            WHERE d.MaHoaDon=h.MaHoaDon AND d.MaNguoiThamGia=?)';
+        $args[]=$participantId;
+    }
+    $stmt=db()->prepare("SELECT h.MaHoaDon FROM hoadon h
+        WHERE h.TrangThaiThanhToan='DA_HUY'
+          AND h.MaGiaoDich IS NULL AND h.ThoiGianThanhToan IS NULL"
+        .$extra." ORDER BY h.MaHoaDon ASC LIMIT ".$limit);
+    $stmt->execute($args);
+    $purged=0;
+    foreach($stmt->fetchAll(PDO::FETCH_COLUMN) as $invoiceId){
+        if(reservationExpireInvoice((int)$invoiceId)==='canceled')$purged++;
+    }
+    return $purged;
 }
