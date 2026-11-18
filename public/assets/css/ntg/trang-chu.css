@@ -40,18 +40,18 @@ body.ntg-body{margin:0;color:var(--ntg-navy);background:var(--ntg-bg);font-famil
 .ntg-section-head h2:before{content:"";position:absolute;left:8px;top:0;width:5px;height:22px;border-radius:3px;background:var(--ntg-primary)}
 .ntg-clear{color:var(--ntg-primary)!important;font-size:13px;font-weight:700}
 .ntg-event-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.ntg-event-card{min-width:0;background:#fff;border-radius:14px;padding:21px;box-shadow:0 5px 18px #20204008;transition:transform .15s ease,box-shadow .15s ease}
+.ntg-event-card{min-width:0;background:#fff;border-radius:14px;padding:16px;display:grid;grid-template-columns:120px minmax(0,1fr);align-items:start;gap:15px;box-shadow:0 5px 18px #20204008;transition:transform .15s ease,box-shadow .15s ease}
 .ntg-event-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px #20204012}
-.ntg-card-image{display:block;height:107px;border-radius:14px;overflow:hidden;background:linear-gradient(120deg,#322f78,#7655e8 55%,#b6a8fc)}
-.ntg-card-image img{display:block;width:100%;height:100%;object-fit:cover}
+.ntg-card-image{display:block;width:100%;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:linear-gradient(120deg,#322f78,#7655e8 55%,#b6a8fc)}
+.ntg-card-image img{display:block;width:100%;height:100%;object-fit:contain}
 .ntg-image-fallback{color:#fff;width:100%;height:100%;display:flex;justify-content:center;align-items:center;flex-direction:column;font-size:28px;font-weight:900;letter-spacing:.03em}
 .ntg-image-fallback small{font-size:12px;font-weight:500;opacity:.85}
-.ntg-card-body{position:relative;min-height:142px;padding:8px 5px 1px}
-.ntg-card-body h3{font-size:20px;font-weight:900;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 5px}
+.ntg-card-body{position:relative;min-height:180px;padding:0 0 39px}
+.ntg-card-body h3{font-size:17px;font-weight:900;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0 0 8px}
 .ntg-card-body h3 a:hover{color:var(--ntg-primary)}
 .ntg-card-meta{margin:3px 0;color:var(--ntg-muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ntg-card-meta span{display:inline-flex;width:19px;color:var(--ntg-primary);font-size:16px}
-.ntg-card-description{font-size:12px;color:var(--ntg-muted);line-height:1.4;min-height:33px;margin:8px 118px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ntg-card-description{font-size:12px;color:var(--ntg-muted);line-height:1.4;margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ntg-card-link{position:absolute;right:0;bottom:0;background:var(--ntg-primary);color:#fff!important;font-size:12px;font-weight:800;border-radius:14px;padding:7px 12px;white-space:nowrap}
 .ntg-card-link span{padding-left:5px}
 .ntg-empty{padding:70px 24px;text-align:center;background:#fff;border-radius:14px;color:var(--ntg-muted)}
@@ -63,6 +63,6 @@ body.ntg-body{margin:0;color:var(--ntg-navy);background:var(--ntg-bg);font-famil
 .ntg-footer p{font-size:12px;color:#bec7e0;margin:11px 0 0}
 .ntg-body a:focus-visible,.ntg-body button:focus-visible,.ntg-body input:focus-visible,.ntg-body select:focus-visible{outline:3px solid #a99afc;outline-offset:2px}
 @media(max-width:1100px){.ntg-header-inner{padding:0 24px}.ntg-nav{gap:20px}.ntg-login{min-width:120px}.ntg-container{padding-left:24px;padding-right:24px}.ntg-search-panel{gap:12px}.ntg-event-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.ntg-header{height:auto}.ntg-header-inner{padding:14px 18px;flex-wrap:wrap;gap:14px}.ntg-brand{font-size:21px}.ntg-brand-mark{width:36px;height:36px}.ntg-nav{order:3;width:100%;overflow-x:auto;justify-content:flex-start;gap:17px;padding:5px 0;font-size:12px}.ntg-login{min-height:auto;padding:10px 14px;min-width:0}.ntg-container{padding:22px 16px 35px}.ntg-hero{min-height:240px}.ntg-hero-content{padding:25px}.ntg-hero h1{font-size:27px}.ntg-hero p{font-size:14px}.ntg-hero-art{right:-40%;opacity:.55}.ntg-search-panel{grid-template-columns:1fr;gap:10px}.ntg-search-button{height:50px}.ntg-event-grid{grid-template-columns:1fr}.ntg-card-image{height:140px}.ntg-card-description{margin-right:115px}}
+@media(max-width:700px){.ntg-header{height:auto}.ntg-header-inner{padding:14px 18px;flex-wrap:wrap;gap:14px}.ntg-brand{font-size:21px}.ntg-brand-mark{width:36px;height:36px}.ntg-nav{order:3;width:100%;overflow-x:auto;justify-content:flex-start;gap:17px;padding:5px 0;font-size:12px}.ntg-login{min-height:auto;padding:10px 14px;min-width:0}.ntg-container{padding:22px 16px 35px}.ntg-hero{min-height:240px}.ntg-hero-content{padding:25px}.ntg-hero h1{font-size:27px}.ntg-hero p{font-size:14px}.ntg-hero-art{right:-40%;opacity:.55}.ntg-search-panel{grid-template-columns:1fr;gap:10px}.ntg-search-button{height:50px}.ntg-event-grid{grid-template-columns:1fr}.ntg-event-card{grid-template-columns:118px minmax(0,1fr)}.ntg-card-image{height:auto}.ntg-card-description{margin-right:0}}
 
 /* Ảnh minh họa Figma chỉ dùng cho giao diện mẫu; ảnh sự kiện thực lấy từ BTC. */
