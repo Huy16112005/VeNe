@@ -53,7 +53,7 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
      <?php foreach($types as $type):
        $remaining=max(0,(int)$type['SoLuongVe']-(int)$type['Issued']);
      ?>
-     <div class="ntg-ticket-row">
+     <div class="ntg-ticket-row" data-price="<?=e((string)$type['GiaVe'])?>">
        <div><h3><?=e($type['TenLoaiVe'])?></h3><p><?=e($type['MoTa']??'')?></p>
          <small><?= $remaining>0?'Còn '.$remaining.' vé':'Đã hết vé' ?></small>
        </div>
@@ -65,6 +65,7 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
        </div>
      </div>
      <?php endforeach;?>
+     <div class="ntg-ticket-subtotal" aria-live="polite"><span>Tổng tiền tạm tính</span><strong id="ntg-ticket-subtotal">0đ</strong></div>
      <div class="ntg-checkout-footer"><p id="ntg-selection-summary" aria-live="polite">Chưa chọn vé</p>
      <button class="ntg-primary-button" type="submit" <?=!$types||$ended?'disabled':''?>>Tiếp tục đặt vé →</button></div>
    </form>
@@ -73,5 +74,5 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
  </section>
 <?php endif;?>
 </div>
-<script src="<?=e(url('assets/js/ntg/chi-tiet-su-kien.js'))?>" defer></script>
+<script src="<?=e(url('assets/js/ntg/chi-tiet-su-kien.js'))?>?v=<?= (int)filemtime(dirname(__DIR__).'/assets/js/ntg/chi-tiet-su-kien.js') ?>" defer></script>
 <?php require __DIR__.'/../../app/views/partials/ntg/footer.php'; ?>
