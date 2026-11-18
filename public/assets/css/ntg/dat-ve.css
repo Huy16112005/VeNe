@@ -29,6 +29,7 @@
 .ntg-detail-cover img{width:100%;height:100%;object-fit:contain;display:block}
 .ntg-detail-summary h1{font-size:28px;margin:20px 0 6px}
 .ntg-detail-summary ul{padding:0;list-style:none;color:#717e99;line-height:2.3}
+.ntg-detail-summary li strong{color:#51409b;font-weight:700;margin-right:7px}
 .ntg-pill{display:inline-block;border-radius:40px;background:#f1edff;color:#7655e8;padding:7px 12px;font-size:13px}
 .ntg-detail-content h2{margin-top:14px}
 .ntg-description{white-space:normal;line-height:1.75}
