@@ -12,16 +12,51 @@ if($order){
 if(!$order){http_response_code(404);}
 $config=sepayConfig();
 $error='';
-$fields=null;
-if($order && $config && $order['TrangThaiThanhToan']==='CHO_THANH_TOAN') {
-    if(reservationMarkCheckout($id)){
-        try{$fields=sepayFields($order,$config,$person);}
-        catch(DomainException $ex){$error=$ex->getMessage();}
-    }
-}
+$checkoutFields=null;
 $expired=$order && $order['TrangThaiThanhToan']==='CHO_THANH_TOAN'
     && reservationExpired((string)$order['NgayLap']);
 $deadline=$order?date('d/m/Y H:i:s',reservationDeadline((string)$order['NgayLap'])):'';
+
+// Viewing this page must NOT mark checkout as started. Only the user's
+// explicit payment click creates a signed SePay handoff.
+if($_SERVER['REQUEST_METHOD']==='POST'){
+    verify_csrf();
+    if(($_POST['action']??'')!=='begin_checkout'){
+        http_response_code(400);
+        $error='Yêu cầu thanh toán không hợp lệ.';
+    }elseif(!$order || $order['TrangThaiThanhToan']!=='CHO_THANH_TOAN' || $expired){
+        $error='Đơn này đã hết hạn hoặc không còn chờ thanh toán.';
+    }elseif(!$config){
+        $error='Chưa cấu hình SePay Sandbox.';
+    }elseif(!reservationMarkCheckout($id)){
+        $error='Không thể mở thanh toán cho đơn này. Vui lòng tải lại trang.';
+    }else{
+        // The server has locked and marked this invoice as checkout-started.
+        // Generate the signed form only for the actual browser handoff.
+        try{$checkoutFields=sepayFields($order,$config,$person);}
+        catch(DomainException $ex){$error=$ex->getMessage();}
+    }
+}
+if($checkoutFields!==null){
+    header('Cache-Control: private, no-store');
+    ?>
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Chuyển đến SePay · VéNè</title></head>
+<body>
+  <p>Đang chuyển đến cổng thanh toán SePay Sandbox…</p>
+  <form id="vene-sepay-handoff" action="https://pay-sandbox.sepay.vn/v1/checkout/init" method="post">
+    <?php foreach($checkoutFields as $name=>$value):?>
+    <input type="hidden" name="<?=e($name)?>" value="<?=e($value)?>">
+    <?php endforeach;?>
+    <button type="submit">Tiếp tục đến SePay</button>
+  </form>
+  <script>document.getElementById('vene-sepay-handoff').submit();</script>
+</body>
+</html>
+    <?php
+    exit;
+}
 
 // Group the actual tickets belonging to this invoice, not an old draft.
 // Each issued ticket belongs to one type; display a per-type quantity and amount.
@@ -117,11 +152,10 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
           <a class="ntg-primary-button" href="<?=e(url('ntg/ket-qua-thanh-toan.php?don='.$id))?>">Xem vé điện tử →</a>
         <?php elseif($order['TrangThaiThanhToan']==='DA_HUY' || $expired):?>
           <?php /* No checkout action while canceled or pending gateway cancellation. */ ?>
-        <?php elseif($fields):?>
-          <form action="https://pay-sandbox.sepay.vn/v1/checkout/init" method="post">
-            <?php foreach($fields as $name=>$value):?>
-            <input type="hidden" name="<?=e($name)?>" value="<?=e($value)?>">
-            <?php endforeach;?>
+        <?php elseif($config):?>
+          <form method="post" action="<?=e(url('ntg/thanh-toan-sepay.php?don='.$id))?>">
+            <?=csrf_field()?>
+            <input type="hidden" name="action" value="begin_checkout">
             <button class="ntg-primary-button" type="submit">Tiếp tục thanh toán →</button>
           </form>
         <?php endif;?>
