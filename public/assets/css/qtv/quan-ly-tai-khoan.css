@@ -5,7 +5,6 @@
 .account-create-toggle[aria-expanded="true"]{background:var(--purple-dark)}
 .create-panel[hidden]{display:none!important}
 .create-panel > .section-title{margin-bottom:25px}
-.dialog-subject{margin:-6px 0 0}
 @media(max-width:760px){
   .account-page-heading{flex-direction:row;align-items:center;flex-wrap:wrap}
   .account-create-toggle{margin-left:auto}
