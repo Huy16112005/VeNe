@@ -47,10 +47,17 @@
   const free = document.querySelector('#free-section');
   if (!free) return; // Published events show a read-only ticket table.
   const paid = document.querySelector('#paid-section');
+  const seatmap = form.querySelector('input[name="seatmap"]');
+  const seatmapRequired = form.querySelector('[data-seatmap-required]');
   const editors = document.querySelector('#ticket-editors');
   const prototype = editors.firstElementChild.cloneNode(true);
   function refresh() {
     const isFree = form.elements.CoMienPhi.value === '1';
+    if (seatmap) {
+      seatmap.required = !isFree && seatmap.dataset.existingSeatmap !== '1';
+      if (isFree) validation?.clearField(seatmap);
+    }
+    if (seatmapRequired) seatmapRequired.hidden = isFree;
     free.hidden = !isFree; paid.hidden = isFree;
     free.querySelectorAll('input').forEach(input => { input.disabled = !isFree; input.required = isFree; if (input.disabled) validation?.clearField(input); });
     editors.querySelectorAll('.ticket-editor').forEach((editor, index) => {
