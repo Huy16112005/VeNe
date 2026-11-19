@@ -69,6 +69,10 @@ try {
     ThoiGianThanhToan=NOW(), MaGiaoDich=? WHERE MaHoaDon=? AND TrangThaiThanhToan='CHO_THANH_TOAN'");
   $update->execute([$reference,$id]);
   $pdo->commit();
+  // Chỉ gửi vé sau khi xác minh IPN hợp lệ và commit thành công.
+  // Hàm gửi ghi nhận lỗi riêng, không hoàn tác trạng thái đã thanh toán.
+  require_once __DIR__.'/../../app/core/TicketEmailService.php';
+  veneDispatchPaidTicketEmail($id);
   sepayReply(200,['success'=>true]);
 }catch(Throwable $ex){
   if(isset($pdo) && $pdo->inTransaction())$pdo->rollBack();
