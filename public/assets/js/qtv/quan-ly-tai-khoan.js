@@ -30,3 +30,53 @@ if (createToggle && createPanel) {
     }
   });
 }
+
+
+// Kiểm tra định dạng mật khẩu Quản trị viên ngay khi nhập, khớp quy tắc PHP.
+const adminResetForm = document.getElementById('reset-admin-password-form');
+if (adminResetForm) {
+  const passwordInput = document.getElementById('reset-admin-password-input');
+  const feedback = document.getElementById('reset-admin-password-help');
+  const submit = document.getElementById('reset-admin-password-submit');
+  const hint = 'Ít nhất 8 ký tự, gồm cả chữ và số.';
+
+  const validatePassword = () => {
+    const value = passwordInput.value;
+    let message = hint;
+    let state = 'neutral';
+
+    if (value.length > 0) {
+      if (value.length < 8) {
+        message = 'Mật khẩu phải có ít nhất 8 ký tự.';
+        state = 'invalid';
+      } else if (value.length > 72) {
+        message = 'Mật khẩu tối đa 72 ký tự.';
+        state = 'invalid';
+      } else if (!/[A-Za-z]/.test(value) || !/[0-9]/.test(value)) {
+        message = 'Mật khẩu phải gồm cả chữ và số.';
+        state = 'invalid';
+      } else {
+        message = 'Định dạng mật khẩu hợp lệ.';
+        state = 'valid';
+      }
+    }
+
+    feedback.textContent = message;
+    feedback.dataset.state = state;
+    if (state === 'neutral') passwordInput.removeAttribute('aria-invalid');
+    else passwordInput.setAttribute('aria-invalid', String(state === 'invalid'));
+    submit.disabled = state !== 'valid';
+    return state === 'valid';
+  };
+
+  passwordInput.addEventListener('input', validatePassword);
+  passwordInput.addEventListener('change', validatePassword);
+  adminResetForm.addEventListener('reset', () => queueMicrotask(validatePassword));
+  adminResetForm.addEventListener('submit', event => {
+    if (!validatePassword()) {
+      event.preventDefault();
+      passwordInput.focus();
+    }
+  });
+  validatePassword();
+}
