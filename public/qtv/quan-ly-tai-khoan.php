@@ -61,7 +61,12 @@ qtv_page_start('Quản lý tài khoản', 'accounts', ['assets/css/qtv/quan-ly-t
     </label>
     <label data-organizer-only>Tên ban tổ chức<input name="name" maxlength="150" value="<?= e($old['name']) ?>"></label>
     <label>Email nhận thông tin đăng nhập *<input type="email" name="email" maxlength="150" required autocomplete="email" value="<?= e($old['email']) ?>"><span class="field-help">Tên đăng nhập và mật khẩu tạm thời sẽ được tự động tạo và gửi tới email này.</span></label>
-    <label data-organizer-only>Số điện thoại<input type="tel" name="phone" maxlength="15" value="<?= e($old['phone']) ?>"></label>
+    <label data-organizer-only>Số điện thoại
+      <input type="tel" name="phone" id="create-account-phone" inputmode="numeric" autocomplete="tel-national"
+             minlength="10" maxlength="10" pattern="0[0-9]{9}" title="Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng 0."
+             aria-describedby="create-account-phone-help" value="<?= e($old['phone']) ?>">
+      <span id="create-account-phone-help" class="field-help account-phone-help" aria-live="polite">Nếu nhập, số điện thoại phải có đúng 10 chữ số và bắt đầu bằng 0.</span>
+    </label>
     <div class="form-actions full"><button>Tạo tài khoản và gửi email</button></div>
   </form>
 </section>
