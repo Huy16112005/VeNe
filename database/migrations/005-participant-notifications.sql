@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS thongbao_ntg (
   MaNguoiThamGia INT(11) NOT NULL,
   MaSuKien INT(11) DEFAULT NULL,
   MaHoaDon INT(11) DEFAULT NULL,
-  Loai ENUM('VE_EMAIL','SU_KIEN_CAP_NHAT') NOT NULL,
+  Loai VARCHAR(32) NOT NULL, -- Dùng chung cho tất cả loại thông báo, không phải ALTER mỗi lần thêm loại
   TieuDe VARCHAR(255) NOT NULL,
   NoiDung TEXT NOT NULL,
   DaDoc TINYINT(1) NOT NULL DEFAULT 0,
