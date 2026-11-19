@@ -13,6 +13,12 @@ if($order){
 }
 if(!$order && $error==='')http_response_code(404);
 $paid=$order&&$order['TrangThaiThanhToan']==='DA_THANH_TOAN';
+// Dự phòng tự động: nếu webhook xác nhận thanh toán nhưng mail chưa gửi được,
+// thử lại khi NTG tới trang kết quả, không cần bấm nút và không gửi trùng.
+if($paid){
+    require_once __DIR__.'/../../app/core/TicketEmailService.php';
+    veneDispatchPaidTicketEmail($id);
+}
 $tickets=$paid?ntgOrderTickets($id,$person):[];
 $ntgTitle=$paid?'Đặt vé thành công':'Kết quả thanh toán';
 require __DIR__.'/../../app/views/partials/ntg/header.php';
