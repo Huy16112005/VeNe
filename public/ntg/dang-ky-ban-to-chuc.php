@@ -66,7 +66,6 @@ require __DIR__ . '/../../app/views/partials/ntg/header.php';
   <div class="ntg-organizer-request-heading">
     <span class="ntg-organizer-request-eyebrow">DÀNH CHO BAN TỔ CHỨC</span>
     <h1>Đăng ký tổ chức sự kiện trên VéNè</h1>
-    <p>Bạn muốn đăng sự kiện và phát hành vé? Gửi thông tin đơn vị để Quản trị viên liên hệ xác minh trước khi cấp tài khoản Ban tổ chức.</p>
   </div>
 
   <div class="ntg-organizer-request-layout">
