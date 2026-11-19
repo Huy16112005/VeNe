@@ -70,7 +70,46 @@ final class VeneMailer
         return self::response($stream, $expected);
     }
 
-    public function send(string $to, string $subject, string $body): void
+    /** Send HTML email with embedded PNG QR codes; clients can save each image. */
+    public function sendWithInlineImages(
+        string $to, string $subject, string $plainText, string $html, array $images
+    ): void {
+        $related = 'vene_rel_' . bin2hex(random_bytes(12));
+        $alternative = 'vene_alt_' . bin2hex(random_bytes(12));
+        $parts = '--' . $related . "\r\n"
+            . 'Content-Type: multipart/alternative; boundary="' . $alternative . '"' . "\r\n\r\n"
+            . '--' . $alternative . "\r\n"
+            . "Content-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
+            . rtrim(chunk_split(base64_encode($plainText), 76, "\r\n")) . "\r\n"
+            . '--' . $alternative . "\r\n"
+            . "Content-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
+            . rtrim(chunk_split(base64_encode($html), 76, "\r\n")) . "\r\n"
+            . '--' . $alternative . "--\r\n";
+        foreach ($images as $image) {
+            $cid = (string)($image['cid'] ?? '');
+            $filename = (string)($image['filename'] ?? '');
+            $data = $image['data'] ?? null;
+            if (!preg_match('/^[A-Za-z0-9_.@-]{1,100}$/D', $cid)
+                || !preg_match('/^[A-Za-z0-9_.-]{1,100}[.]png$/D', $filename)
+                || !is_string($data)
+                || !str_starts_with($data, "\x89PNG\r\n\x1A\n")) {
+                throw new DomainException('Ảnh QR đính kèm email không hợp lệ.');
+            }
+            $parts .= '--' . $related . "\r\n"
+                . 'Content-Type: image/png; name="' . $filename . '"' . "\r\n"
+                . 'Content-Disposition: inline; filename="' . $filename . '"' . "\r\n"
+                . 'Content-ID: <' . $cid . ">\r\n"
+                . "Content-Transfer-Encoding: base64\r\n\r\n"
+                . rtrim(chunk_split(base64_encode($data), 76, "\r\n")) . "\r\n";
+        }
+        $parts .= '--' . $related . "--\r\n";
+        $this->send($to, $subject, $parts, [
+            'content_type' => 'multipart/related; boundary="' . $related . '"',
+            'raw' => true,
+        ]);
+    }
+
+    public function send(string $to, string $subject, string $body, array $options = []): void
     {
         if (!filter_var($to, FILTER_VALIDATE_EMAIL) || preg_match('/[\r\n]/', $to)) {
             throw new DomainException('Email người nhận không hợp lệ.');
@@ -120,12 +159,12 @@ final class VeneMailer
                 'To: <' . $to . '>',
                 'Subject: ' . $encodedSubject,
                 'MIME-Version: 1.0',
-                'Content-Type: text/plain; charset=UTF-8',
-                'Content-Transfer-Encoding: base64',
+                'Content-Type: ' . ($options['content_type'] ?? 'text/plain; charset=UTF-8'),
+                'Content-Transfer-Encoding: ' . (!empty($options['raw']) ? '7bit' : 'base64'),
                 'X-Auto-Response-Suppress: All',
             ];
             $message = implode("\r\n", $headers) . "\r\n\r\n"
-                . rtrim(chunk_split(base64_encode($body), 76, "\r\n"));
+                . (!empty($options['raw']) ? $body : rtrim(chunk_split(base64_encode($body), 76, "\r\n")));
             // SMTP dot-stuff lines beginning with a period.
             $lines = explode("\r\n", $message);
             $message = implode("\r\n", array_map(
