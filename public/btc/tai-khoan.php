@@ -10,16 +10,41 @@ if (($_SERVER['REQUEST_METHOD']??'GET')==='POST') {
         $action=(string)($_POST['action']??'');
         if ($action==='profile') {
             $mode='edit';
+            $username=trim((string)($_POST['username']??''));
             $name=trim((string)($_POST['name']??''));
             $email=trim((string)($_POST['email']??''));
             $phone=trim((string)($_POST['phone']??''));
             $intro=trim((string)($_POST['intro']??''));
+            if (!preg_match('/^[A-Za-z0-9_.-]{4,50}$/D',$username)) {
+                throw new DomainException('Tên đăng nhập phải có 4–50 ký tự, chỉ gồm chữ không dấu, số, dấu chấm, gạch dưới hoặc gạch ngang.');
+            }
             if (mb_strlen($name)<2 || mb_strlen($name)>150) throw new DomainException('Tên ban tổ chức phải từ 2 đến 150 ký tự.');
             if (!filter_var($email,FILTER_VALIDATE_EMAIL) || mb_strlen($email)>150) throw new DomainException('Email không hợp lệ.');
             if ($phone!=='' && !preg_match('/^[0-9]{1,11}$/D',$phone)) throw new DomainException('Số điện thoại chỉ được nhập chữ số và tối đa 11 số.');
             if (mb_strlen($intro)>1000) throw new DomainException('Giới thiệu ban tổ chức không được vượt quá 1000 ký tự.');
-            $stmt=db()->prepare('UPDATE bantochuc SET TenBanToChuc=?, Email=?, SoDienThoai=?, GioiThieu=? WHERE MaBanToChuc=? AND MaTaiKhoan=?');
-            $stmt->execute([$name,$email,$phone?:null,$intro?:null,(int)$user['MaBanToChuc'],(int)$user['MaTaiKhoan']]);
+            $pdo=db();
+            // Kiểm tra trùng tên đăng nhập trên toàn hệ thống, ngoại trừ tài khoản đang sửa.
+            $stmt=$pdo->prepare('SELECT MaTaiKhoan FROM taikhoandangnhap WHERE TenDangNhap=? AND MaTaiKhoan<>? LIMIT 1');
+            $stmt->execute([$username,(int)$user['MaTaiKhoan']]);
+            if ($stmt->fetchColumn()!==false) throw new DomainException('Tên đăng nhập đã tồn tại. Vui lòng chọn tên khác.');
+
+            // Cập nhật cả thông tin BTC và tên đăng nhập trong cùng giao dịch.
+            $pdo->beginTransaction();
+            try {
+                try {
+                    $stmt=$pdo->prepare('UPDATE taikhoandangnhap SET TenDangNhap=? WHERE MaTaiKhoan=? AND VaiTro=?');
+                    $stmt->execute([$username,(int)$user['MaTaiKhoan'],'BAN_TO_CHUC']);
+                } catch (PDOException $ex) {
+                    if ((string)$ex->getCode()==='23000') throw new DomainException('Tên đăng nhập đã tồn tại. Vui lòng chọn tên khác.');
+                    throw $ex;
+                }
+                $stmt=$pdo->prepare('UPDATE bantochuc SET TenBanToChuc=?, Email=?, SoDienThoai=?, GioiThieu=? WHERE MaBanToChuc=? AND MaTaiKhoan=?');
+                $stmt->execute([$name,$email,$phone?:null,$intro?:null,(int)$user['MaBanToChuc'],(int)$user['MaTaiKhoan']]);
+                $pdo->commit();
+            } catch (Throwable $ex) {
+                if ($pdo->inTransaction()) $pdo->rollBack();
+                throw $ex;
+            }
             $success='Đã cập nhật thông tin ban tổ chức.';
             $mode='view';
             $user=organizer();
@@ -87,7 +112,7 @@ page_start('Tài khoản Ban tổ chức','account');
       </form>
     <?php elseif($mode==='edit'):?>
       <form method="post" class="form-grid btc-account-form btc-account-edit-grid"><?=csrf_field()?><input type="hidden" name="action" value="profile">
-        <label>Tên đăng nhập<input value="<?=e($user['TenDangNhap'])?>" disabled></label>
+        <label>Tên đăng nhập *<input name="username" maxlength="50" minlength="4" pattern="[A-Za-z0-9_.-]{4,50}" title="Từ 4 đến 50 ký tự, chỉ gồm chữ không dấu, số và dấu . _ -" autocomplete="username" required value="<?=e(($_POST['action']??'')==='profile'?($_POST['username']??$user['TenDangNhap']):$user['TenDangNhap'])?>"><small class="field-help">Tên đăng nhập không được trùng với tài khoản khác.</small></label>
         <label>Tên ban tổ chức *<input name="name" maxlength="150" required value="<?=e(($_POST['action']??'')==='profile'?($_POST['name']??$user['TenBanToChuc']):$user['TenBanToChuc'])?>"></label>
         <label>Email *<input type="email" name="email" maxlength="150" required value="<?=e(($_POST['action']??'')==='profile'?($_POST['email']??$user['Email']):$user['Email'])?>"></label>
         <label>Số điện thoại<input type="tel" name="phone" inputmode="numeric" autocomplete="tel-national" maxlength="11" pattern="[0-9]{1,11}" title="Chỉ nhập chữ số, tối đa 11 số." value="<?=e(($_POST['action']??'')==='profile'?($_POST['phone']??$user['SoDienThoai']):$user['SoDienThoai'])?>"></label>
