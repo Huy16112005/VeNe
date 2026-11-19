@@ -29,3 +29,5 @@ jobs:
         run: php tests/sepay-qr-test-smoke.php
       - name: Ticket email QR PNG smoke tests (no DB or SMTP)
         run: php tests/ticket-email-smoke.php
+      - name: NTG event change notification smoke tests (no DB)
+        run: php tests/notification-smoke.php
