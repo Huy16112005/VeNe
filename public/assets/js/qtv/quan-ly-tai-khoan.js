@@ -16,6 +16,31 @@ if (roleSelect) {
 }
 
 
+// Số điện thoại BTC: chỉ cho phép đúng 10 chữ số, bắt đầu bằng số 0.
+const createAccountPhone = document.getElementById('create-account-phone');
+if (createAccountPhone) {
+  const help = document.getElementById('create-account-phone-help');
+  const defaultHint = 'Nếu nhập, số điện thoại phải có đúng 10 chữ số và bắt đầu bằng 0.';
+  const validatePhone = () => {
+    const sanitized = createAccountPhone.value.replace(/[^0-9]/g, '').slice(0, 10);
+    if (createAccountPhone.value !== sanitized) createAccountPhone.value = sanitized;
+    const valid = sanitized === '' || /^0[0-9]{9}$/.test(sanitized);
+    createAccountPhone.setCustomValidity(valid ? '' : 'Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng 0.');
+    if (help) {
+      help.textContent = valid ? defaultHint : 'Số điện thoại chưa hợp lệ: cần đủ 10 chữ số, bắt đầu bằng 0.';
+      help.dataset.state = valid ? 'neutral' : 'invalid';
+    }
+    if (valid) createAccountPhone.removeAttribute('aria-invalid');
+    else createAccountPhone.setAttribute('aria-invalid', 'true');
+  };
+  createAccountPhone.addEventListener('input', validatePhone);
+  createAccountPhone.addEventListener('change', validatePhone);
+  // Autocomplete có thể điền giá trị mà không phát sự kiện input.
+  createAccountPhone.addEventListener('focus', validatePhone);
+  validatePhone();
+}
+
+
 // Mở form tạo tài khoản khi bấm nút góc phải, mặc định chỉ hiển thị danh sách.
 const createToggle = document.getElementById('account-create-toggle');
 const createPanel = document.getElementById('account-create-panel');
