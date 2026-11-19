@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/../../app/core/ParticipantService.php';
+require_once __DIR__.'/../../app/core/ParticipantIdentityService.php';
 $person=ntgLoginRequired();
 $error='';
 $notice='';
@@ -34,6 +35,8 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
             $stmt->execute([$username,(int)$person['MaTaiKhoan']]);
             if($stmt->fetchColumn()!==false)
                 throw new DomainException('Tên đăng nhập đã tồn tại. Vui lòng chọn tên khác.');
+            // Chặn trùng email và SĐT khi sửa hồ sơ, ngoại trừ chính NTG này.
+            ntgAssertIdentityAvailable($pdo,$username,$email,$phone?:null,(int)$person['MaTaiKhoan']);
 
             // Cập nhật tên đăng nhập và hồ sơ NTG trong cùng một giao dịch.
             $pdo->beginTransaction();
@@ -76,7 +79,7 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     }catch(DomainException $ex){
         $error=$ex->getMessage();
     }catch(PDOException $ex){
-        if((string)$ex->getCode()==='23000')$error='Email này đã được sử dụng.';
+        if((string)$ex->getCode()==='23000')$error='Tên đăng nhập, email hoặc số điện thoại đã được sử dụng.';
         else{error_log((string)$ex);$error='Không thể lưu thông tin lúc này.';}
     }
 }
