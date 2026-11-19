@@ -81,6 +81,10 @@ try{
     $update->execute([$transactionTime,$transactionRef,$invoiceId]);
     if($update->rowCount()!==1)throw new RuntimeException('Concurrent payment update.');
     $pdo->commit();
+    // Sau khi SePay xác nhận thanh toán và DB commit, gửi vé. SMTP lỗi
+    // không làm thay đổi thanh toán hoặc trả 500 cho webhook hợp lệ.
+    require_once __DIR__.'/../../app/core/TicketEmailService.php';
+    veneDispatchPaidTicketEmail($invoiceId);
     qrTestReply(200,['success'=>true]);
 }catch(Throwable $exception){
     if(isset($pdo) && $pdo->inTransaction())$pdo->rollBack();
