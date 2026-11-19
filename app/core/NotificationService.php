@@ -94,7 +94,7 @@ function veneNotifyOrganizerRequestSubmitted(
     $title = 'Đã gửi yêu cầu cấp tài khoản BTC';
     $body = 'Đơn vị: ' . $organizerName . ' · Trạng thái: Chờ QTV xác minh.';
     $stmt = $pdo->prepare(
-        "INSERT IGNORE INTO thongbao_ntg
+        "INSERT INTO thongbao_ntg
          (MaNguoiThamGia, MaYeuCau, Loai, TieuDe, NoiDung)
          VALUES (?, ?, 'YEU_CAU_BTC', ?, ?)"
     );
