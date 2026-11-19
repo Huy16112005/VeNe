@@ -161,16 +161,6 @@ final class AdminService
         }
     }
 
-    public function resetPassword(int $id, string $password): void
-    {
-        if ($err = validate_password($password)) throw new DomainException($err);
-        $stmt = $this->db->prepare('SELECT COUNT(*) FROM taikhoandangnhap WHERE MaTaiKhoan = ?');
-        $stmt->execute([$id]);
-        if (!(int)$stmt->fetchColumn()) throw new DomainException('Không tìm thấy tài khoản.');
-        $this->db->prepare('UPDATE taikhoandangnhap SET MatKhau = ? WHERE MaTaiKhoan = ?')
-            ->execute([password_hash($password, PASSWORD_DEFAULT), $id]);
-    }
-
     public function deleteAccount(int $id): void
     {
         if ($id === $this->adminAccountId) throw new DomainException('Bạn không thể xóa chính tài khoản đang đăng nhập.');
