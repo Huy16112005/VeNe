@@ -29,4 +29,16 @@ $new['MaLoaiSuKien']=3; $new['TenLoaiSuKien']='Hội thảo';
 checkNotification(str_contains(implode("\n", veneEventChangeDetails($old, $new)), 'Loại sự kiện: Nghệ thuật → Hội thảo'), 'Category names shown');
 $long = $new; $long['NoiDungMoTa']=str_repeat('X', 30000);
 checkNotification(strlen(implode('',veneEventChangeDetails($old,$long))) < 2000, 'Long event description truncated');
+$oldMail = [
+    'Loai' => 'VE_EMAIL',
+    'TieuDe' => 'Vé điện tử đã được gửi qua email',
+    'NoiDung' => 'Vé của sự kiện "Triển lãm Sắc Màu" (đơn VENE-093016) đã được máy chủ email tiếp nhận. Bạn có thể mở email để xem mã QR hoặc xem vé ngay trên VéNè.',
+];
+checkNotification(
+    veneNotificationDisplayText($oldMail) === 'Sự kiện: Triển lãm Sắc Màu · Đơn: VENE-093016',
+    'Old email notification shortened in view'
+);
+checkNotification(veneNotificationDisplayTitle($oldMail) === 'Vé đã gửi qua email', 'Old email notification title shortened');
+$eventUpdate = ['Loai' => 'SU_KIEN_CAP_NHAT', 'NoiDung' => implode("\\n", $changes), 'TieuDe' => 'Thay đổi sự kiện'];
+checkNotification(veneNotificationDisplayText($eventUpdate) === $eventUpdate['NoiDung'], 'Event change details stay complete');
 echo "VéNè NTG notification diff tests passed.\n";
