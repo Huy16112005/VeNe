@@ -40,13 +40,13 @@ try {
     $cities = $pdo->query(
         "SELECT DISTINCT TRIM(SUBSTRING_INDEX(DiaDiemToChuc, ',', -1)) AS CityName
          FROM sukien
-         WHERE DaDang=1 AND ThoiGianKetThuc>=NOW()
+         WHERE DaDang=1 AND ThoiGianBatDau>=NOW()
            AND DiaDiemToChuc IS NOT NULL AND TRIM(DiaDiemToChuc)<>''
          ORDER BY CityName"
     )->fetchAll(PDO::FETCH_COLUMN);
     if ($city !== '' && !in_array($city, $cities, true)) $city = '';
 
-    $where = ['s.DaDang=1', 's.ThoiGianKetThuc>=NOW()'];
+    $where = ['s.DaDang=1', 's.ThoiGianBatDau>=NOW()'];
     $params = [];
     if ($q !== '') {
         $where[] = '(s.TenSuKien LIKE :qname OR s.DiaDiemToChuc LIKE :qplace OR s.NoiDungMoTa LIKE :qdesc)';
