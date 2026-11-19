@@ -104,7 +104,7 @@ function veneExportExcel(array $headers, array $rows, string $filename): never
     if ($temp === false) throw new DomainException('Không thể tạo tệp Excel tạm.');
     try {
         $zip = new ZipArchive();
-        if ($zip->open($temp, ZipArchive::OVERWRITE) !== true) {
+        if ($zip->open($temp, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
             throw new DomainException('Không thể tạo tệp Excel.');
         }
         $zip->addFromString('[Content_Types].xml', $types);
