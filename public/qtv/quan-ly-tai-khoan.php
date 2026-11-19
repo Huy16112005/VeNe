@@ -102,15 +102,16 @@ qtv_page_start('Quản lý tài khoản', 'accounts', ['assets/css/qtv/quan-ly-t
     <input type="hidden" name="id" value="0">
     <label>Mật khẩu mới
       <input type="password" name="password" id="reset-admin-password-input"
-             required minlength="8" maxlength="72" autocomplete="new-password"
+             required minlength="8" maxlength="72" pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,72}" autocomplete="new-password"
+             title="Mật khẩu từ 8 đến 72 ký tự và phải gồm cả chữ và số."
              aria-describedby="reset-admin-password-help">
       <span id="reset-admin-password-help" class="field-help admin-password-help" aria-live="polite">Ít nhất 8 ký tự, gồm cả chữ và số.</span>
     </label>
     <div class="dialog-actions">
       <button type="button" class="secondary" data-dialog-close>Hủy</button>
-      <button type="submit" id="reset-admin-password-submit" disabled>Xác nhận</button>
+      <button type="submit" id="reset-admin-password-submit">Xác nhận</button>
     </div>
   </form>
 </dialog>
-<script src="<?= e(url('assets/js/qtv/quan-ly-tai-khoan.js')) ?>" defer></script>
+<script src="<?= e(url('assets/js/qtv/quan-ly-tai-khoan.js')) ?>?v=<?= (int)filemtime(__DIR__ . '/../assets/js/qtv/quan-ly-tai-khoan.js') ?>" defer></script>
 <?php qtv_page_end(); ?>
