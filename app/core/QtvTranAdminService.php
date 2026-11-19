@@ -161,20 +161,34 @@ final class AdminService
         }
     }
 
-    /** Chỉ được đặt lại mật khẩu cho tài khoản Quản trị viên. */
-    public function resetPassword(int $id, string $password): void
+    /** Chỉ đổi mật khẩu QTV khi biết mật khẩu hiện tại của chính tài khoản đó. */
+    public function resetPassword(int $id, string $currentPassword, string $newPassword): void
     {
         if ($id <= 0) throw new DomainException('Tài khoản không hợp lệ.');
-        if ($err = validate_password($password)) throw new DomainException($err);
-        $stmt = $this->db->prepare('SELECT VaiTro FROM taikhoandangnhap WHERE MaTaiKhoan = ?');
+        if ($err = validate_password($newPassword)) throw new DomainException($err);
+
+        $stmt = $this->db->prepare('SELECT VaiTro, MatKhau FROM taikhoandangnhap WHERE MaTaiKhoan = ?');
         $stmt->execute([$id]);
-        $role = $stmt->fetchColumn();
-        if ($role === false) throw new DomainException('Không tìm thấy tài khoản.');
-        if ($role !== ROLE_ADMIN) {
-            throw new DomainException('Chỉ được đặt lại mật khẩu tài khoản Quản trị viên.');
+        $account = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$account) throw new DomainException('Không tìm thấy tài khoản.');
+        if ($account['VaiTro'] !== ROLE_ADMIN) {
+            throw new DomainException('Chỉ được đổi mật khẩu tài khoản Quản trị viên.');
         }
-        $this->db->prepare('UPDATE taikhoandangnhap SET MatKhau = ? WHERE MaTaiKhoan = ? AND VaiTro = ?')
-            ->execute([password_hash($password, PASSWORD_DEFAULT), $id, ROLE_ADMIN]);
+        if (!password_verify($currentPassword, (string)$account['MatKhau'])) {
+            throw new DomainException('Mật khẩu hiện tại không đúng.');
+        }
+        if (password_verify($newPassword, (string)$account['MatKhau'])) {
+            throw new DomainException('Mật khẩu mới phải khác mật khẩu hiện tại.');
+        }
+
+        // Không ghi đè nếu mật khẩu đã bị thay đổi sau bước kiểm tra.
+        $stmt = $this->db->prepare(
+            'UPDATE taikhoandangnhap SET MatKhau = ? WHERE MaTaiKhoan = ? AND VaiTro = ? AND MatKhau = ?'
+        );
+        $stmt->execute([password_hash($newPassword, PASSWORD_DEFAULT), $id, ROLE_ADMIN, $account['MatKhau']]);
+        if ($stmt->rowCount() !== 1) {
+            throw new DomainException('Mật khẩu đã thay đổi. Vui lòng thử lại.');
+        }
     }
 
     public function deleteAccount(int $id): void
