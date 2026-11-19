@@ -6,6 +6,18 @@ return [
     'password' => '',
     // URL prefix up to /public; empty when public is the document root.
     'base_url' => '',
+
+    // Email gửi thông tin đăng nhập khi Quản trị viên tạo tài khoản.
+    // Cần cấu hình app/config/local.php (không commit mật khẩu SMTP).
+    // Gmail: bật xác minh 2 bước và dùng App Password, không dùng mật khẩu Gmail thường.
+    // 'smtp' => [
+    //     'host' => 'smtp.gmail.com',
+    //     'port' => 587,
+    //     'encryption' => 'tls',  // tls / 587 hoặc ssl / 465
+    //     'username' => 'your-sender@gmail.com',
+    //     'password' => 'YOUR-GMAIL-APP-PASSWORD',
+    //     'from_email' => 'your-sender@gmail.com',
+    // ],
     // SePay Sandbox credentials: never commit real values to GitHub.
     // Set IPN Auth Type = SECRET_KEY in SePay, with a separate random ipn_secret (at least 16 chars).
     // 'sepay' => [
