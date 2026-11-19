@@ -19,3 +19,7 @@
 .admin-password-help[data-state="valid"]{color:#16803c}
 #reset-admin-password-input[aria-invalid="true"]{border-color:#db4444;background:#fff8f8}
 #reset-admin-password-submit:disabled{opacity:.5;cursor:not-allowed}
+
+/* Inline feedback for numeric organizer phone field. */
+.account-phone-help[data-state="invalid"]{color:#b42318}
+#create-account-phone[aria-invalid="true"]{border-color:#db4444;background:#fff8f8}
