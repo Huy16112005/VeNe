@@ -71,6 +71,9 @@ if (adminResetForm) {
 
   passwordInput.addEventListener('input', validatePassword);
   passwordInput.addEventListener('change', validatePassword);
+  // Safari/Password AutoFill có thể điền mật khẩu mà không phát sự kiện input.
+  passwordInput.addEventListener('focus', validatePassword);
+  window.addEventListener('pageshow', validatePassword);
   adminResetForm.addEventListener('reset', () => queueMicrotask(validatePassword));
   adminResetForm.addEventListener('submit', event => {
     if (!validatePassword()) {
