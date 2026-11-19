@@ -89,4 +89,20 @@ if ($ntgViewer) {
     <?php endif; ?>
   </div>
 </header>
+<script>
+  // Đóng bảng thông báo khi bấm ngoài chuông/khung thông báo.
+  document.addEventListener('click', function (event) {
+    const menu = document.querySelector('.ntg-notification-menu[open]');
+    if (menu && !menu.contains(event.target)) menu.open = false;
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') {
+      const menu = document.querySelector('.ntg-notification-menu[open]');
+      if (menu) {
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+      }
+    }
+  });
+</script>
 <main id="noi-dung">
