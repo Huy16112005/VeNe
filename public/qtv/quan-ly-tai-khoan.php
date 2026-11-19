@@ -15,8 +15,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $created = $svc->createAccount($old);
             flash('Đã tạo tài khoản ' . $created['username'] . '. Máy chủ email đã tiếp nhận thông tin đăng nhập gửi tới ' . $created['email'] . '.');
         } elseif ($action === 'reset_admin_password') {
-            $svc->resetPassword((int)($_POST['id'] ?? 0), (string)($_POST['password'] ?? ''));
-            flash('Đã đặt lại mật khẩu Quản trị viên.');
+            $newPassword = (string)($_POST['password'] ?? '');
+            if ($newPassword !== (string)($_POST['confirm_password'] ?? '')) {
+                throw new DomainException('Nhập lại mật khẩu mới không khớp.');
+            }
+            $svc->resetPassword(
+                (int)($_POST['id'] ?? 0),
+                (string)($_POST['current_password'] ?? ''),
+                $newPassword
+            );
+            flash('Đã đổi mật khẩu Quản trị viên.');
         } elseif ($action === 'delete') {
             $svc->deleteAccount((int)($_POST['id'] ?? 0));
             flash('Đã xóa tài khoản.');
@@ -80,7 +88,7 @@ qtv_page_start('Quản lý tài khoản', 'accounts', ['assets/css/qtv/quan-ly-t
       <td><span class="badge <?= $roleBadge[$acc['VaiTro']] ?? 'neutral' ?>"><?= e(role_label($acc['VaiTro'])) ?></span></td>
       <td><div class="actions">
         <?php if ($acc['VaiTro'] === ROLE_ADMIN): ?>
-          <button type="button" class="small outline" data-dialog-open="reset-admin-password" data-fill="<?= e(json_encode(['id' => $id], JSON_UNESCAPED_UNICODE)) ?>" data-title="<?= e($acc['TenDangNhap']) ?>">Đặt lại mật khẩu</button>
+          <button type="button" class="small outline" data-dialog-open="reset-admin-password" data-fill="<?= e(json_encode(['id' => $id], JSON_UNESCAPED_UNICODE)) ?>" data-title="<?= e($acc['TenDangNhap']) ?>">Đổi mật khẩu</button>
         <?php endif; ?>
         <form method="post" data-confirm="<?= e('Xóa tài khoản “' . $acc['TenDangNhap'] . '”? Hành động này không thể hoàn tác.') ?>">
           <?= csrf_field() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?= $id ?>">
@@ -94,18 +102,28 @@ qtv_page_start('Quản lý tài khoản', 'accounts', ['assets/css/qtv/quan-ly-t
 <p class="hint">Không thể xóa ban tổ chức đã tạo sự kiện, người tham gia đã đăng ký vé, hoặc quản trị viên cuối cùng.</p>
 
 <dialog id="reset-admin-password" aria-labelledby="reset-admin-password-title">
-  <h2 id="reset-admin-password-title">Đặt lại mật khẩu Quản trị viên</h2>
+  <h2 id="reset-admin-password-title">Đổi mật khẩu Quản trị viên</h2>
   <p class="hint dialog-subject"></p>
   <form method="post" id="reset-admin-password-form">
     <?= csrf_field() ?>
     <input type="hidden" name="action" value="reset_admin_password">
     <input type="hidden" name="id" value="0">
-    <label>Mật khẩu mới
+    <label>Mật khẩu hiện tại *
+      <input type="password" name="current_password" id="reset-admin-current-password"
+             required autocomplete="current-password" maxlength="72">
+    </label>
+    <label>Mật khẩu mới *
       <input type="password" name="password" id="reset-admin-password-input"
              required minlength="8" maxlength="72" pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,72}" autocomplete="new-password"
              title="Mật khẩu từ 8 đến 72 ký tự và phải gồm cả chữ và số."
              aria-describedby="reset-admin-password-help">
       <span id="reset-admin-password-help" class="field-help admin-password-help" aria-live="polite">Ít nhất 8 ký tự, gồm cả chữ và số.</span>
+    </label>
+    <label>Nhập lại mật khẩu mới *
+      <input type="password" name="confirm_password" id="reset-admin-confirm-password"
+             required minlength="8" maxlength="72" autocomplete="new-password"
+             aria-describedby="reset-admin-confirm-help">
+      <span id="reset-admin-confirm-help" class="field-help admin-password-help" aria-live="polite">Nhập lại mật khẩu mới để xác nhận.</span>
     </label>
     <div class="dialog-actions">
       <button type="button" class="secondary" data-dialog-close>Hủy</button>
