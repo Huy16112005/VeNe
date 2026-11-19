@@ -51,7 +51,7 @@ qtv_page_start('Quản lý tài khoản', 'accounts', ['assets/css/qtv/quan-ly-t
     <label data-organizer-only>Tên ban tổ chức<input name="name" maxlength="150" value="<?= e($old['name']) ?>"></label>
     <label>Email nhận thông tin đăng nhập *<input type="email" name="email" maxlength="150" required autocomplete="email" value="<?= e($old['email']) ?>"><span class="field-help">Tên đăng nhập và mật khẩu tạm thời sẽ được tự động tạo và gửi tới email này.</span></label>
     <label data-organizer-only>Số điện thoại<input type="tel" name="phone" maxlength="15" value="<?= e($old['phone']) ?>"></label>
-    <div class="form-actions full"><button>Tạo tài khoản</button></div>
+    <div class="form-actions full"><button>Tạo tài khoản và gửi email</button></div>
   </form>
 </details>
 
