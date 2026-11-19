@@ -173,12 +173,12 @@ body.ntg-body{margin:0;color:var(--ntg-navy);background:var(--ntg-bg);font-famil
 .ntg-header{position:relative;z-index:30}
 .ntg-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex:0 0 auto}
 .ntg-notification-menu{position:relative;flex:0 0 auto}
-.ntg-notification-bell{position:relative;display:grid;place-items:center;width:46px;height:46px;border:1px solid #e5dcff;border-radius:50%;background:#f2edff;color:#6745db;cursor:pointer;list-style:none}
+.ntg-notification-bell{position:relative;display:grid;place-items:center;width:46px;height:46px;border:0;border-radius:0;background:transparent;color:#6745db;cursor:pointer;list-style:none}
 .ntg-notification-bell::-webkit-details-marker{display:none}
-.ntg-notification-bell:hover,.ntg-notification-bell.is-active,.ntg-notification-menu[open]>.ntg-notification-bell{background:#e9e1ff;border-color:#cbbaff}
+.ntg-notification-bell:hover,.ntg-notification-bell.is-active,.ntg-notification-menu[open]>.ntg-notification-bell{background:transparent;border-color:transparent;color:#5634c7}
 .ntg-notification-bell:focus-visible{outline:3px solid #7655e8;outline-offset:3px}
 .ntg-notification-bell svg{display:block}
-.ntg-notification-count{position:absolute;top:-7px;right:-8px;display:flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;background:#ec4560;border:2px solid #fff;color:#fff;border-radius:999px;font-size:10px;font-weight:800;line-height:1}
+.ntg-notification-count{position:absolute;top:-3px;right:-3px;display:flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;background:#ec4560;border:2px solid #fff;color:#fff;border-radius:999px;font-size:10px;font-weight:800;line-height:1}
 .ntg-notification-dropdown{position:absolute;top:calc(100% + 12px);right:-58px;width:min(395px,calc(100vw - 28px));background:#fff;border:1px solid #e6e3f2;border-radius:17px;box-shadow:0 16px 38px rgba(28,24,70,.18);max-height:min(520px,75vh);overflow-y:auto;z-index:50}
 .ntg-notification-dropdown-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:19px 20px 13px;border-bottom:1px solid #edeaf5}
 .ntg-notification-dropdown-head strong{font-size:17px}
