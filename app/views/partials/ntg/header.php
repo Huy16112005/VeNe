@@ -67,8 +67,8 @@ if ($ntgViewer) {
                     <input type="hidden" name="action" value="open">
                     <input type="hidden" name="id" value="<?= (int)$ntgNotification['MaThongBao'] ?>">
                     <button type="submit" class="ntg-notification-preview<?= !$ntgNotification['DaDoc'] ? ' is-unread' : '' ?>">
-                      <span class="ntg-notification-preview-title"><?= e($ntgNotification['TieuDe']) ?></span>
-                      <span class="ntg-notification-preview-text"><?= e(mb_strimwidth($ntgNotification['NoiDung'], 0, 110, '…', 'UTF-8')) ?></span>
+                      <span class="ntg-notification-preview-title"><?= e(veneNotificationDisplayTitle($ntgNotification)) ?></span>
+                      <span class="ntg-notification-preview-text"><?= e(veneNotificationDisplayText($ntgNotification)) ?></span>
                       <span class="ntg-notification-preview-time"><?= e(date('d/m/Y H:i', strtotime($ntgNotification['TaoLuc']))) ?></span>
                     </button>
                   </form>
