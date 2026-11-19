@@ -86,6 +86,21 @@ function veneNotifyTicketEmailSent(
     $stmt->execute([$participantId, $eventId, $invoiceId, $title, $body]);
 }
 
+/** Confirm receipt of a BTC application, exactly once per request and attendee. */
+function veneNotifyOrganizerRequestSubmitted(
+    PDO $pdo, int $participantId, int $requestId, string $organizerName
+): void {
+    if ($participantId < 1 || $requestId < 1) return;
+    $title = 'Đã gửi yêu cầu cấp tài khoản BTC';
+    $body = 'Đơn vị: ' . $organizerName . ' · Trạng thái: Chờ QTV xác minh.';
+    $stmt = $pdo->prepare(
+        "INSERT IGNORE INTO thongbao_ntg
+         (MaNguoiThamGia, MaYeuCau, Loai, TieuDe, NoiDung)
+         VALUES (?, ?, 'YEU_CAU_BTC', ?, ?)"
+    );
+    $stmt->execute([$participantId, $requestId, $title, $body]);
+}
+
 /** Fail softly in page headers if the migration hasn't been installed yet. */
 /**
  * Rút gọn thông báo email vé cũ khi hiển thị; không đổi nội dung thông báo
@@ -125,7 +140,7 @@ function veneNotificationList(int $participantId, int $limit = 30): array
     if ($participantId < 1) return [];
     $limit = max(1, min(100, $limit));
     try {
-        $stmt = db()->prepare("SELECT MaThongBao, MaSuKien, MaHoaDon, Loai, TieuDe, NoiDung, DaDoc, TaoLuc
+        $stmt = db()->prepare("SELECT MaThongBao, MaSuKien, MaHoaDon, MaYeuCau, Loai, TieuDe, NoiDung, DaDoc, TaoLuc
             FROM thongbao_ntg WHERE MaNguoiThamGia=?
             ORDER BY TaoLuc DESC, MaThongBao DESC LIMIT " . $limit);
         $stmt->execute([$participantId]);
@@ -138,7 +153,7 @@ function veneNotificationList(int $participantId, int $limit = 30): array
 function veneNotificationOpen(int $participantId, int $notificationId): ?string
 {
     if ($participantId < 1 || $notificationId < 1) return null;
-    $stmt = db()->prepare('SELECT Loai, MaSuKien, MaHoaDon FROM thongbao_ntg
+    $stmt = db()->prepare('SELECT Loai, MaSuKien, MaHoaDon, MaYeuCau FROM thongbao_ntg
         WHERE MaThongBao=? AND MaNguoiThamGia=?');
     $stmt->execute([$notificationId, $participantId]);
     $item = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -150,6 +165,9 @@ function veneNotificationOpen(int $participantId, int $notificationId): ?string
     }
     if ($item['Loai'] === 'SU_KIEN_CAP_NHAT' && (int)$item['MaSuKien'] > 0) {
         return 'ntg/chi-tiet-su-kien.php?id=' . (int)$item['MaSuKien'];
+    }
+    if ($item['Loai'] === 'YEU_CAU_BTC' && (int)$item['MaYeuCau'] > 0) {
+        return 'ntg/dang-ky-ban-to-chuc.php?yeucau=' . (int)$item['MaYeuCau'];
     }
     return 'ntg/thong-bao.php';
 }
