@@ -44,7 +44,7 @@ Hệ thống chỉ đánh dấu thành công sau khi SMTP phản hồi đã nh�
 
 **Email lỗi không làm hủy thanh toán hoặc mất vé.** Xem lý do tại bảng \`email_ve.LoiCuoi\` hoặc PHP error log.
 
-Trong **Người tham gia → Lịch sử đặt vé → Xem vé**, nút **Gửi vé đến email** sẽ hiển thị khi chưa ghi nhận gửi thành công (và chỉ cho đơn đã thanh toán). Nút này hỗ trợ gửi lần đầu cho vé cũ hoặc thử lại sau lỗi, tối đa 6 lần gửi để tránh lạm dụng.
+Không có nút gửi thủ công. Sau khi vé miễn phí được xác nhận hoặc SePay xác nhận thanh toán, hệ thống **tự gửi email**. Nếu lần gửi chưa thành công, trang **Kết quả thanh toán** hoặc **Vé điện tử** tự kiểm tra và thử lại khi NTG truy cập, tối đa 6 lần để tránh gửi lặp không kiểm soát. Khi ghi nhận `DA_GUI`, các lần truy cập tiếp theo không gửi lại.
 
 Nếu nhiều lần gửi lỗi, cần kiểm tra SMTP và có thể dùng phpMyAdmin đặt lại \`SoLanThu\` về 0, \`TrangThai\` về \`LOI\` cho đúng \`MaHoaDon\` sau khi đã sửa nguyên nhân. Chỉ làm khi xác nhận email chưa tới nơi để tránh trùng.
 
@@ -54,7 +54,7 @@ Nếu nhiều lần gửi lỗi, cần kiểm tra SMTP và có thể dùng phpMy
 2. Đặt một vé sự kiện có phí, mô phỏng thanh toán SePay Test Mode như trước. Không gửi trước thanh toán; khi nhận webhook hợp lệ mới gửi.
 3. Mở lại trang thanh toán hoặc webhook lặp: nếu \`email_ve.TrangThai = 'DA_GUI'\` thì không tự gửi trùng.
 4. Tạm cấu hình SMTP sai (không dùng trên hệ thống thực tế), tạo một đơn miễn phí: đơn và vé vẫn tồn tại; vào Vé điện tử để thử gửi lại sau khi sửa SMTP.
-5. Với hóa đơn đã thanh toán trước khi triển khai, vào **Vé điện tử** và bấm **Gửi vé đến email** để gửi một lần.
+5. Với hóa đơn đã thanh toán trước khi triển khai, mở **Vé điện tử** là hệ thống tự kiểm tra và gửi vé nếu trước đó chưa ghi nhận gửi. Không cần bấm nút.
 
 ## 5. Xử lý lỗi thường gặp
 
