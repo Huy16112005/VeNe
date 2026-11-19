@@ -32,53 +32,82 @@ if (createToggle && createPanel) {
 }
 
 
-// Kiểm tra định dạng mật khẩu Quản trị viên ngay khi nhập, khớp quy tắc PHP.
+// Kiểm tra mật khẩu hiện tại, định dạng mật khẩu mới và xác nhận ngay khi nhập.
 const adminResetForm = document.getElementById('reset-admin-password-form');
 if (adminResetForm) {
+  const currentPassword = document.getElementById('reset-admin-current-password');
   const passwordInput = document.getElementById('reset-admin-password-input');
+  const confirmPassword = document.getElementById('reset-admin-confirm-password');
   const feedback = document.getElementById('reset-admin-password-help');
+  const confirmFeedback = document.getElementById('reset-admin-confirm-help');
   const submit = document.getElementById('reset-admin-password-submit');
   const hint = 'Ít nhất 8 ký tự, gồm cả chữ và số.';
+  const confirmHint = 'Nhập lại mật khẩu mới để xác nhận.';
+
+  const setFieldState = (field, messageNode, message, state) => {
+    messageNode.textContent = message;
+    messageNode.dataset.state = state;
+    if (state === 'neutral') field.removeAttribute('aria-invalid');
+    else field.setAttribute('aria-invalid', String(state === 'invalid'));
+  };
 
   const validatePassword = () => {
+    const old = currentPassword.value;
     const value = passwordInput.value;
+    const confirmation = confirmPassword.value;
     let message = hint;
     let state = 'neutral';
 
     if (value.length > 0) {
       if (value.length < 8) {
-        message = 'Mật khẩu phải có ít nhất 8 ký tự.';
+        message = 'Mật khẩu mới phải có ít nhất 8 ký tự.';
         state = 'invalid';
       } else if (value.length > 72) {
-        message = 'Mật khẩu tối đa 72 ký tự.';
+        message = 'Mật khẩu mới tối đa 72 ký tự.';
         state = 'invalid';
       } else if (!/[A-Za-z]/.test(value) || !/[0-9]/.test(value)) {
-        message = 'Mật khẩu phải gồm cả chữ và số.';
+        message = 'Mật khẩu mới phải gồm cả chữ và số.';
+        state = 'invalid';
+      } else if (old && value === old) {
+        message = 'Mật khẩu mới phải khác mật khẩu hiện tại.';
         state = 'invalid';
       } else {
         message = 'Định dạng mật khẩu hợp lệ.';
         state = 'valid';
       }
     }
+    setFieldState(passwordInput, feedback, message, state);
 
-    feedback.textContent = message;
-    feedback.dataset.state = state;
-    if (state === 'neutral') passwordInput.removeAttribute('aria-invalid');
-    else passwordInput.setAttribute('aria-invalid', String(state === 'invalid'));
-    submit.disabled = state !== 'valid';
-    return state === 'valid';
+    let confirmState = 'neutral';
+    let confirmMessage = confirmHint;
+    if (confirmation.length > 0) {
+      if (confirmation !== value) {
+        confirmState = 'invalid';
+        confirmMessage = 'Mật khẩu nhập lại chưa khớp.';
+      } else {
+        confirmState = 'valid';
+        confirmMessage = 'Mật khẩu nhập lại đã khớp.';
+      }
+    }
+    setFieldState(confirmPassword, confirmFeedback, confirmMessage, confirmState);
+    const valid = old.length > 0 && state === 'valid' && confirmState === 'valid';
+    submit.disabled = !valid;
+    return valid;
   };
 
-  passwordInput.addEventListener('input', validatePassword);
-  passwordInput.addEventListener('change', validatePassword);
-  // Safari/Password AutoFill có thể điền mật khẩu mà không phát sự kiện input.
-  passwordInput.addEventListener('focus', validatePassword);
+  [currentPassword, passwordInput, confirmPassword].forEach(field => {
+    field.addEventListener('input', validatePassword);
+    field.addEventListener('change', validatePassword);
+    field.addEventListener('focus', validatePassword);
+  });
   window.addEventListener('pageshow', validatePassword);
   adminResetForm.addEventListener('reset', () => queueMicrotask(validatePassword));
   adminResetForm.addEventListener('submit', event => {
     if (!validatePassword()) {
       event.preventDefault();
-      passwordInput.focus();
+      const firstInvalid = [currentPassword, passwordInput, confirmPassword]
+        .find(field => !field.value || field.getAttribute('aria-invalid') === 'true');
+      (firstInvalid || currentPassword).focus();
     }
   });
   validatePassword();
