@@ -1,4 +1,15 @@
-.create-panel > summary { margin: 0; list-style: none; }
-.create-panel[open] > summary { margin-bottom: 25px; }
-.create-panel > summary::-webkit-details-marker { display: none; }
-.dialog-subject { margin: -6px 0 0; }
+/* Add account stays a compact action in the top-right page heading. */
+.account-page-heading{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.account-page-heading > div{min-width:0}
+.account-create-toggle{flex:0 0 auto;white-space:nowrap;min-height:43px;padding:11px 19px;border-radius:11px}
+.account-create-toggle[aria-expanded="true"]{background:var(--purple-dark)}
+.create-panel[hidden]{display:none!important}
+.create-panel > .section-title{margin-bottom:25px}
+.dialog-subject{margin:-6px 0 0}
+@media(max-width:760px){
+  .account-page-heading{flex-direction:row;align-items:center;flex-wrap:wrap}
+  .account-create-toggle{margin-left:auto}
+}
+@media(max-width:400px){
+  .account-create-toggle{width:100%}
+}
