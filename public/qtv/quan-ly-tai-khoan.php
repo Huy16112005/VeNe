@@ -4,7 +4,7 @@ $admin = require_login(ROLE_ADMIN);
 $svc = new AdminService(db(), (int)$admin['MaTaiKhoan']);
 
 $createError = '';
-$old = ['role' => ROLE_ORGANIZER, 'username' => '', 'name' => '', 'email' => '', 'phone' => ''];
+$old = ['role' => ROLE_ORGANIZER, 'name' => '', 'email' => '', 'phone' => ''];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
@@ -12,8 +12,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         verify_csrf();
         if ($action === 'create') {
             foreach ($old as $key => $_) $old[$key] = trim((string)($_POST[$key] ?? ''));
-            $svc->createAccount($old + ['password' => (string)($_POST['password'] ?? '')]);
-            flash('Đã tạo tài khoản ' . $old['username'] . '.');
+            $created = $svc->createAccount($old);
+            flash('Đã tạo tài khoản ' . $created['username'] . '. Máy chủ email đã tiếp nhận thông tin đăng nhập gửi tới ' . $created['email'] . '.');
         } elseif ($action === 'reset') {
             $svc->resetPassword((int)($_POST['id'] ?? 0), (string)($_POST['password'] ?? ''));
             flash('Đã đặt lại mật khẩu.');
@@ -48,11 +48,9 @@ qtv_page_start('Quản lý tài khoản', 'accounts', ['assets/css/qtv/quan-ly-t
         <option value="<?= ROLE_ADMIN ?>" <?= $old['role'] === ROLE_ADMIN ? 'selected' : '' ?>>Quản trị viên</option>
       </select>
     </label>
-    <label>Tên đăng nhập<input name="username" required minlength="4" maxlength="50" value="<?= e($old['username']) ?>"></label>
-    <label>Mật khẩu ban đầu<input type="password" name="password" required minlength="8" maxlength="72" autocomplete="new-password"><span class="field-help">Ít nhất 8 ký tự, gồm cả chữ và số.</span></label>
     <label data-organizer-only>Tên ban tổ chức<input name="name" maxlength="150" value="<?= e($old['name']) ?>"></label>
-    <label data-organizer-only>Email<input type="email" name="email" maxlength="150" value="<?= e($old['email']) ?>"></label>
-    <label data-organizer-only>Số điện thoại<input name="phone" maxlength="15" value="<?= e($old['phone']) ?>"></label>
+    <label>Email nhận thông tin đăng nhập *<input type="email" name="email" maxlength="150" required autocomplete="email" value="<?= e($old['email']) ?>"><span class="field-help">Tên đăng nhập và mật khẩu tạm thời sẽ được tự động tạo và gửi tới email này.</span></label>
+    <label data-organizer-only>Số điện thoại<input type="tel" name="phone" maxlength="15" value="<?= e($old['phone']) ?>"></label>
     <div class="form-actions full"><button>Tạo tài khoản</button></div>
   </form>
 </details>
