@@ -9,10 +9,6 @@ declare(strict_types=1);
  */
 function veneExportExcel(array $headers, array $rows, string $filename): never
 {
-    if (!class_exists('ZipArchive')) {
-        throw new DomainException('Máy chủ chưa bật tiện ích PHP ZipArchive để xuất Excel.');
-    }
-
     $escape = static function ($value): string {
         $string = (string)($value ?? '');
         $string = preg_replace('/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u', '', $string) ?? '';
@@ -100,29 +96,59 @@ function veneExportExcel(array $headers, array $rows, string $filename): never
         . '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs>'
         . '</styleSheet>';
 
-    $temp = tempnam(sys_get_temp_dir(), 'vene_xlsx_');
-    if ($temp === false) throw new DomainException('Không thể tạo tệp Excel tạm.');
-    try {
-        $zip = new ZipArchive();
-        if ($zip->open($temp, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
-            throw new DomainException('Không thể tạo tệp Excel.');
-        }
-        $zip->addFromString('[Content_Types].xml', $types);
-        $zip->addFromString('_rels/.rels', $rels);
-        $zip->addFromString('xl/workbook.xml', $workbook);
-        $zip->addFromString('xl/_rels/workbook.xml.rels', $workbookRels);
-        $zip->addFromString('xl/worksheets/sheet1.xml', $worksheet);
-        $zip->addFromString('xl/styles.xml', $styles);
-        if (!$zip->close()) throw new DomainException('Không thể hoàn tất tệp Excel.');
+    // Build a valid XLSX (ZIP) archive in memory. XAMPP may not allow writes
+    // to the PHP system temporary directory, and ZipArchive may not be enabled.
+    $files = [
+        '[Content_Types].xml' => $types,
+        '_rels/.rels' => $rels,
+        'xl/workbook.xml' => $workbook,
+        'xl/_rels/workbook.xml.rels' => $workbookRels,
+        'xl/worksheets/sheet1.xml' => $worksheet,
+        'xl/styles.xml' => $styles,
+    ];
 
-        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment; filename="' . basename($filename) . '"');
-        header('Content-Length: ' . filesize($temp));
-        header('Cache-Control: no-store');
-        header('X-Content-Type-Options: nosniff');
-        readfile($temp);
-    } finally {
-        @unlink($temp);
+    $archive = '';
+    $centralDirectory = '';
+    foreach ($files as $name => $contents) {
+        $originalLength = strlen($contents);
+        $compressed = function_exists('gzdeflate') ? gzdeflate($contents, 6) : false;
+        $method = $compressed === false ? 0 : 8; // DEFLATE or uncompressed ZIP.
+        if ($compressed === false) $compressed = $contents;
+        $compressedLength = strlen($compressed);
+        $checksum = crc32($contents);
+        $nameLength = strlen($name);
+        $offset = strlen($archive);
+
+        // ZIP local file header, followed by the filename and payload.
+        $archive .= pack(
+            'VvvvvvVVVvv',
+            0x04034b50, 20, 0, $method, 0, 0,
+            $checksum, $compressedLength, $originalLength, $nameLength, 0
+        ) . $name . $compressed;
+
+        // ZIP central directory entry; references the local header offset.
+        $centralDirectory .= pack(
+            'VvvvvvvVVVvvvvvVV',
+            0x02014b50, 20, 20, 0, $method, 0, 0,
+            $checksum, $compressedLength, $originalLength,
+            $nameLength, 0, 0, 0, 0, 0, $offset
+        ) . $name;
     }
+
+    $centralOffset = strlen($archive);
+    $archive .= $centralDirectory;
+    $entryCount = count($files);
+    $archive .= pack(
+        'VvvvvVVv',
+        0x06054b50, 0, 0, $entryCount, $entryCount,
+        strlen($centralDirectory), $centralOffset, 0
+    );
+
+    header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    header('Content-Disposition: attachment; filename="' . basename($filename) . '"');
+    header('Content-Length: ' . strlen($archive));
+    header('Cache-Control: no-store');
+    header('X-Content-Type-Options: nosniff');
+    echo $archive;
     exit;
 }
