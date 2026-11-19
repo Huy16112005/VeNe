@@ -148,3 +148,22 @@ body.ntg-body{margin:0;color:var(--ntg-navy);background:var(--ntg-bg);font-famil
  .ntg-catalog-card-bottom strong{font-size:15px}
 }
 
+/* Explore page: same card design as the Events catalog. */
+.ntg-explore-page .ntg-explore-section{margin-top:36px}
+.ntg-explore-page .ntg-explore-section + .ntg-explore-section{margin-top:43px}
+.ntg-explore-page .ntg-section-head{margin-bottom:20px}
+.ntg-explore-page .ntg-section-head h2{font-size:18px;letter-spacing:-.15px;padding-left:17px}
+.ntg-explore-page .ntg-section-head h2:before{left:0}
+.ntg-explore-page .ntg-catalog-grid{gap:20px}
+.ntg-explore-more{display:flex;justify-content:center;margin:32px 0 12px}
+.ntg-explore-more a{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;border-radius:11px;border:1px solid #b4a5f6;background:#fff;color:#6b49db;font-size:14px;font-weight:800;padding:12px 22px;transition:background .15s,border-color .15s}
+.ntg-explore-more a:hover{background:#f4f0ff;border-color:#8b70eb}
+@media(max-width:700px){
+ .ntg-explore-page .ntg-explore-section{margin-top:26px}
+ .ntg-explore-page .ntg-explore-section + .ntg-explore-section{margin-top:32px}
+ .ntg-explore-page .ntg-section-head h2{font-size:16px}
+ .ntg-explore-page .ntg-section-head .ntg-clear{font-size:12px;text-align:right}
+ .ntg-explore-more{margin:24px 0 4px}
+ .ntg-explore-more a{width:100%}
+}
+
