@@ -9,7 +9,7 @@ final class OrganizerRequestService
 {
     public function __construct(private PDO $pdo) {}
 
-    public function submit(array $data): int
+    public function submit(array $data, int $participantId = 0): int
     {
         $name = trim((string)preg_replace('/\s+/u', ' ', (string)($data['organizer_name'] ?? '')));
         $contact = trim((string)preg_replace('/\s+/u', ' ', (string)($data['contact_name'] ?? '')));
@@ -51,13 +51,27 @@ final class OrganizerRequestService
             throw new DomainException('Email này đã có yêu cầu đang chờ QTV xác minh. Bạn không cần gửi lại.');
         }
 
-        $stmt = $this->pdo->prepare(
-            "INSERT INTO yeucau_btc
-             (TenBanToChuc, NguoiLienHe, Email, SoDienThoai, KenhXacMinh, GioiThieu, TrangThai)
-             VALUES (?, ?, ?, ?, ?, ?, 'CHO_DUYET')"
-        );
-        $stmt->execute([$name, $contact, $email, $phone, $proof ?: null, $intro]);
-        return (int)$this->pdo->lastInsertId();
+        // Ghi yêu cầu và thông báo NTG trong cùng một giao dịch:
+        // không thể hiện "đã gửi" nếu yêu cầu không được lưu thành công.
+        $this->pdo->beginTransaction();
+        try {
+            $stmt = $this->pdo->prepare(
+                "INSERT INTO yeucau_btc
+                 (TenBanToChuc, NguoiLienHe, Email, SoDienThoai, KenhXacMinh, GioiThieu, TrangThai)
+                 VALUES (?, ?, ?, ?, ?, ?, 'CHO_DUYET')"
+            );
+            $stmt->execute([$name, $contact, $email, $phone, $proof ?: null, $intro]);
+            $requestId = (int)$this->pdo->lastInsertId();
+            if ($participantId > 0) {
+                require_once __DIR__ . '/NotificationService.php';
+                veneNotifyOrganizerRequestSubmitted($this->pdo, $participantId, $requestId, $name);
+            }
+            $this->pdo->commit();
+            return $requestId;
+        } catch (Throwable $ex) {
+            if ($this->pdo->inTransaction()) $this->pdo->rollBack();
+            throw $ex;
+        }
     }
 
     /** QTV xem các yêu cầu, chưa làm thay đổi quyền tài khoản. */
