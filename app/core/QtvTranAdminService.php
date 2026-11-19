@@ -161,6 +161,22 @@ final class AdminService
         }
     }
 
+    /** Chỉ được đặt lại mật khẩu cho tài khoản Quản trị viên. */
+    public function resetPassword(int $id, string $password): void
+    {
+        if ($id <= 0) throw new DomainException('Tài khoản không hợp lệ.');
+        if ($err = validate_password($password)) throw new DomainException($err);
+        $stmt = $this->db->prepare('SELECT VaiTro FROM taikhoandangnhap WHERE MaTaiKhoan = ?');
+        $stmt->execute([$id]);
+        $role = $stmt->fetchColumn();
+        if ($role === false) throw new DomainException('Không tìm thấy tài khoản.');
+        if ($role !== ROLE_ADMIN) {
+            throw new DomainException('Chỉ được đặt lại mật khẩu tài khoản Quản trị viên.');
+        }
+        $this->db->prepare('UPDATE taikhoandangnhap SET MatKhau = ? WHERE MaTaiKhoan = ? AND VaiTro = ?')
+            ->execute([password_hash($password, PASSWORD_DEFAULT), $id, ROLE_ADMIN]);
+    }
+
     public function deleteAccount(int $id): void
     {
         if ($id === $this->adminAccountId) throw new DomainException('Bạn không thể xóa chính tài khoản đang đăng nhập.');
