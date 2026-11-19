@@ -134,8 +134,14 @@ final class VeneMailer
             ));
             self::write($stream, $message . "\r\n.\r\n");
             self::response($stream, [250]);
-            // Delivery is accepted by SMTP, not a guarantee of inbox placement.
-            self::command($stream, 'QUIT', [221]);
+            // Once SMTP returns 250 for DATA, the message is accepted.
+            // QUIT is best effort: a closed connection must not make a successfully
+            // accepted message appear undelivered to the database transaction.
+            try {
+                self::command($stream, 'QUIT', [221]);
+            } catch (DomainException $ignored) {
+                // DATA has already been accepted by the SMTP server.
+            }
         } finally {
             fclose($stream);
         }
