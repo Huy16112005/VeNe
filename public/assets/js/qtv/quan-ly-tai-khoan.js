@@ -14,3 +14,19 @@ if (roleSelect) {
   roleSelect.addEventListener('change', sync);
   sync();
 }
+
+
+// Mở form tạo tài khoản khi bấm nút góc phải, mặc định chỉ hiển thị danh sách.
+const createToggle = document.getElementById('account-create-toggle');
+const createPanel = document.getElementById('account-create-panel');
+if (createToggle && createPanel) {
+  createToggle.addEventListener('click', () => {
+    const willOpen = createPanel.hidden;
+    createPanel.hidden = !willOpen;
+    createToggle.setAttribute('aria-expanded', String(willOpen));
+    if (willOpen) {
+      createPanel.querySelector('select, input')?.focus({ preventScroll: true });
+      createPanel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  });
+}
