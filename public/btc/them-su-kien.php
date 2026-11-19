@@ -19,8 +19,8 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         if (empty($images['poster']) && (!$id || empty($originalEvent['AnhSuKien']))) {
             throw new DomainException('Vui lòng tải ảnh poster sự kiện.');
         }
-        if (empty($images['seatmap']) && (!$id || empty($originalEvent['AnhSoDoChonNgoi']))) {
-            throw new DomainException('Vui lòng tải ảnh sơ đồ chỗ ngồi.');
+        if ((string)($_POST['CoMienPhi'] ?? '') === '0' && empty($images['seatmap']) && (!$id || empty($originalEvent['AnhSoDoChonNgoi']))) {
+            throw new DomainException('Sự kiện có phí cần tải ảnh sơ đồ khu vực vé.');
         }
         $saved = $svc->saveEvent($_POST, $id, $images);
         flash($id?'Đã cập nhật sự kiện.':'Đã tạo sự kiện. Sự kiện đang chờ đăng tải và chưa công khai.');
@@ -46,8 +46,8 @@ page_start($id?'Chỉnh sửa sự kiện':'Thêm sự kiện mới','events');
 <label class="full">Ảnh poster sự kiện * (JPG, PNG hoặc WebP; tối đa 5 MB)
 <input type="file" name="poster" accept="image/jpeg,image/png,image/webp" <?= empty($originalEvent['AnhSuKien']) ? 'required' : '' ?>>
 </label>
-<label class="full">Ảnh sơ đồ chỗ ngồi * (JPG, PNG hoặc WebP; tối đa 5 MB)
-<input type="file" name="seatmap" accept="image/jpeg,image/png,image/webp" <?= empty($originalEvent['AnhSoDoChonNgoi']) ? 'required' : '' ?>>
+<label class="full">Ảnh sơ đồ khu vực vé <span data-seatmap-required <?= (int)$event['CoMienPhi']===1 ? 'hidden' : '' ?>>*</span> (JPG, PNG hoặc WebP; tối đa 5 MB)
+<input type="file" name="seatmap" accept="image/jpeg,image/png,image/webp" data-existing-seatmap="<?= empty($originalEvent['AnhSoDoChonNgoi']) ? '0' : '1' ?>" <?= (int)$event['CoMienPhi']===0 && empty($originalEvent['AnhSoDoChonNgoi']) ? 'required' : '' ?>>
 </label>
 </div><div class="form-grid event-basic-fields" style="margin-top:28px">
 <label>Tên sự kiện *<input name="TenSuKien" required maxlength="200" value="<?= e($event['TenSuKien']) ?>" placeholder="Nhập tên sự kiện"></label>
