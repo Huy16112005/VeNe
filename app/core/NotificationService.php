@@ -78,9 +78,8 @@ function veneNotifyTicketEmailSent(
 ): void {
     if ($participantId < 1 || $eventId < 1 || $invoiceId < 1) return;
     $code = 'VENE-' . str_pad((string)$invoiceId, 6, '0', STR_PAD_LEFT);
-    $title = 'Vé điện tử đã được gửi qua email';
-    $body = 'Vé của sự kiện "' . $eventName . '" (đơn ' . $code . ') đã được máy chủ email tiếp nhận. '
-        . 'Bạn có thể mở email để xem mã QR hoặc xem vé ngay trên VéNè.';
+    $title = 'Vé đã gửi qua email';
+    $body = 'Sự kiện: ' . $eventName . ' · Đơn: ' . $code;
     $stmt = $pdo->prepare("INSERT IGNORE INTO thongbao_ntg
         (MaNguoiThamGia, MaSuKien, MaHoaDon, Loai, TieuDe, NoiDung)
         VALUES (?, ?, ?, 'VE_EMAIL', ?, ?)");
@@ -88,6 +87,27 @@ function veneNotifyTicketEmailSent(
 }
 
 /** Fail softly in page headers if the migration hasn't been installed yet. */
+/**
+ * Rút gọn thông báo email vé cũ khi hiển thị; không đổi nội dung thông báo
+ * thay đổi sự kiện để NTG vẫn thấy đầy đủ những trường đã được chỉnh.
+ */
+function veneNotificationDisplayText(array $notification): string
+{
+    $body = (string)($notification['NoiDung'] ?? '');
+    if (($notification['Loai'] ?? '') !== 'VE_EMAIL') return $body;
+    if (preg_match('/^Vé của sự kiện "(.+)" \\(đơn (VENE-[0-9]+)\\)/u', $body, $matches)) {
+        return 'Sự kiện: ' . $matches[1] . ' · Đơn: ' . $matches[2];
+    }
+    return $body;
+}
+
+function veneNotificationDisplayTitle(array $notification): string
+{
+    return ($notification['Loai'] ?? '') === 'VE_EMAIL'
+        ? 'Vé đã gửi qua email'
+        : (string)($notification['TieuDe'] ?? '');
+}
+
 function veneNotificationUnreadCount(int $participantId): int
 {
     if ($participantId < 1) return 0;
