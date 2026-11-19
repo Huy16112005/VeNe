@@ -54,10 +54,10 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
               <span class="ntg-notification-type-icon" aria-hidden="true"><?= $notification['Loai'] === 'VE_EMAIL' ? '✉' : '◷' ?></span>
               <span class="ntg-notification-item-content">
                 <span class="ntg-notification-item-heading">
-                  <strong><?= e($notification['TieuDe']) ?></strong>
+                  <strong><?= e(veneNotificationDisplayTitle($notification)) ?></strong>
                   <?php if (!$notification['DaDoc']): ?><span class="ntg-unread-dot" aria-label="Chưa đọc"></span><?php endif; ?>
                 </span>
-                <span class="ntg-notification-item-description"><?= e($notification['NoiDung']) ?></span>
+                <span class="ntg-notification-item-description"><?= e(veneNotificationDisplayText($notification)) ?></span>
                 <span class="ntg-notification-item-date"><?= e(date('d/m/Y H:i', strtotime($notification['TaoLuc']))) ?></span>
               </span>
               <span class="ntg-notification-item-arrow" aria-hidden="true">›</span>
