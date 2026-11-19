@@ -6,7 +6,7 @@ $o = $svc->overview();
 $roleBadge = [ROLE_ADMIN => 'purple', ROLE_ORGANIZER => 'warning', ROLE_ATTENDEE => 'success'];
 qtv_page_start('Tổng quan', 'overview', ['assets/css/qtv/tong-quan.css']);
 ?>
-<section class="panel page-heading"><div><h1>Xin chào, <?= e($admin['TenHienThi']) ?> 👋</h1><p>Tổng quan hoạt động của hệ thống VéNè.</p></div></section>
+<section class="panel page-heading"><div><h1>Xin chào, <?= e($admin['TenHienThi']) ?> 👋</h1></div></section>
 
 <div class="summary-grid qtv-overview-summary">
   <div class="stat"><div class="stat-label">Tổng tài khoản</div><div class="stat-value"><?= number_format($o['accounts'], 0, ',', '.') ?></div><div class="stat-note"><?= $o['attendees'] ?> người tham gia · <?= $o['organizers'] ?> ban tổ chức · <?= $o['admins'] ?> quản trị viên</div></div>
