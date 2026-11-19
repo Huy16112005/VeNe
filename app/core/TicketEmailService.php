@@ -15,7 +15,7 @@ function veneTicketQrPng(string $code): string
     if ($code === '' || strlen($code) > 100) {
         throw new DomainException('Mã QR vé không hợp lệ.');
     }
-    $svg = \splitbrain\phpQRCode\QRCode::svg($code, ['s' => 'qrm']);
+    $svg = (new \splitbrain\phpQRCode\QRCode($code, ['s' => 'qrm']))->createSVG();
     if (!preg_match('/viewBox="0 0 (\d+) (\d+)"/', $svg, $dim)) {
         throw new RuntimeException('Không tạo được ma trận QR.');
     }
