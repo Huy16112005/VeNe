@@ -13,10 +13,13 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
         $action=(string)($_POST['action']??'');
         if($action==='profile'){
             $mode='edit';
+            $username=trim((string)($_POST['username']??''));
             $name=trim((string)($_POST['name']??''));
             $email=trim((string)($_POST['email']??''));
             $phone=trim((string)($_POST['phone']??''));
             $birthday=trim((string)($_POST['birthday']??''));
+            if(!preg_match('/^[A-Za-z0-9_.-]{4,50}$/D',$username))
+                throw new DomainException('Tên đăng nhập phải có 4–50 ký tự, chỉ gồm chữ không dấu, số, dấu chấm, gạch dưới hoặc gạch ngang.');
             if(mb_strlen($name)<2 || mb_strlen($name)>150)throw new DomainException('Họ tên phải từ 2 đến 150 ký tự.');
             if(!filter_var($email,FILTER_VALIDATE_EMAIL) || strlen($email)>150)throw new DomainException('Email không hợp lệ.');
             if($phone!=='' && !preg_match('/^[0-9]{1,11}$/D',$phone))throw new DomainException('Số điện thoại chỉ được nhập chữ số và tối đa 11 số.');
@@ -25,8 +28,31 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
                 if(!$date || $date->format('Y-m-d')!==$birthday || $date>new DateTimeImmutable('today'))
                     throw new DomainException('Ngày sinh không hợp lệ.');
             }
-            $stmt=db()->prepare('UPDATE nguoithamgia SET TenNguoiThamGia=?, Email=?, SoDienThoai=?, NgaySinh=? WHERE MaNguoiThamGia=?');
-            $stmt->execute([$name,$email,$phone?:null,$birthday?:null,(int)$person['MaNguoiThamGia']]);
+            $pdo=db();
+            // Tên đăng nhập là duy nhất trên toàn hệ thống, trừ tài khoản đang sửa.
+            $stmt=$pdo->prepare('SELECT MaTaiKhoan FROM taikhoandangnhap WHERE TenDangNhap=? AND MaTaiKhoan<>? LIMIT 1');
+            $stmt->execute([$username,(int)$person['MaTaiKhoan']]);
+            if($stmt->fetchColumn()!==false)
+                throw new DomainException('Tên đăng nhập đã tồn tại. Vui lòng chọn tên khác.');
+
+            // Cập nhật tên đăng nhập và hồ sơ NTG trong cùng một giao dịch.
+            $pdo->beginTransaction();
+            try{
+                try{
+                    $stmt=$pdo->prepare("UPDATE taikhoandangnhap SET TenDangNhap=? WHERE MaTaiKhoan=? AND VaiTro='NGUOI_THAM_GIA'");
+                    $stmt->execute([$username,(int)$person['MaTaiKhoan']]);
+                }catch(PDOException $ex){
+                    if((string)$ex->getCode()==='23000')
+                        throw new DomainException('Tên đăng nhập đã tồn tại. Vui lòng chọn tên khác.');
+                    throw $ex;
+                }
+                $stmt=$pdo->prepare('UPDATE nguoithamgia SET TenNguoiThamGia=?, Email=?, SoDienThoai=?, NgaySinh=? WHERE MaNguoiThamGia=? AND MaTaiKhoan=?');
+                $stmt->execute([$name,$email,$phone?:null,$birthday?:null,(int)$person['MaNguoiThamGia'],(int)$person['MaTaiKhoan']]);
+                $pdo->commit();
+            }catch(Throwable $ex){
+                if($pdo->inTransaction()) $pdo->rollBack();
+                throw $ex;
+            }
             $notice='Đã cập nhật thông tin cá nhân.';
             $person=ntgPerson();
             $mode='view';
@@ -105,8 +131,12 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
     <?php elseif($mode==='edit'):?>
       <form method="post" class="ntg-form ntg-account-editor ntg-account-profile-form">
         <?=csrf_field()?><input type="hidden" name="action" value="profile">
-        <label>Tên đăng nhập
-          <input type="text" value="<?=e($person['TenDangNhap'])?>" disabled>
+        <label>Tên đăng nhập *
+          <input type="text" name="username" minlength="4" maxlength="50" pattern="[A-Za-z0-9_.-]{4,50}"
+                 title="Từ 4 đến 50 ký tự; chỉ chữ không dấu, số và các dấu . _ -"
+                 autocomplete="username" required
+                 value="<?=e(($_POST['action']??'')==='profile'?($_POST['username']??$person['TenDangNhap']):$person['TenDangNhap'])?>">
+          <small class="ntg-account-username-hint">Tên đăng nhập không được trùng với tài khoản khác.</small>
         </label>
         <label>Họ và tên *
           <input type="text" name="name" maxlength="150" autocomplete="name" required value="<?=e(($_POST['action']??'')==='profile'?($_POST['name']??$person['TenNguoiThamGia']):$person['TenNguoiThamGia'])?>">
