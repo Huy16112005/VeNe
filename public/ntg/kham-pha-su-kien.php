@@ -4,43 +4,20 @@ require_once __DIR__ . '/../../app/core/ParticipantService.php';
 
 $ntgTitle = 'Khám phá sự kiện';
 $ntgActive = 'kham-pha';
-$q = trim((string)($_GET['q'] ?? ''));
-$category = filter_var($_GET['loai'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-$category = $category === false ? null : $category;
-if (mb_strlen($q, 'UTF-8') > 100) $q = mb_substr($q, 0, 100, 'UTF-8');
-
-$categories = [];
 $events = [];
 $error = null;
 try {
-    // Chỉ lấy sự kiện BTC đã công khai, chưa kết thúc. Không giả lập dữ liệu.
-    $pdo = db();
-    $categories = $pdo->query('SELECT MaLoaiSuKien, TenLoaiSuKien FROM loaisukien ORDER BY TenLoaiSuKien')->fetchAll();
-
+    // Khám phá chỉ giới thiệu 6 sự kiện sắp diễn ra; trang Sự kiện hiển thị danh sách và bộ lọc đầy đủ.
     $sql = 'SELECT s.MaSuKien, s.TenSuKien, s.NoiDungMoTa, s.ThoiGianBatDau,
                    s.ThoiGianKetThuc, s.DiaDiemToChuc, s.AnhSuKien,
                    s.CoMienPhi, l.TenLoaiSuKien,
-                   (SELECT MIN(v.GiaVe) FROM loaive v WHERE v.MaSuKien = s.MaSuKien) AS GiaThapNhat,
-                   (SELECT MAX(v.GiaVe) FROM loaive v WHERE v.MaSuKien = s.MaSuKien) AS GiaCaoNhat
+                   (SELECT MIN(v.GiaVe) FROM loaive v WHERE v.MaSuKien=s.MaSuKien) AS GiaThapNhat,
+                   (SELECT MAX(v.GiaVe) FROM loaive v WHERE v.MaSuKien=s.MaSuKien) AS GiaCaoNhat
             FROM sukien s
-            JOIN loaisukien l ON l.MaLoaiSuKien = s.MaLoaiSuKien
-            WHERE s.DaDang = 1 AND s.ThoiGianKetThuc >= NOW()';
-    $params = [];
-    if ($q !== '') {
-        $sql .= ' AND (s.TenSuKien LIKE :name OR s.DiaDiemToChuc LIKE :place OR s.NoiDungMoTa LIKE :description)';
-        $like = '%' . $q . '%';
-        $params['name'] = $like;
-        $params['place'] = $like;
-        $params['description'] = $like;
-    }
-    if ($category !== null) {
-        $sql .= ' AND s.MaLoaiSuKien = :category';
-        $params['category'] = $category;
-    }
-    $sql .= ' ORDER BY s.ThoiGianBatDau ASC, s.MaSuKien DESC LIMIT 60';
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute($params);
-    $events = $stmt->fetchAll();
+            JOIN loaisukien l ON l.MaLoaiSuKien=s.MaLoaiSuKien
+            WHERE s.DaDang=1 AND s.ThoiGianBatDau>=NOW()
+            ORDER BY s.ThoiGianBatDau ASC, s.MaSuKien DESC LIMIT 6';
+    $events = db()->query($sql)->fetchAll();
 } catch (PDOException $exception) {
     error_log('NTG discovery query failed: ' . $exception->getMessage());
     $error = 'Không thể tải sự kiện lúc này. Vui lòng thử lại sau.';
@@ -86,41 +63,23 @@ require __DIR__ . '/../../app/views/partials/ntg/header.php';
       <span class="ntg-hero-eyebrow">Khám phá sự kiện</span>
       <h1 id="hero-title">Thêm trải nghiệm, thêm <em>cảm xúc</em></h1>
       <p>Cùng VéNè khám phá những sự kiện hấp dẫn, từ âm nhạc, nghệ thuật đến thể thao, giải trí và nhiều hơn thế!</p>
-      <a class="ntg-hero-button" href="#danh-sach">Khám phá ngay <span aria-hidden="true">→</span></a>
+      <a class="ntg-hero-button" href="<?= e(url('ntg/su-kien.php')) ?>">Khám phá sự kiện <span aria-hidden="true">→</span></a>
     </div>
     <div class="ntg-hero-art" aria-hidden="true"><span>V</span></div>
   </section>
 
-  <form class="ntg-search-panel" method="get" action="<?= e(url('ntg/kham-pha-su-kien.php')) ?>" role="search">
-    <label class="ntg-input-wrap">
-      <span aria-hidden="true">⌕</span>
-      <span class="sr-only">Tìm tên sự kiện hoặc địa điểm</span>
-      <input type="search" name="q" maxlength="100" placeholder="Nhập tên sự kiện, nghệ sĩ, địa điểm..." value="<?= e($q) ?>">
-    </label>
-    <label class="ntg-select-wrap">
-      <span aria-hidden="true">☷</span>
-      <span class="sr-only">Loại sự kiện</span>
-      <select name="loai">
-        <option value="">Tất cả loại sự kiện</option>
-        <?php foreach ($categories as $type): ?>
-          <option value="<?= (int)$type['MaLoaiSuKien'] ?>" <?= (int)$category === (int)$type['MaLoaiSuKien'] ? 'selected' : '' ?>><?= e($type['TenLoaiSuKien']) ?></option>
-        <?php endforeach; ?>
-      </select>
-    </label>
-    <button class="ntg-search-button" type="submit"><span aria-hidden="true">⌕</span> Tìm kiếm</button>
-  </form>
 
   <section id="danh-sach" class="ntg-listing" aria-labelledby="event-heading">
     <div class="ntg-section-head">
-      <h2 id="event-heading">DANH MỤC SỰ KIỆN</h2>
-      <?php if ($q !== '' || $category !== null): ?><a class="ntg-clear" href="<?= e(url('ntg/kham-pha-su-kien.php#danh-sach')) ?>">Xóa bộ lọc</a><?php endif; ?>
+      <h2 id="event-heading">SỰ KIỆN SẮP DIỄN RA</h2>
+      <a class="ntg-clear" href="<?= e(url('ntg/su-kien.php')) ?>">Xem tất cả sự kiện →</a>
     </div>
     <?php if ($error !== null): ?>
       <div class="ntg-empty" role="alert"><h3>Không thể tải dữ liệu</h3><p><?= e($error) ?></p></div>
     <?php elseif (!$events): ?>
       <div class="ntg-empty">
-        <h3><?= $q !== '' || $category !== null ? 'Không tìm thấy sự kiện phù hợp' : 'Chưa có sự kiện công khai' ?></h3>
-        <p><?= $q !== '' || $category !== null ? 'Thử thay đổi từ khóa hoặc loại sự kiện.' : 'Sự kiện sẽ xuất hiện ở đây sau khi Ban tổ chức đăng công khai.' ?></p>
+        <h3>Chưa có sự kiện sắp diễn ra</h3>
+        <p>Hãy quay lại sau để khám phá những sự kiện mới.</p>
       </div>
     <?php else: ?>
       <div class="ntg-event-grid">
