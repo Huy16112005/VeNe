@@ -5,11 +5,17 @@
 1. Chạy trong thư mục dự án: git pull origin qtv-auth-tich-hop
 2. Mở phpMyAdmin, chọn cơ sở dữ liệu `ql-su-kien` đang dùng.
 3. Vào **Import**, chọn `database/migrations/007-organizer-requests.sql` rồi bấm **Go** (nếu trước đó chưa nhập).
-4. Vào **Import** và chạy tiếp `database/migrations/008-organizer-request-notifications.sql` (sau khi đã có bảng `thongbao_ntg` từ migration 005 và bảng `yeucau_btc` từ migration 007).
-5. Kiểm tra tab Structure đã có bảng `yeucau_btc`; bảng `thongbao_ntg` có thêm loại thông báo `YEU_CAU_BTC`.
+4. Vào **Import** và chạy tiếp `database/migrations/008-organizer-request-notifications.sql` (sau khi đã có `thongbao_ntg` từ migration 005 và `yeucau_btc` từ migration 007). Nếu đã nhập phiên bản 008 trước đó, có thể nhập lại bản mới.
+5. Kiểm tra tab Structure: **không có bảng thông báo mới**. Bảng `thongbao_ntg` dùng chung cho thông báo email vé, sự kiện thay đổi và đã gửi yêu cầu BTC.
 6. Nhấn Cmd + Shift + R trên Safari.
 
-Bảng mới chỉ dùng để lưu đề nghị BTC, không tác động các tài khoản, hóa đơn, vé hoặc sự kiện cũ.
+### Cấu trúc tối giản (không tạo bảng riêng cho mỗi thông báo)
+
+- `email_ve`: ghi nhận lần gửi email vé, tránh gửi trùng.
+- `thongbao_ntg`: lưu **mọi thông báo của Người tham gia**, gồm cả yêu cầu cấp BTC.
+- `yeucau_btc`: lưu biểu mẫu yêu cầu BTC cho QTV xác minh, duyệt/từ chối.
+
+**Chỉ có ba bảng bổ sung cho ba nghiệp vụ khác nhau.** File 008 **không tạo bảng**: chỉ bổ sung liên kết yêu cầu BTC vào bảng `thongbao_ntg` hiện có và dùng loại thông báo dạng VARCHAR để có thể thêm loại mới về sau mà không phải sửa ENUM mỗi lần. Không xóa tài khoản, vé, hóa đơn hoặc thông báo cũ.
 
 ## Quy trình
 
