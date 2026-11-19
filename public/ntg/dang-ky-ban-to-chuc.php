@@ -5,6 +5,23 @@ require_once __DIR__ . '/../../app/core/OrganizerRequestService.php';
 
 $person = ntgPerson();
 $error = '';
+// Chỉ chính NTG đã gửi yêu cầu mới được mở trạng thái từ chuông thông báo.
+$viewedRequest = null;
+if ($person && isset($_GET['yeucau']) && (int)$_GET['yeucau'] > 0) {
+    try {
+        $stmt = db()->prepare(
+            "SELECT y.MaYeuCau, y.TenBanToChuc, y.TrangThai, y.TaoLuc
+             FROM yeucau_btc y
+             JOIN thongbao_ntg t ON t.MaYeuCau=y.MaYeuCau
+             WHERE y.MaYeuCau=? AND t.MaNguoiThamGia=? AND t.Loai='YEU_CAU_BTC'
+             LIMIT 1"
+        );
+        $stmt->execute([(int)$_GET['yeucau'], (int)$person['MaNguoiThamGia']]);
+        $viewedRequest = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    } catch (PDOException $ex) {
+        error_log('VéNè organizer request status: ' . $ex->getMessage());
+    }
+}
 $sent = isset($_GET['sent']) && !empty($_SESSION['vene_btc_request_sent']);
 if ($sent) unset($_SESSION['vene_btc_request_sent']);
 $values = [
@@ -27,7 +44,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         if (time() < (int)($_SESSION['vene_btc_request_wait_until'] ?? 0)) {
             throw new DomainException('Bạn vừa gửi một yêu cầu. Vui lòng không gửi liên tiếp.');
         }
-        (new OrganizerRequestService(db()))->submit($values);
+        (new OrganizerRequestService(db()))->submit(
+            $values, $person ? (int)$person['MaNguoiThamGia'] : 0
+        );
         $_SESSION['vene_btc_request_wait_until'] = time() + 90;
         $_SESSION['vene_btc_request_sent'] = true;
         redirect('ntg/dang-ky-ban-to-chuc.php?sent=1');
@@ -52,7 +71,27 @@ require __DIR__ . '/../../app/views/partials/ntg/header.php';
 
   <div class="ntg-organizer-request-layout">
     <section class="ntg-organizer-request-card">
-      <?php if ($sent): ?>
+      <?php if ($viewedRequest): ?>
+        <?php
+          $requestStatus = match ($viewedRequest['TrangThai']) {
+              'DA_CAP' => 'Đã cấp tài khoản BTC',
+              'TU_CHOI' => 'Yêu cầu chưa được chấp thuận',
+              'DANG_XU_LY' => 'Đang được xác minh',
+              default => 'Đã gửi yêu cầu · Chờ xác minh'
+          };
+        ?>
+        <div class="ntg-organizer-request-success" role="status">
+          <strong><?= e($requestStatus) ?></strong>
+          <p><b>Đơn vị:</b> <?= e($viewedRequest['TenBanToChuc']) ?></p>
+          <p><b>Ngày gửi:</b> <?= e(date('d/m/Y H:i', strtotime($viewedRequest['TaoLuc']))) ?></p>
+          <p><?= $viewedRequest['TrangThai'] === 'DA_CAP'
+              ? 'Quản trị viên đã phê duyệt. Thông tin đăng nhập BTC được gửi đến email đăng ký.'
+              : ($viewedRequest['TrangThai'] === 'TU_CHOI'
+                  ? 'Yêu cầu chưa được chấp thuận. Bạn có thể liên hệ Quản trị viên để biết thêm thông tin.'
+                  : 'Quản trị viên sẽ liên hệ qua email hoặc số điện thoại để xác minh trước khi cấp tài khoản.') ?></p>
+          <a href="<?= e(url('ntg/kham-pha-su-kien.php')) ?>">Về trang khám phá</a>
+        </div>
+      <?php elseif ($sent): ?>
         <div class="ntg-organizer-request-success" role="status">
           <strong>Đã tiếp nhận yêu cầu!</strong>
           <p>Thông tin của bạn đã được ghi nhận. Quản trị viên sẽ xem xét và liên hệ qua email hoặc số điện thoại bạn cung cấp để xác minh. Chỉ sau khi được chấp thuận, tài khoản Ban tổ chức mới được tạo và gửi thông tin đăng nhập qua email.</p>
