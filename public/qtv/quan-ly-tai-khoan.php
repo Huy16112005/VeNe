@@ -35,10 +35,13 @@ $accounts = $svc->accounts($filters);
 $roleBadge = [ROLE_ADMIN => 'purple', ROLE_ORGANIZER => 'warning', ROLE_ATTENDEE => 'success'];
 qtv_page_start('Quản lý tài khoản', 'accounts', ['assets/css/qtv/quan-ly-tai-khoan.css']);
 ?>
-<section class="panel page-heading"><div><h1>Quản lý tài khoản</h1><p>Cấp tài khoản ban tổ chức, quản trị viên và quản lý người dùng hệ thống.</p></div></section>
+<section class="panel page-heading account-page-heading">
+  <div><h1>Quản lý tài khoản</h1><p>Cấp tài khoản ban tổ chức, quản trị viên và quản lý người dùng hệ thống.</p></div>
+  <button type="button" class="account-create-toggle" id="account-create-toggle" aria-controls="account-create-panel" aria-expanded="<?= $createError ? 'true' : 'false' ?>">＋ Thêm tài khoản</button>
+</section>
 
-<details class="panel create-panel" <?= $createError ? 'open' : '' ?>>
-  <summary class="section-title">＋ THÊM TÀI KHOẢN</summary>
+<section class="panel create-panel" id="account-create-panel" <?= $createError ? '' : 'hidden' ?>>
+  <h2 class="section-title">THÊM TÀI KHOẢN</h2>
   <?php if ($createError): ?><p class="notice error" role="alert"><?= e($createError) ?></p><?php endif; ?>
   <form method="post" class="form-grid" id="create-account-form">
     <?= csrf_field() ?><input type="hidden" name="action" value="create">
@@ -53,7 +56,7 @@ qtv_page_start('Quản lý tài khoản', 'accounts', ['assets/css/qtv/quan-ly-t
     <label data-organizer-only>Số điện thoại<input type="tel" name="phone" maxlength="15" value="<?= e($old['phone']) ?>"></label>
     <div class="form-actions full"><button>Tạo tài khoản và gửi email</button></div>
   </form>
-</details>
+</section>
 
 <form class="panel filters" method="get">
   <label class="search"><span>Tìm kiếm</span><input name="q" value="<?= e($filters['q']) ?>" placeholder="Tên đăng nhập, họ tên hoặc email..."></label>
