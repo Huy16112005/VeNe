@@ -108,7 +108,10 @@ function veneDispatchPaidTicketEmail(int $invoiceId): string
         $claim->execute([$key, $invoiceId]);
         if ($claim->rowCount() !== 1) {
             $status = veneTicketEmailStatus($invoiceId);
-            return ($status['TrangThai'] ?? '') === 'DA_GUI' ? 'sent' : 'sending';
+            if (($status['TrangThai'] ?? '') === 'DA_GUI') return 'sent';
+            if ((int)($status['SoLanThu'] ?? 0) >= 6
+                && ($status['TrangThai'] ?? '') !== 'DANG_GUI') return 'unavailable';
+            return 'sending';
         }
     } catch (Throwable $ex) {
         error_log('VéNè ticket email cannot claim: ' . $ex->getMessage());
