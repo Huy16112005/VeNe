@@ -2,6 +2,14 @@
 /** Header dùng chung NTG; trang gọi cần require bootstrap.php trước. */
 $ntgTitle = $ntgTitle ?? 'Khám phá sự kiện';
 $ntgActive = $ntgActive ?? 'kham-pha';
+$ntgViewer = function_exists('ntgPerson') ? ntgPerson() : null;
+$ntgUnread = 0;
+$ntgRecentNotifications = [];
+if ($ntgViewer) {
+    require_once __DIR__ . '/../../../core/NotificationService.php';
+    $ntgUnread = veneNotificationUnreadCount((int)$ntgViewer['MaNguoiThamGia']);
+    $ntgRecentNotifications = veneNotificationList((int)$ntgViewer['MaNguoiThamGia'], 5);
+}
 ?>
 <!doctype html>
 <html lang="vi">
@@ -30,13 +38,52 @@ $ntgActive = $ntgActive ?? 'kham-pha';
       <a class="<?= $ntgActive === 'su-kien' ? 'is-active' : '' ?>" href="<?= e(url('ntg/su-kien.php')) ?>"<?= $ntgActive === 'su-kien' ? ' aria-current="page"' : '' ?>>Sự kiện</a>
       <a href="<?= e(url('ntg/lich-su-dat-ve.php')) ?>">Lịch sử đặt vé</a>
     </nav>
-    <?php if (function_exists('ntgPerson') && ntgPerson()): ?>
-      <a class="ntg-account-shortcut<?= $ntgActive === 'tai-khoan' ? ' is-active' : '' ?>" href="<?= e(url('ntg/tai-khoan.php')) ?>" aria-label="Tài khoản của tôi" title="Tài khoản của tôi"<?= $ntgActive === 'tai-khoan' ? ' aria-current="page"' : '' ?>>
-        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-          <circle cx="12" cy="8" r="4"></circle>
-          <path d="M4.5 20c0-4.2 3.1-6.5 7.5-6.5s7.5 2.3 7.5 6.5"></path>
-        </svg>
-      </a>
+    <?php if ($ntgViewer): ?>
+      <div class="ntg-header-actions">
+        <details class="ntg-notification-menu">
+          <summary class="ntg-notification-bell<?= $ntgActive === 'thong-bao' ? ' is-active' : '' ?>"
+                   aria-label="<?= e('Thông báo' . ($ntgUnread ? ', ' . $ntgUnread . ' chưa đọc' : '')) ?>"
+                   title="Thông báo">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"
+                 aria-hidden="true" focusable="false">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 9h18c0-1-3-2-3-9"></path>
+              <path d="M10 21h4"></path>
+            </svg>
+            <?php if ($ntgUnread > 0): ?><span class="ntg-notification-count"><?= $ntgUnread > 99 ? '99+' : (int)$ntgUnread ?></span><?php endif; ?>
+          </summary>
+          <div class="ntg-notification-dropdown">
+            <div class="ntg-notification-dropdown-head">
+              <strong>Thông báo</strong>
+              <a href="<?= e(url('ntg/thong-bao.php')) ?>">Xem tất cả</a>
+            </div>
+            <?php if (!$ntgRecentNotifications): ?>
+              <p class="ntg-notification-none">Bạn chưa có thông báo nào.</p>
+            <?php else: ?>
+              <div class="ntg-notification-dropdown-list">
+                <?php foreach ($ntgRecentNotifications as $ntgNotification): ?>
+                  <form method="post" action="<?= e(url('ntg/thong-bao.php')) ?>">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="open">
+                    <input type="hidden" name="id" value="<?= (int)$ntgNotification['MaThongBao'] ?>">
+                    <button type="submit" class="ntg-notification-preview<?= !$ntgNotification['DaDoc'] ? ' is-unread' : '' ?>">
+                      <span class="ntg-notification-preview-title"><?= e($ntgNotification['TieuDe']) ?></span>
+                      <span class="ntg-notification-preview-text"><?= e(mb_strimwidth($ntgNotification['NoiDung'], 0, 110, '…', 'UTF-8')) ?></span>
+                      <span class="ntg-notification-preview-time"><?= e(date('d/m/Y H:i', strtotime($ntgNotification['TaoLuc']))) ?></span>
+                    </button>
+                  </form>
+                <?php endforeach; ?>
+              </div>
+            <?php endif; ?>
+          </div>
+        </details>
+        <a class="ntg-account-shortcut<?= $ntgActive === 'tai-khoan' ? ' is-active' : '' ?>" href="<?= e(url('ntg/tai-khoan.php')) ?>" aria-label="Tài khoản của tôi" title="Tài khoản của tôi"<?= $ntgActive === 'tai-khoan' ? ' aria-current="page"' : '' ?>>
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M4.5 20c0-4.2 3.1-6.5 7.5-6.5s7.5 2.3 7.5 6.5"></path>
+          </svg>
+        </a>
+      </div>
     <?php else: ?>
       <a class="ntg-login" href="<?= e(url('ntg/dang-nhap.php')) ?>">Đăng nhập</a>
     <?php endif; ?>
