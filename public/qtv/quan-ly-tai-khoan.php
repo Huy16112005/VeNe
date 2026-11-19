@@ -44,7 +44,7 @@ $roleBadge = [ROLE_ADMIN => 'purple', ROLE_ORGANIZER => 'warning', ROLE_ATTENDEE
 qtv_page_start('Quản lý tài khoản', 'accounts', ['assets/css/qtv/quan-ly-tai-khoan.css']);
 ?>
 <section class="panel page-heading account-page-heading">
-  <div><h1>Quản lý tài khoản</h1><p>Cấp tài khoản ban tổ chức, quản trị viên và quản lý người dùng hệ thống.</p></div>
+  <div><h1>Quản lý tài khoản</h1></div>
   <button type="button" class="account-create-toggle" id="account-create-toggle" aria-controls="account-create-panel" aria-expanded="<?= $createError ? 'true' : 'false' ?>">＋ Thêm tài khoản</button>
 </section>
 
