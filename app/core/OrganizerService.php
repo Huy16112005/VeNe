@@ -142,6 +142,13 @@ final class OrganizerService
             if ($id && isset($old) && !(int)$old['DaDang']) {
                 $this->syncDraftTicketTypes($id, $data, $free, $capacity);
             }
+            // Chỉ thông báo khi BTC thực sự thay đổi dữ liệu của sự kiện đã công khai.
+            // Thông báo và cập nhật sự kiện được commit cùng giao dịch.
+            if ($id && isset($old) && (int)$old['DaDang'] === 1) {
+                require_once __DIR__ . '/NotificationService.php';
+                $after = $this->event($id, true);
+                veneNotifyEventChanged($this->db, $old, $after);
+            }
             return $id;
         });
     }
