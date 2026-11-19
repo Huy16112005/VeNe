@@ -27,3 +27,5 @@ jobs:
         run: php tests/sepay-smoke.php
       - name: SePay embedded QR Test Mode smoke tests (no credentials)
         run: php tests/sepay-qr-test-smoke.php
+      - name: Ticket email QR PNG smoke tests (no DB or SMTP)
+        run: php tests/ticket-email-smoke.php
