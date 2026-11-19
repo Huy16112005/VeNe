@@ -86,7 +86,7 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
      <strong class="ntg-pill"><?= $ended?'Đã bắt đầu':'Còn vé' ?></strong>
    </div>
  </div>
- <section class="ntg-panel ntg-detail-content">
+ <section class="ntg-panel ntg-detail-content <?= $seating ? '' : 'ntg-detail-content--no-seatmap' ?>">
    <div class="ntg-booking-layout <?= $seating ? 'has-seatmap' : 'no-seatmap' ?>">
    <?php if($seating):?>
      <div class="ntg-booking-seatmap">
