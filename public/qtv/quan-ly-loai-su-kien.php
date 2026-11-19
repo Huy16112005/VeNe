@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $types = $svc->eventTypes();
 qtv_page_start('Quản lý loại sự kiện', 'types');
 ?>
-<section class="panel page-heading"><div><h1>Quản lý loại sự kiện</h1><p>Phân loại sự kiện để người tham gia dễ tìm kiếm.</p></div></section>
+<section class="panel page-heading"><div><h1>Quản lý loại sự kiện</h1></div></section>
 
 <section class="panel">
   <h2 class="section-title">THÊM LOẠI SỰ KIỆN</h2>
