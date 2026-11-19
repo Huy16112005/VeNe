@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/VeneMailer.php';
 
 /** Nghiệp vụ của quản trị viên: tài khoản, loại sự kiện, thống kê. */
 final class AdminService
@@ -88,32 +89,51 @@ final class AdminService
     }
 
     /**
-     * Tạo tài khoản Ban tổ chức hoặc Quản trị viên.
-     * $d: role, username, password, và (với BTC) name, email, phone.
+     * Generate a unique username and temporary password, then email credentials.
+     * The account is committed only after the SMTP server accepts the email.
+     * $d: role, email (recipient), and for organizers name, phone.
+     * Returns non-sensitive details for the confirmation banner.
      */
-    public function createAccount(array $d): int
+    public function createAccount(array $d): array
     {
         $role = (string)($d['role'] ?? '');
-        if (!in_array($role, [ROLE_ORGANIZER, ROLE_ADMIN], true)) throw new DomainException('Vai trò không hợp lệ.');
-        $username = trim((string)($d['username'] ?? ''));
-        $password = (string)($d['password'] ?? '');
-        if ($err = validate_username($username)) throw new DomainException($err);
-        if ($err = validate_password($password)) throw new DomainException($err);
+        if (!in_array($role, [ROLE_ORGANIZER, ROLE_ADMIN], true)) {
+            throw new DomainException('Vai trò không hợp lệ.');
+        }
 
         $name = trim((string)preg_replace('/\s+/u', ' ', (string)($d['name'] ?? '')));
         $email = trim((string)($d['email'] ?? ''));
         $phone = preg_replace('/[\s.]/', '', (string)($d['phone'] ?? ''));
+        if ($err = validate_email($email)) throw new DomainException($err);
         if ($role === ROLE_ORGANIZER) {
-            if ($name === '' || mb_strlen($name) > 150) throw new DomainException('Tên ban tổ chức bắt buộc, tối đa 150 ký tự.');
-            if ($err = validate_email($email)) throw new DomainException($err);
+            if ($name === '' || mb_strlen($name) > 150) {
+                throw new DomainException('Tên ban tổ chức bắt buộc, tối đa 150 ký tự.');
+            }
             if ($err = validate_phone($phone)) throw new DomainException($err);
             $stmt = $this->db->prepare('SELECT COUNT(*) FROM bantochuc WHERE Email = ?');
             $stmt->execute([$email]);
-            if ((int)$stmt->fetchColumn() > 0) throw new DomainException('Email này đã được dùng bởi một ban tổ chức khác.');
+            if ((int)$stmt->fetchColumn() > 0) {
+                throw new DomainException('Email này đã được dùng bởi một ban tổ chức khác.');
+            }
         }
-        $stmt = $this->db->prepare('SELECT COUNT(*) FROM taikhoandangnhap WHERE TenDangNhap = ?');
-        $stmt->execute([$username]);
-        if ((int)$stmt->fetchColumn() > 0) throw new DomainException('Tên đăng nhập đã tồn tại.');
+
+        // Fail before making DB changes when outgoing mail is not configured.
+        new VeneMailer();
+
+        $prefix = $role === ROLE_ORGANIZER ? 'btc_' : 'qtv_';
+        $username = '';
+        $check = $this->db->prepare('SELECT 1 FROM taikhoandangnhap WHERE TenDangNhap = ?');
+        for ($attempt = 0; $attempt < 10; $attempt++) {
+            $candidate = $prefix . bin2hex(random_bytes(5));
+            $check->execute([$candidate]);
+            if (!$check->fetchColumn()) {
+                $username = $candidate;
+                break;
+            }
+        }
+        if ($username === '') throw new DomainException('Chưa thể tạo tên đăng nhập duy nhất. Vui lòng thử lại.');
+        // Strong one-time password; only its hash is stored in the database.
+        $password = 'Vn' . bin2hex(random_bytes(10)) . '7!';
 
         $this->db->beginTransaction();
         try {
@@ -126,11 +146,17 @@ final class AdminService
             } else {
                 $this->db->prepare('INSERT INTO quantrivien (MaTaiKhoan) VALUES (?)')->execute([$id]);
             }
+
+            // SMTP failures roll back both account and profile, avoiding a user
+            // that cannot retrieve their generated credentials.
+            veneEmailNewAccount($email, $username, $password, $role, $name);
             $this->db->commit();
-            return $id;
+            return ['id' => $id, 'username' => $username, 'email' => $email];
         } catch (Throwable $ex) {
-            $this->db->rollBack();
-            if ($ex instanceof PDOException && (string)$ex->getCode() === '23000') throw new DomainException('Tên đăng nhập hoặc email đã tồn tại.');
+            if ($this->db->inTransaction()) $this->db->rollBack();
+            if ($ex instanceof PDOException && (string)$ex->getCode() === '23000') {
+                throw new DomainException('Tên đăng nhập hoặc email đã tồn tại. Vui lòng thử lại.');
+            }
             throw $ex;
         }
     }
