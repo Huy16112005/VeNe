@@ -103,13 +103,15 @@ final class AdminService
 
         $name = trim((string)preg_replace('/\s+/u', ' ', (string)($d['name'] ?? '')));
         $email = trim((string)($d['email'] ?? ''));
-        $phone = preg_replace('/[\s.]/', '', (string)($d['phone'] ?? ''));
+        $phone = trim((string)($d['phone'] ?? ''));
         if ($err = validate_email($email)) throw new DomainException($err);
         if ($role === ROLE_ORGANIZER) {
             if ($name === '' || mb_strlen($name) > 150) {
                 throw new DomainException('Tên ban tổ chức bắt buộc, tối đa 150 ký tự.');
             }
-            if ($err = validate_phone($phone)) throw new DomainException($err);
+            if ($phone !== '' && !preg_match('/^0[0-9]{9}$/D', $phone)) {
+                throw new DomainException('Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng 0.');
+            }
             $stmt = $this->db->prepare('SELECT COUNT(*) FROM bantochuc WHERE Email = ?');
             $stmt->execute([$email]);
             if ((int)$stmt->fetchColumn() > 0) {
