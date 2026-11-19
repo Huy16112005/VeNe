@@ -52,6 +52,12 @@ if($_SERVER['REQUEST_METHOD']==='POST' && ($_POST['action']??'')==='place'){
        if($error!=='')throw new DomainException($error);
        $orderId=ntgCreateOrder((int)$event['MaSuKien'],$requested,$person);
        unset($_SESSION['ntg_draft']);
+       // Vé miễn phí đã được xác nhận trong DB; gửi email sau khi commit.
+       // Lỗi SMTP không được khiến người dùng đặt thêm vé ngoài ý muốn.
+       if($total<=0){
+           require_once __DIR__.'/../../app/core/TicketEmailService.php';
+           veneDispatchPaidTicketEmail($orderId);
+       }
        redirect(($total<=0?'ntg/ket-qua-thanh-toan.php':'ntg/thanh-toan-sepay.php').'?don='.$orderId);
     }catch(DomainException $ex){$error=$ex->getMessage();}
 }
