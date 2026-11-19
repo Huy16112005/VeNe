@@ -90,6 +90,12 @@
 /* Event booking: zone diagram and compact ticket chooser side by side. */
 .ntg-booking-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:stretch}
 .ntg-booking-layout.no-seatmap{grid-template-columns:1fr}
+/* Without a seat diagram, keep the whole booking card comfortably narrow. */
+.ntg-detail-content.ntg-detail-content--no-seatmap{width:100%;max-width:880px;margin:16px auto 0}
+.ntg-detail-content--no-seatmap .ntg-booking-tickets{width:100%;min-width:0}
+@media(max-width:480px){
+  .ntg-detail-content.ntg-detail-content--no-seatmap{max-width:100%}
+}
 .ntg-booking-seatmap,.ntg-booking-tickets{min-width:0}
 .ntg-booking-layout .ntg-seatmap{width:100%;max-width:none;max-height:none;height:auto;object-fit:contain;margin:14px 0 0}
 .ntg-booking-layout .ntg-booking-seatmap h2,.ntg-booking-layout .ntg-booking-tickets h2{margin-top:0;margin-bottom:18px}
