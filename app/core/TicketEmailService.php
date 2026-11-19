@@ -82,9 +82,9 @@ function veneDispatchPaidTicketEmail(int $invoiceId): string
     $pdo = db();
     try {
         // Only a confirmed invoice with real tickets can trigger an email.
-        $stmt = $pdo->prepare("SELECT d.MaHoaDon, n.Email, n.TenNguoiThamGia,
+        $stmt = $pdo->prepare("SELECT d.MaHoaDon, d.MaNguoiThamGia, n.Email, n.TenNguoiThamGia,
                    v.MaVe, v.MaQR, l.TenLoaiVe, l.GiaVe,
-                   s.TenSuKien, s.ThoiGianBatDau, s.DiaDiemToChuc
+                   s.MaSuKien, s.TenSuKien, s.ThoiGianBatDau, s.DiaDiemToChuc
             FROM hoadon h
             JOIN dangky d ON d.MaHoaDon=h.MaHoaDon
             JOIN nguoithamgia n ON n.MaNguoiThamGia=d.MaNguoiThamGia
@@ -185,6 +185,22 @@ function veneDispatchPaidTicketEmail(int $invoiceId): string
         $done = $pdo->prepare("UPDATE email_ve SET TrangThai='DA_GUI', DaGuiLuc=NOW(), KhoaGui=NULL,
             LoiCuoi=NULL WHERE MaHoaDon=? AND KhoaGui=? AND TrangThai='DANG_GUI'");
         $done->execute([$invoiceId, $key]);
+        // Chỉ tạo thông báo khi mail đã được SMTP tiếp nhận và đã ghi DA_GUI.
+        // Nếu thông báo bị lỗi, không gửi lại email và không đổi kết quả gửi.
+        if ($done->rowCount() === 1) {
+            try {
+                require_once __DIR__ . '/NotificationService.php';
+                veneNotifyTicketEmailSent(
+                    $pdo,
+                    (int)$first['MaNguoiThamGia'],
+                    (int)$first['MaSuKien'],
+                    $invoiceId,
+                    (string)$first['TenSuKien']
+                );
+            } catch (Throwable $notifyError) {
+                error_log('VéNè ticket email notification: ' . $notifyError->getMessage());
+            }
+        }
         return 'sent';
     } catch (Throwable $ex) {
         error_log('VéNè ticket email ' . $invoiceId . ': ' . $ex->getMessage());
