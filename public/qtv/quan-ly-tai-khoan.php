@@ -14,6 +14,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             foreach ($old as $key => $_) $old[$key] = trim((string)($_POST[$key] ?? ''));
             $created = $svc->createAccount($old);
             flash('Đã tạo tài khoản ' . $created['username'] . '. Máy chủ email đã tiếp nhận thông tin đăng nhập gửi tới ' . $created['email'] . '.');
+        } elseif ($action === 'reset_admin_password') {
+            $svc->resetPassword((int)($_POST['id'] ?? 0), (string)($_POST['password'] ?? ''));
+            flash('Đã đặt lại mật khẩu Quản trị viên.');
         } elseif ($action === 'delete') {
             $svc->deleteAccount((int)($_POST['id'] ?? 0));
             flash('Đã xóa tài khoản.');
@@ -76,6 +79,9 @@ qtv_page_start('Quản lý tài khoản', 'accounts', ['assets/css/qtv/quan-ly-t
       <td><?= e($acc['Email'] ?: '—') ?><small><?= e($acc['SoDienThoai'] ?: '') ?></small></td>
       <td><span class="badge <?= $roleBadge[$acc['VaiTro']] ?? 'neutral' ?>"><?= e(role_label($acc['VaiTro'])) ?></span></td>
       <td><div class="actions">
+        <?php if ($acc['VaiTro'] === ROLE_ADMIN): ?>
+          <button type="button" class="small outline" data-dialog-open="reset-admin-password" data-fill="<?= e(json_encode(['id' => $id], JSON_UNESCAPED_UNICODE)) ?>" data-title="<?= e($acc['TenDangNhap']) ?>">Đặt lại mật khẩu</button>
+        <?php endif; ?>
         <form method="post" data-confirm="<?= e('Xóa tài khoản “' . $acc['TenDangNhap'] . '”? Hành động này không thể hoàn tác.') ?>">
           <?= csrf_field() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?= $id ?>">
           <button class="small danger" <?= $self ? 'disabled' : '' ?> title="<?= $self ? 'Không thể xóa tài khoản đang đăng nhập' : 'Xóa tài khoản' ?>">Xóa</button>
@@ -87,5 +93,24 @@ qtv_page_start('Quản lý tài khoản', 'accounts', ['assets/css/qtv/quan-ly-t
 </section>
 <p class="hint">Không thể xóa ban tổ chức đã tạo sự kiện, người tham gia đã đăng ký vé, hoặc quản trị viên cuối cùng.</p>
 
+<dialog id="reset-admin-password" aria-labelledby="reset-admin-password-title">
+  <h2 id="reset-admin-password-title">Đặt lại mật khẩu Quản trị viên</h2>
+  <p class="hint dialog-subject"></p>
+  <form method="post" id="reset-admin-password-form">
+    <?= csrf_field() ?>
+    <input type="hidden" name="action" value="reset_admin_password">
+    <input type="hidden" name="id" value="0">
+    <label>Mật khẩu mới
+      <input type="password" name="password" id="reset-admin-password-input"
+             required minlength="8" maxlength="72" autocomplete="new-password"
+             aria-describedby="reset-admin-password-help">
+      <span id="reset-admin-password-help" class="field-help admin-password-help" aria-live="polite">Ít nhất 8 ký tự, gồm cả chữ và số.</span>
+    </label>
+    <div class="dialog-actions">
+      <button type="button" class="secondary" data-dialog-close>Hủy</button>
+      <button type="submit" id="reset-admin-password-submit" disabled>Xác nhận</button>
+    </div>
+  </form>
+</dialog>
 <script src="<?= e(url('assets/js/qtv/quan-ly-tai-khoan.js')) ?>" defer></script>
 <?php qtv_page_end(); ?>
