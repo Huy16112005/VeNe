@@ -50,7 +50,6 @@ qtv_page_start('Yêu cầu Ban tổ chức', 'organizer-requests', ['assets/css/
 ?>
 <section class="panel">
   <h1 class="qtv-organizer-request-title">Yêu cầu Ban tổ chức</h1>
-  <p class="qtv-organizer-request-intro">Những đơn vị muốn đăng sự kiện sẽ gửi thông tin từ footer VéNè. Bạn cần liên hệ qua email hoặc số điện thoại, xác minh đơn vị trước khi cấp tài khoản Ban tổ chức.</p>
 </section>
 
 <section class="panel">
