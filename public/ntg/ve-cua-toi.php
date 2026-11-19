@@ -49,7 +49,9 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
   <?php $tickets=ntgOrderTickets($orderId,$person); ?>
   <section class="ntg-ticket-group">
   <h2><?=e($order['TenSuKien'])?> · <?=count($tickets)?> vé</h2>
-  <?php if(($emailStatus['TrangThai']??'')!=='DA_GUI' && ($emailStatus['TrangThai']??'')!=='DANG_GUI'):?>
+  <?php if(($emailStatus['TrangThai']??'')!=='DA_GUI'
+    && ($emailStatus['TrangThai']??'')!=='DANG_GUI'
+    && (int)($emailStatus['SoLanThu']??0)<6):?>
     <form method="post" class="ntg-ticket-email-action">
       <?=csrf_field()?><input type="hidden" name="action" value="email_tickets">
       <button type="submit" class="ntg-secondary-link">Gửi vé đến email</button>
