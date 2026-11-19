@@ -8,7 +8,7 @@ $totalEvents = array_sum(array_map('intval', $s['byStatus']));
 $checkinRate = $s['tickets'] > 0 ? round($s['checkedIn'] / $s['tickets'] * 100) : 0;
 qtv_page_start('Thống kê', 'stats', ['assets/css/qtv/thong-ke.css']);
 ?>
-<section class="panel page-heading"><div><h1>Thống kê hệ thống</h1><p>Số liệu tổng hợp về sự kiện, vé và đăng ký.</p></div></section>
+<section class="panel page-heading"><div><h1>Thống kê hệ thống</h1></div></section>
 
 <div class="summary-grid">
   <?php foreach ([0, 1, 2] as $st): ?>
