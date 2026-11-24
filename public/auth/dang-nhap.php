@@ -29,7 +29,6 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 <section class="login-card">
  <a class="brand" href="<?=e(url('index.php'))?>"><span class="brand-mark" style="background:transparent;position:relative;flex-shrink:0;overflow:hidden" aria-hidden="true"><img src="<?= e(url('assets/images/logo-vene.png')) ?>" alt="" style="position:absolute;top:50%;left:50%;width:160%;height:160%;max-width:none;object-fit:contain;transform:translate(-50%,-50%)"></span> VéNè</a>
  <h1>Chào mừng đến VéNè</h1>
- <p class="hint">Đăng nhập để truy cập khu vực dành cho bạn.</p>
  <?php if($error):?><div class="notice error" role="alert"><?=e($error)?></div><?php endif;?>
  <form method="post">
  <?=csrf_field()?>
