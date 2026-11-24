@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__.'/../../app/core/ReservationService.php';
 require_once __DIR__.'/../../app/core/SePayQrTestService.php';
+require_once __DIR__.'/../../app/core/SePayQrLiveService.php';
 $person=ntgLoginRequired();
 $id=(int)($_GET['don']??0);
 $order=ntgOrder($id,$person);
@@ -20,15 +21,29 @@ $deadline=$order?date('d/m/Y H:i:s',reservationDeadline((string)$order['NgayLap'
 // The two SePay products have separate checkout flows. Embedded QR is available
 // only for newly reserved orders that were never opened on Payment Gateway.
 $qrTestCfg=sepayQrTestConfig();
+$qrLiveEnabled=sepayQrLiveEnabled();
+$qrLiveCfg=sepayQrLiveConfig();
 $checkoutStarted=false;
 if($order){
     $startedStatement=db()->prepare('SELECT ThanhToanBatDauLuc FROM hoadon WHERE MaHoaDon=?');
     $startedStatement->execute([$id]);
     $checkoutStarted=$startedStatement->fetchColumn()!==null;
 }
-$embeddedQr=$order && $qrTestCfg && !$checkoutStarted
+$liveQrReady=false;
+if($order && $qrLiveCfg && $order['TrangThaiThanhToan']==='CHO_THANH_TOAN' && !$expired){
+    try {
+        $liveQrReady=sepayQrLiveMarkCheckout($id);
+    } catch(Throwable $ex){
+        error_log('VéNè Live QR checkout: '.$ex->getMessage());
+        $error='Không thể chuẩn bị thanh toán Live. Vui lòng kiểm tra migration 009 và cấu hình SePay.';
+    }
+}
+$testQrReady=$order && $qrTestCfg && !$checkoutStarted
     && $order['TrangThaiThanhToan']==='CHO_THANH_TOAN' && !$expired;
-$qrImageUrl=$embeddedQr?sepayQrTestImageUrl($order,$qrTestCfg):null;
+$embeddedQr=$liveQrReady || $testQrReady;
+$qrCfg=$liveQrReady?$qrLiveCfg:$qrTestCfg;
+$qrImageUrl=$liveQrReady?sepayQrLiveImageUrl($order,$qrLiveCfg)
+    :($testQrReady?sepayQrTestImageUrl($order,$qrTestCfg):null);
 
 // Viewing this page must NOT mark checkout as started. Only the user's
 // explicit payment click creates a signed SePay handoff.
@@ -42,9 +57,13 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         }elseif(!$order || $order['TrangThaiThanhToan']!=='CHO_THANH_TOAN' || $expired){
             $error='Đơn này đã hết hạn hoặc không còn chờ thanh toán.';
         }elseif($embeddedQr){
-            $error='Đơn này đang dùng mã QR Test Mode trực tiếp trên VéNè.';
+            $error=$liveQrReady
+                ? 'Đơn này đã có mã QR chuyển khoản thật, vui lòng quét QR để thanh toán.'
+                : 'Đơn này đang dùng mã QR Test Mode trực tiếp trên VéNè.';
         }elseif(!$config){
-            $error='Chưa cấu hình SePay Sandbox.';
+            $error=$qrLiveEnabled
+                ? 'SePay Live chưa được cấu hình hợp lệ hoặc đơn đã bắt đầu thanh toán bằng phương thức khác.'
+                : 'Chưa cấu hình SePay Sandbox.';
         }elseif(!reservationMarkCheckout($id)){
             $error='Không thể mở thanh toán cho đơn này. Vui lòng tải lại trang.';
         }else{
@@ -106,7 +125,7 @@ if($order){
         $ticketLines[$typeId]['qty']++;
     }
 }
-$ntgTitle='Thanh toán SePay Sandbox';
+$ntgTitle=$qrLiveEnabled?'Thanh toán chuyển khoản ngân hàng':'Thanh toán SePay Sandbox';
 require __DIR__.'/../../app/views/partials/ntg/header.php';
 ?>
 
@@ -115,7 +134,9 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
     <header class="ntg-page-title ntg-sepay-header">
       <div class="ntg-sepay-header-copy">
         <h1>Thanh toán SePay</h1>
-        <?php if(!$embeddedQr):?><p>Thanh toán thử nghiệm bằng QR chuyển khoản trên SePay Sandbox.</p><?php endif;?>
+        <?php if(!$embeddedQr):?><p><?=e($qrLiveEnabled
+            ? 'Thanh toán bằng chuyển khoản ngân hàng thật qua SePay Live.'
+            : 'Thanh toán thử nghiệm bằng QR chuyển khoản trên SePay Sandbox.')?></p><?php endif;?>
       </div>
       <?php if($order && $order['TrangThaiThanhToan']==='CHO_THANH_TOAN' && !$expired):?>
       <div class="ntg-sepay-timer" role="timer" aria-label="Thời gian giữ vé còn lại" title="Giữ vé đến <?=e($deadline)?>">
@@ -135,23 +156,28 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
               data-status-url="<?=e(url('ntg/trang-thai-qr.php?don='.$id))?>"
               data-success-url="<?=e(url('ntg/ket-qua-thanh-toan.php?don='.$id))?>">
             <div class="ntg-embedded-qr-picture">
-              <img src="<?=e($qrImageUrl)?>" alt="Mã VietQR Test Mode cho <?=e(sepayInvoice($id))?>" width="210" height="210">
+              <img src="<?=e($qrImageUrl)?>" alt="Mã VietQR <?= $liveQrReady?'chuyển khoản thật':'Test Mode' ?> cho <?=e(sepayInvoice($id))?>" width="210" height="210">
             </div>
             <div class="ntg-embedded-qr-info">
               <p class="ntg-embedded-qr-amount"><?=e(ntgMoney((float)$order['TongTien']))?></p>
-              <div class="ntg-embedded-qr-line"><span>Ngân hàng Test Mode</span><strong><?=e($qrTestCfg['bank'])?></strong></div>
-              <div class="ntg-embedded-qr-line"><span>Số tài khoản giả lập</span><strong><?=e($qrTestCfg['account_number'])?></strong></div>
-              <?php if($qrTestCfg['account_name']!==''):?>
-              <div class="ntg-embedded-qr-line"><span>Tên tài khoản</span><strong><?=e($qrTestCfg['account_name'])?></strong></div>
+              <div class="ntg-embedded-qr-line"><span><?= $liveQrReady?'Ngân hàng nhận':'Ngân hàng Test Mode' ?></span><strong><?=e($qrCfg['bank'])?></strong></div>
+              <div class="ntg-embedded-qr-line"><span><?= $liveQrReady?'Số tài khoản nhận':'Số tài khoản giả lập' ?></span><strong><?=e($qrCfg['account_number'])?></strong></div>
+              <?php if($qrCfg['account_name']!==''):?>
+              <div class="ntg-embedded-qr-line"><span>Tên tài khoản</span><strong><?=e($qrCfg['account_name'])?></strong></div>
               <?php endif;?>
-              <div class="ntg-embedded-qr-line"><span>Nội dung</span><strong><?=e(sepayQrTestCode($id))?></strong></div>
+              <div class="ntg-embedded-qr-line"><span>Nội dung</span><strong><?=e($liveQrReady?sepayQrLiveCode($id):sepayQrTestCode($id))?></strong></div>
+              <?php if($liveQrReady):?>
+              <p class="ntg-sepay-note">Đây là chuyển khoản tiền thật. Chỉ chuyển đúng số tiền và nội dung hiển thị. Nếu đã chuyển nhưng chưa được xác nhận, không chuyển lần nữa; hãy liên hệ QTV để đối soát.</p>
+              <?php endif;?>
               <p class="ntg-embedded-qr-wait" id="vene-qr-wait" role="status" aria-live="polite">Đang chờ xác nhận thanh toán…</p>
             </div>
           </div>
         <?php else:?>
           <h2>CỔNG THANH TOÁN</h2>
           <h3 class="ntg-pay-logo">SePay</h3>
-          <p class="ntg-sandbox">Môi trường Sandbox – không phát sinh tiền thật.</p>
+          <p class="ntg-sandbox"><?=e($qrLiveEnabled
+              ? 'SePay Live – giao dịch chuyển khoản bằng tiền thật.'
+              : 'Môi trường Sandbox – không phát sinh tiền thật.')?></p>
           <p class="ntg-sepay-note">Đơn chỉ được xác nhận thanh toán khi hệ thống nhận IPN hợp lệ từ SePay.</p>
         <?php endif;?>
 
@@ -159,9 +185,13 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
         <?php if($order['TrangThaiThanhToan']==='DA_HUY'):?>
           <div class="ntg-alert">Đơn đã hết hạn giữ vé và đã được hủy an toàn. Vé đã được trả về kho.</div>
         <?php elseif($expired):?>
-          <div class="ntg-alert">Đã quá 15 phút giữ vé. Hệ thống đang đối soát với SePay; chưa thể tiếp tục thanh toán hoặc giải phóng vé cho đến khi SePay xác nhận hủy.</div>
-        <?php elseif($order['TrangThaiThanhToan']==='CHO_THANH_TOAN' && !$config):?>
-          <div class="ntg-alert">Chưa cấu hình Merchant ID và Secret Key Sandbox trong app/config/local.php. Đơn vẫn chờ thanh toán.</div>
+          <div class="ntg-alert"><?=e($qrLiveEnabled
+              ? 'Đơn đã quá 15 phút. Không chuyển khoản nữa. Nếu đã chuyển tiền, vui lòng liên hệ QTV để đối soát; hệ thống không tự xác nhận giao dịch muộn.'
+              : 'Đã quá 15 phút giữ vé. Hệ thống đang đối soát với SePay; chưa thể tiếp tục thanh toán hoặc giải phóng vé cho đến khi SePay xác nhận hủy.')?></div>
+        <?php elseif($order['TrangThaiThanhToan']==='CHO_THANH_TOAN' && !$embeddedQr && !$config):?>
+          <div class="ntg-alert"><?=e($qrLiveEnabled
+              ? 'SePay Live chưa sẵn sàng hoặc đơn đã bắt đầu thanh toán qua kênh khác. Kiểm tra cấu hình ngân hàng, webhook HTTPS và migration 009.'
+              : 'Chưa cấu hình Merchant ID và Secret Key Sandbox trong app/config/local.php. Đơn vẫn chờ thanh toán.')?></div>
         <?php endif;?>
       </section>
 
@@ -206,7 +236,7 @@ require __DIR__.'/../../app/views/partials/ntg/header.php';
         <?php elseif($order['TrangThaiThanhToan']==='DA_HUY' || $expired):?>
           <?php /* No checkout action while canceled or pending gateway cancellation. */ ?>
         <?php elseif($embeddedQr):?>
-          <span class="ntg-embedded-qr-action">Đang chờ giao dịch Test Mode…</span>
+          <span class="ntg-embedded-qr-action"><?=e($liveQrReady?'Đang chờ chuyển khoản được SePay xác nhận…':'Đang chờ giao dịch Test Mode…')?></span>
         <?php elseif($config):?>
           <form method="post" action="<?=e(url('ntg/thanh-toan-sepay.php?don='.$id))?>" data-sepay-checkout>
             <?=csrf_field()?>
