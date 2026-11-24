@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title><?= e($title) ?> · VéNè</title><meta name="csrf-token" content="<?= e(csrf()) ?>">
+<title><?= e($title) ?> · VéNè</title>
+<link rel="icon" type="image/png" href="<?= e(url('assets/images/logo-vene.png')) ?>">
+<meta name="csrf-token" content="<?= e(csrf()) ?>">
 <link rel="stylesheet" href="<?= e(url('assets/css/common/global.css')) ?>">
 <?php foreach ($styles as $css): ?><link rel="stylesheet" href="<?= e(url($css)) ?>">
 <?php endforeach; ?></head><body>
