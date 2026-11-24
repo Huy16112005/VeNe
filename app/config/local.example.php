@@ -41,4 +41,18 @@ return [
     //     'account_name' => 'VENE TEST',
     //     'webhook_secret' => 'PASTE-AT-LEAST-32-CHARS-OF-TEST-MODE-HMAC-SECRET',
     // ],
+
+    // SePay LIVE bank transfers: REAL MONEY. Follow docs/SEPAY_LIVE.md first.
+    // Install migration 009, connect your REAL bank account to SePay Live,
+    // create an HTTPS Live webhook with auth type API Key, JSON body, event In.
+    // IMPORTANT: when enabled, disable 'sepay_qr_test'. Never commit local.php.
+    // 'sepay_qr_live' => [
+    //     'enabled' => false, // enable ONLY after webhook & bank checks are complete
+    //     'bank' => 'MB', // actual receiving bank's VietQR code
+    //     'account_number' => 'YOUR_REAL_BANK_ACCOUNT',
+    //     // 'receiving_account_number' => 'YOUR_REAL_BANK_ACCOUNT', // if different
+    //     'account_name' => 'YOUR_BANK_ACCOUNT_NAME',
+    //     'webhook_url' => 'https://YOUR-PUBLIC-HOST/VeNe/public/api/sepay-qr-live-webhook.php',
+    //     'webhook_api_key' => 'GENERATE_A_RANDOM_PRIVATE_KEY_AT_LEAST_32_CHARS',
+    // ],
 ];
