@@ -4,6 +4,8 @@
 > Bạn phải kiểm thử Webhook và nghiệp vụ bằng chính tài khoản ngân hàng thật
 > trước khi nhận thanh toán của người khác. Không đăng API Key hay số tài khoản cá nhân lên GitHub.
 
+> Nếu VéNè đang chạy trên Mac/XAMPP, xem hướng dẫn tạo HTTPS chỉ dành cho Webhook: [HTTPS_SEPAY_LIVE_MAC.md](HTTPS_SEPAY_LIVE_MAC.md). Quick Tunnel chỉ phục vụ kiểm thử và **không thích hợp thu tiền thật từ người dùng** vì URL tạm và dễ gián đoạn.
+
 ## 1. Cách hoạt động
 
 NTG mở thanh toán → VéNè giữ vé 15 phút, ghi nhận kênh SEPAY_QR_LIVE
