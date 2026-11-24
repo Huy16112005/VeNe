@@ -19,6 +19,8 @@ if ($ntgViewer) {
   <meta name="theme-color" content="#7655e8">
   <meta name="description" content="VéNè – khám phá các sự kiện âm nhạc, nghệ thuật, thể thao và giải trí.">
   <title><?= e($ntgTitle) ?> · VéNè</title>
+<link rel="icon" type="image/png" href="<?= e(url('assets/images/logo-vene.png')) ?>">
+
   <?php foreach (['trang-chu.css', 'dat-ve.css'] as $cssFile):
     $cssPath = dirname(__DIR__, 4) . '/public/assets/css/ntg/' . $cssFile;
     $cssVersion = is_file($cssPath) ? (string)filemtime($cssPath) : '1';
@@ -31,7 +33,7 @@ if ($ntgViewer) {
 <header class="ntg-header">
   <div class="ntg-header-inner">
     <a class="ntg-brand" href="<?= e(url('ntg/kham-pha-su-kien.php')) ?>" aria-label="VéNè – Trang chủ">
-      <span class="ntg-brand-mark">V</span><span>VéNè</span>
+      <span class="ntg-brand-mark" style="background:transparent;position:relative;flex-shrink:0;overflow:hidden" aria-hidden="true"><img src="<?= e(url('assets/images/logo-vene.png')) ?>" alt="" style="position:absolute;top:50%;left:50%;width:160%;height:160%;max-width:none;object-fit:contain;transform:translate(-50%,-50%)"></span><span>VéNè</span>
     </a>
     <nav class="ntg-nav" aria-label="Điều hướng chính">
       <a class="<?= $ntgActive === 'kham-pha' ? 'is-active' : '' ?>" href="<?= e(url('ntg/kham-pha-su-kien.php')) ?>">Khám phá</a>
