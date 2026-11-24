@@ -9,6 +9,8 @@ require_once __DIR__.'/ParticipantService.php';
 function sepayConfig(): ?array {
     $file=dirname(__DIR__).'/config/local.php';
     $config=is_file($file)?require $file:[];
+    // Real bank transfer and sandbox gateway must not be offered together.
+    if (($config['sepay_qr_live']['enabled'] ?? false) === true) return null;
     $sepay=$config['sepay']??[];
     if (!is_array($sepay) || empty($sepay['merchant_id']) || empty($sepay['secret_key'])) return null;
     if (!str_starts_with((string)$sepay['merchant_id'],'SP-TEST-')) return null; // Sandbox only.
