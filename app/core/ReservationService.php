@@ -44,6 +44,21 @@ function reservationExpireInvoice(int $invoiceId): string {
             return 'canceled';
         }
 
+        // Live QR represents REAL money in flight. Never call the Sandbox
+        // cancellation endpoint or release its tickets on the timer alone.
+        // Keep compatibility with old Test Mode databases before migration 009.
+        try {
+            $channelQuery=$pdo->prepare('SELECT KenhThanhToan FROM hoadon WHERE MaHoaDon=?');
+            $channelQuery->execute([$invoiceId]);
+            if($channelQuery->fetchColumn()==='SEPAY_QR_LIVE'){
+                $pdo->commit();
+                return 'reconcile';
+            }
+        } catch(PDOException $ex){
+            // The column is introduced by migration 009. Before it is installed,
+            // Live QR cannot be issued, and older Sandbox orders still work.
+            if($ex->getCode()!=='42S22')throw $ex;
+        }
         $cfg=sepayConfig();
         if(!$cfg || !function_exists('curl_init')){
             $pdo->commit();return 'reconcile';
