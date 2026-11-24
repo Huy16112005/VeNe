@@ -12,6 +12,8 @@ require_once __DIR__.'/SepayService.php';
 function sepayQrTestConfig(): ?array {
     $file=dirname(__DIR__).'/config/local.php';
     $local=is_file($file)?require $file:[];
+    // A simulated bank account must never be offered alongside real-money Live.
+    if (is_array($local) && ($local['sepay_qr_live']['enabled'] ?? false) === true) return null;
     $cfg=is_array($local)?($local['sepay_qr_test']??null):null;
     if(!is_array($cfg) || ($cfg['enabled']??false)!==true) return null;
 
