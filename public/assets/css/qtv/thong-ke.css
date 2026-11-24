@@ -1,0 +1,5 @@
+.hbar { display: grid; grid-template-columns: minmax(90px, 180px) 1fr 40px; gap: 14px; align-items: center; margin: 16px 0; font-size: 13px; }
+.hbar-label { overflow-wrap: anywhere; }
+.hbar-track { display: block; height: 10px; background: #eee9ff; border-radius: 8px; overflow: hidden; }
+.hbar-fill { display: block; height: 100%; background: var(--purple); border-radius: 8px; min-width: 2px; }
+.hbar b { text-align: right; }

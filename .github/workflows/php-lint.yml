@@ -1,0 +1,33 @@
+name: PHP syntax checks
+
+on:
+  push:
+    branches: [qtv-auth-tich-hop]
+  pull_request:
+    branches: [ntg-01-kham-pha]
+
+jobs:
+  php-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, pdo_mysql
+      - name: Check every PHP file
+        run: |
+          set -e
+          find app public database tests scripts -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Validate Python QTV importer syntax
+        run: python3 -m py_compile scripts/import-qtv-tran.py
+      - name: SePay checkout smoke tests (no database or secrets)
+        run: php tests/sepay-smoke.php
+      - name: SePay embedded QR Test Mode smoke tests (no credentials)
+        run: php tests/sepay-qr-test-smoke.php
+      - name: Ticket email QR PNG smoke tests (no DB or SMTP)
+        run: php tests/ticket-email-smoke.php
+      - name: NTG event change notification smoke tests (no DB)
+        run: php tests/notification-smoke.php

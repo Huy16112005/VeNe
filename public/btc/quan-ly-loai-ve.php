@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../../app/core/bootstrap.php';
-$svc=service();$eventId=(int)($_GET['event']??0);$error='';$fieldErrors=[];$editId=(int)($_GET['edit']??0);
+$svc=service();if(($_SERVER['REQUEST_METHOD']??'GET')!=='GET') { http_response_code(405); exit('Hãy chỉnh sửa loại vé trong Sửa sự kiện.'); } redirect('btc/danh-sach-su-kien.php');$eventId=(int)($_GET['event']??0);$error='';$fieldErrors=[];$editId=(int)($_GET['edit']??0);
 $event=$eventId?$svc->event($eventId):null;
 if ($_SERVER['REQUEST_METHOD']==='POST') {
     try {

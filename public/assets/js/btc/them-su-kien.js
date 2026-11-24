@@ -5,6 +5,15 @@
   const validation = window.VeneFormValidation;
   const start = form.elements.ThoiGianBatDau, end = form.elements.ThoiGianKetThuc;
   const locked = form.dataset.timeLocked === '1';
+  // Safari hiển thị ngày/giờ giả định trong ô datetime-local rỗng.
+  // Chỉ ẩn phần chữ khi chưa có giá trị; không đặt ngày mặc định.
+  for (const field of [start, end]) {
+    const syncEmpty = () => { field.dataset.empty = field.value ? '0' : '1'; };
+    field.addEventListener('input', syncEmpty);
+    field.addEventListener('change', syncEmpty);
+    field.addEventListener('blur', syncEmpty);
+    syncEmpty();
+  }
   const serverTime = Number(form.dataset.serverNow), loadedAt = performance.now();
   const vietnamOffset = 7 * 60 * 60 * 1000;
   const displayDate = value => value.slice(0, 10).split('-').reverse().join('/');
@@ -36,7 +45,7 @@
   refreshDates();
   if (!locked) setInterval(refreshDates, 60000);
   const free = document.querySelector('#free-section');
-  if (!free) return; // Date validation must also run on the edit form.
+  if (!free) return; // Published events show a read-only ticket table.
   const paid = document.querySelector('#paid-section');
   const editors = document.querySelector('#ticket-editors');
   const prototype = editors.firstElementChild.cloneNode(true);
@@ -48,7 +57,7 @@
       editor.querySelector('.ticket-number').textContent = index + 1;
       editor.querySelectorAll('[data-name]').forEach(input => {
         input.name = `types[${index}][${input.dataset.name}]`;
-        input.disabled = isFree; input.required = !isFree && input.dataset.name !== 'MoTa';
+        input.disabled = isFree; input.required = !isFree && input.dataset.name !== 'MaLoaiVe' && input.dataset.name !== 'MoTa';
         if (input.disabled) validation?.clearField(input);
       });
       editor.querySelector('.remove-type').hidden = editors.children.length === 1;

@@ -8,12 +8,24 @@ function ntgMoney(float $amount): string {
     return number_format($amount, 0, ',', '.') . 'đ';
 }
 function ntgPerson(): ?array {
-    if (empty($_SESSION['ntg_account_id'])) return null;
-    $q = db()->prepare("SELECT n.*, a.TenDangNhap FROM nguoithamgia n
+    // account_id is authoritative for the unified login. Only fall back to the
+    // legacy NTG session when no unified account is present.
+    $accountId=(int)($_SESSION['account_id']??0);
+    $legacyId=(int)($_SESSION['ntg_account_id']??0);
+    if($accountId<=0)$accountId=$legacyId;
+    if($accountId<=0)return null;
+    $q=db()->prepare("SELECT n.*, a.TenDangNhap FROM nguoithamgia n
        JOIN taikhoandangnhap a ON a.MaTaiKhoan=n.MaTaiKhoan
        WHERE n.MaTaiKhoan=? AND a.VaiTro='NGUOI_THAM_GIA'");
-    $q->execute([(int)$_SESSION['ntg_account_id']]);
-    return $q->fetch() ?: null;
+    $q->execute([$accountId]);
+    $person=$q->fetch() ?: null;
+    if(!$person){
+        unset($_SESSION['ntg_account_id']);
+        return null;
+    }
+    $_SESSION['account_id']=$accountId;
+    $_SESSION['ntg_account_id']=$accountId;
+    return $person;
 }
 function ntgLoginRequired(): array {
     $me = ntgPerson();
@@ -22,7 +34,7 @@ function ntgLoginRequired(): array {
 }
 function ntgEvent(int $id): ?array {
     if ($id < 1) return null;
-    $stmt = db()->prepare("SELECT s.*, l.TenLoaiSuKien, b.TenBanToChuc FROM sukien s
+    $stmt = db()->prepare("SELECT s.*, l.TenLoaiSuKien, b.TenBanToChuc, b.GioiThieu AS GioiThieuBanToChuc FROM sukien s
       JOIN loaisukien l ON l.MaLoaiSuKien=s.MaLoaiSuKien
       JOIN bantochuc b ON b.MaBanToChuc=s.MaBanToChuc
       WHERE s.MaSuKien=? AND s.DaDang=1");
@@ -30,7 +42,10 @@ function ntgEvent(int $id): ?array {
     return $stmt->fetch() ?: null;
 }
 function ntgTicketTypes(int $id): array {
-    $s = db()->prepare("SELECT l.*, (SELECT COUNT(*) FROM ve v WHERE v.MaLoaiVe=l.MaLoaiVe) AS Issued
+    $s = db()->prepare("SELECT l.*, (SELECT COUNT(*) FROM ve v
+      JOIN dangky d ON d.MaVe=v.MaVe
+      JOIN hoadon h ON h.MaHoaDon=d.MaHoaDon
+      WHERE v.MaLoaiVe=l.MaLoaiVe AND h.TrangThaiThanhToan<>'DA_HUY') AS Issued
       FROM loaive l WHERE l.MaSuKien=? ORDER BY l.GiaVe DESC,l.MaLoaiVe");
     $s->execute([$id]);
     return $s->fetchAll();
@@ -45,6 +60,9 @@ function ntgImageUrl(?string $path): ?string {
 }
 function ntgCreateOrder(int $eventId, array $requested, array $person): int {
     if (!$requested) throw new DomainException('Vui lòng chọn ít nhất một vé.');
+    // Attempt verified cancellation of old reservations before checking stock.
+    require_once __DIR__.'/ReservationService.php';
+    reservationExpireBatch(3,$eventId);
     $pdo = db();
     $pdo->beginTransaction();
     try {
@@ -57,7 +75,45 @@ function ntgCreateOrder(int $eventId, array $requested, array $person): int {
         $stmt = $pdo->prepare('SELECT * FROM loaive WHERE MaSuKien=? ORDER BY MaLoaiVe FOR UPDATE');
         $stmt->execute([$eventId]); $types=$stmt->fetchAll();
         $byId=[];foreach($types as $row)$byId[(int)$row['MaLoaiVe']]=$row;
-        $counts = $pdo->prepare('SELECT MaLoaiVe,COUNT(*) FROM ve WHERE MaSuKien=? GROUP BY MaLoaiVe');
+        // Serialize orders for the same event through the locked sukien row above.
+        // Only ACTIVE pending invoices block a second checkout. Expired invoices
+        // still keep their own stock until safely reconciled, but must not trap this
+        // participant in an unpayable invoice forever.
+        $pendingStmt=$pdo->prepare("SELECT h.MaHoaDon FROM hoadon h
+            JOIN dangky d ON d.MaHoaDon=h.MaHoaDon
+            WHERE d.MaNguoiThamGia=? AND d.MaSuKien=?
+              AND h.TrangThaiThanhToan='CHO_THANH_TOAN'
+              AND h.NgayLap > DATE_SUB(NOW(), INTERVAL 15 MINUTE)
+            GROUP BY h.MaHoaDon ORDER BY h.MaHoaDon DESC LIMIT 1");
+        $pendingStmt->execute([(int)$person['MaNguoiThamGia'],$eventId]);
+        $pendingId=(int)($pendingStmt->fetchColumn() ?: 0);
+        if($pendingId>0){
+            // A retry with the identical selection resumes the existing invoice,
+            // rather than charging the user twice or reserving more tickets.
+            $oldStmt=$pdo->prepare('SELECT v.MaLoaiVe,COUNT(*) AS SoVe
+                FROM dangky d JOIN ve v ON v.MaVe=d.MaVe
+                WHERE d.MaHoaDon=? AND d.MaNguoiThamGia=? AND d.MaSuKien=?
+                GROUP BY v.MaLoaiVe');
+            $oldStmt->execute([$pendingId,(int)$person['MaNguoiThamGia'],$eventId]);
+            $old=[];
+            foreach($oldStmt->fetchAll() as $line) $old[(int)$line['MaLoaiVe']]=(int)$line['SoVe'];
+            $wanted=[];
+            foreach($requested as $typeId=>$count){
+                if(!ctype_digit((string)$typeId) || !ctype_digit((string)$count)
+                    || (int)$count<0 || (int)$count>10 || !isset($byId[(int)$typeId]))
+                    throw new DomainException('Lựa chọn vé không hợp lệ.');
+                if((int)$count>0) $wanted[(int)$typeId]=(int)$count;
+            }
+            ksort($old);ksort($wanted);
+            if($old!==$wanted)
+                throw new DomainException('Bạn đang có đơn VENE-'.str_pad((string)$pendingId,6,'0',STR_PAD_LEFT).
+                    ' chờ thanh toán cho sự kiện này. Vào Lịch sử đặt vé để hoàn tất đơn trước.');
+            $pdo->commit();
+            return $pendingId;
+        }
+        $counts = $pdo->prepare("SELECT v.MaLoaiVe,COUNT(*) FROM ve v
+            JOIN dangky d ON d.MaVe=v.MaVe JOIN hoadon h ON h.MaHoaDon=d.MaHoaDon
+            WHERE v.MaSuKien=? AND h.TrangThaiThanhToan<>'DA_HUY' GROUP BY v.MaLoaiVe");
         $counts->execute([$eventId]); $issued=$counts->fetchAll(PDO::FETCH_KEY_PAIR);
         $totalCount = array_sum(array_map('intval',$issued));
         $orderLines=[];$total=0.0;$qty=0;

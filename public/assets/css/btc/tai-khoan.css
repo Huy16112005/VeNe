@@ -1,0 +1,93 @@
+/* BTC account only. Loaded separately with versioned URL to avoid stale Safari CSS. */
+.btc-profile-page{max-width:1160px;margin:0 auto}
+.btc-profile-title{margin:0 0 26px}
+.btc-profile-title h1{font-size:27px;letter-spacing:-.5px;margin:0 0 7px;font-weight:750}
+.btc-profile-title p{color:#748097;font-size:14px;margin:0}
+.btc-profile-page>.panel{border:1px solid #e9e7f7;box-shadow:0 7px 24px rgba(42,38,108,.045);border-radius:19px;background:#fff}
+.btc-profile-page .btc-profile-hero{display:flex;flex-direction:row;align-items:center;gap:22px;padding:27px 30px;min-height:148px}
+.btc-profile-avatar{flex:0 0 86px;width:86px;height:86px;display:grid;place-items:center;border-radius:20px;background:#eee9ff;color:#6744dd}
+.btc-profile-avatar svg{display:block;width:48px;height:48px}
+.btc-profile-identity{flex:1;min-width:0}
+.btc-profile-identity h2{font-size:22px;font-weight:750;margin:0 0 9px;overflow-wrap:anywhere}
+.btc-profile-tag{display:inline-block;background:#eee7ff;color:#6441d8;padding:6px 12px;font-weight:700;border-radius:30px;font-size:12px}
+.btc-profile-edit-button{margin-left:auto;background:white!important;color:#6441d8!important;border:1px solid #8e77f4!important;padding:12px 18px;flex-shrink:0}
+.btc-profile-edit-button:hover{background:#f5f1ff!important}
+.btc-profile-page .btc-profile-card{padding:27px 30px}
+.btc-profile-section-heading{display:flex;flex-direction:row;align-items:center;gap:14px;margin-bottom:12px}
+.btc-profile-section-heading h2{font-size:20px;margin:0;font-weight:750}
+.btc-profile-section-icon,.btc-profile-security-icon{display:grid;place-items:center;background:#eee9ff;color:#6441d8;border-radius:12px;font-size:23px;width:45px;height:45px;flex:0 0 45px;font-weight:650}
+.btc-profile-details{display:block;margin:0}
+.btc-profile-detail-row{display:grid;grid-template-columns:32px minmax(150px,235px) minmax(0,1fr);align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid #e9eaf2}
+.btc-profile-detail-row:last-child{border-bottom:0}
+.btc-profile-detail-icon{font-size:19px;color:#243254;text-align:center}
+.btc-profile-detail-row dt{color:#263452;font-size:14px;font-weight:500;margin:0}
+.btc-profile-detail-row dd{font-size:14px;font-weight:600;margin:0;line-height:1.65;overflow-wrap:anywhere}
+.btc-profile-detail-row dd.btc-profile-not-set{color:#748097;font-weight:400;font-style:italic}
+.btc-profile-page .btc-profile-security{display:flex;flex-direction:row;align-items:center;gap:18px;padding:27px 30px;min-height:122px}
+.btc-profile-security-content{flex:1;min-width:0}
+.btc-profile-security-content h2{font-size:19px;margin:0 0 8px;font-weight:750}
+.btc-profile-security-content p{color:#748097;font-size:13px;margin:0;line-height:1.6}
+.btc-profile-password-button{margin-left:auto;flex-shrink:0;background:#6241d8;color:white}
+.btc-profile-password-button:hover{background:#5030bd}
+.btc-profile-page .btc-account-form{margin-top:22px;max-width:760px}
+.btc-profile-security .btc-profile-password-form{flex-basis:100%;max-width:none}
+.btc-profile-security:has(.btc-profile-password-form){flex-wrap:wrap}
+.btc-profile-security:has(.btc-profile-password-form) .btc-profile-security-content{min-width:calc(100% - 75px)}
+@media(max-width:760px){
+.btc-profile-title h1{font-size:23px}
+.btc-profile-page .btc-profile-hero{flex-wrap:wrap;padding:22px;gap:16px}
+.btc-profile-avatar{flex-basis:64px;width:64px;height:64px;border-radius:15px}
+.btc-profile-avatar svg{width:38px;height:38px}
+.btc-profile-identity h2{font-size:19px}
+.btc-profile-edit-button{width:100%;margin-left:0}
+.btc-profile-page .btc-profile-card,.btc-profile-page .btc-profile-security{padding:22px}
+.btc-profile-detail-row{grid-template-columns:26px minmax(0,1fr);gap:5px 12px}
+.btc-profile-detail-icon{grid-row:span 2}
+.btc-profile-detail-row dd{grid-column:2}
+.btc-profile-page .btc-profile-security{flex-wrap:wrap}
+.btc-profile-security-content{flex-basis:calc(100% - 65px)}
+.btc-profile-password-button{width:100%;margin-left:0}
+}
+
+/* Align account editing fields in a balanced two-column layout. */
+.btc-profile-page .btc-account-edit-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:22px 26px;
+  max-width:none;
+  width:100%;
+}
+.btc-profile-page .btc-account-edit-grid > label{min-width:0;margin:0}
+.btc-profile-page .btc-account-edit-grid > label.full,
+.btc-profile-page .btc-account-edit-grid > .form-actions{grid-column:1/-1}
+.btc-profile-page .btc-account-edit-grid input,
+.btc-profile-page .btc-account-edit-grid textarea{width:100%;box-sizing:border-box}
+.btc-profile-page .btc-account-edit-grid .form-actions{margin-top:6px}
+@media(max-width:760px){
+  .btc-profile-page .btc-account-edit-grid{grid-template-columns:minmax(0,1fr)}
+}
+
+/* Account actions share the profile header; password form lives inside details card. */
+.btc-profile-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin-left:auto}
+.btc-profile-actions .btc-profile-edit-button,
+.btc-profile-actions .btc-profile-password-button{margin-left:0}
+.btc-profile-page .btc-password-inline-form{width:100%;max-width:650px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:22px}
+.btc-password-inline-form > label{margin:0;min-width:0}
+.btc-password-inline-form > .form-actions{grid-column:1/-1}
+@media(max-width:760px){
+.btc-profile-actions{width:100%;margin-left:0}
+.btc-profile-actions .btc-profile-edit-button,
+.btc-profile-actions .btc-profile-password-button{flex:1 1 100%;width:100%}
+}
+
+/* Center password editor as one balanced column inside the details card. */
+.btc-profile-page .btc-password-inline-form{
+  width:min(100%,720px);
+  max-width:720px;
+  margin:24px auto 0;
+  grid-template-columns:minmax(0,1fr);
+}
+.btc-profile-page .btc-password-inline-form > label,
+.btc-profile-page .btc-password-inline-form > .form-actions{width:100%;min-width:0}
+.btc-profile-page .btc-password-inline-form input{width:100%;box-sizing:border-box}
+.btc-profile-page .btc-password-inline-form .form-actions{margin-top:8px}

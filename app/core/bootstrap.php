@@ -18,7 +18,11 @@ function url(string $path = ''): string {
         $configPath = dirname(__DIR__) . '/config/local.php';
         $config = is_file($configPath) ? require $configPath : [];
         $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
-        $base = rtrim($config['base_url'] ?? preg_replace('~/(?:btc|auth|ntg|api)/[^/]+$|/index\.php$~', '', $script), '/');
+        // An empty base_url means auto-detect the /public directory, not the domain root.
+        // Include qtv so admin pages resolve assets under /VeNe/public/assets/.
+        $configuredBase = trim((string)($config['base_url'] ?? ''));
+        $detectedBase = preg_replace('~/(?:btc|auth|ntg|qtv|api)/[^/]+$|/index\\.php$~', '', $script);
+        $base = rtrim($configuredBase !== '' ? $configuredBase : (string)$detectedBase, '/');
     }
     return $base . '/' . ltrim($path, '/');
 }

@@ -1,0 +1,4 @@
+/* QTV overview: two general indicators and full-width recent accounts. */
+.qtv-overview-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+.qtv-overview-latest{width:100%;box-sizing:border-box}
+@media(max-width:580px){.qtv-overview-summary{grid-template-columns:1fr}}
