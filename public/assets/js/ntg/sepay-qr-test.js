@@ -1,4 +1,4 @@
-// Embedded SePay QR Test Mode: monitor owner-scoped local payment status.
+// Embedded SePay QR (Test Mode or Live): monitor owner-scoped local payment status.
 // The browser NEVER confirms payment. Only the verified server webhook can.
 (() => {
   'use strict';
