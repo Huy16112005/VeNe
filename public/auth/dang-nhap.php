@@ -22,10 +22,12 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 <html lang="vi">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Đăng nhập · VéNè</title>
+<link rel="icon" type="image/png" href="<?= e(url('assets/images/logo-vene.png')) ?>">
+
 <link rel="stylesheet" href="<?=e(url('assets/css/auth/dang-nhap.css'))?>"></head>
 <body><main class="login-shell">
 <section class="login-card">
- <a class="brand" href="<?=e(url('index.php'))?>"><span class="brand-mark">V</span> VéNè</a>
+ <a class="brand" href="<?=e(url('index.php'))?>"><span class="brand-mark" style="background:transparent;position:relative;flex-shrink:0;overflow:hidden" aria-hidden="true"><img src="<?= e(url('assets/images/logo-vene.png')) ?>" alt="" style="position:absolute;top:50%;left:50%;width:160%;height:160%;max-width:none;object-fit:contain;transform:translate(-50%,-50%)"></span> VéNè</a>
  <h1>Chào mừng đến VéNè</h1>
  <p class="hint">Đăng nhập để truy cập khu vực dành cho bạn.</p>
  <?php if($error):?><div class="notice error" role="alert"><?=e($error)?></div><?php endif;?>
