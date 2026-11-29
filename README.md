@@ -1,6 +1,6 @@
 # VéNè
 
-Hệ thống quản lý sự kiện và đặt vé trực tuyến – Niên luận ngành Hệ thống thông tin.
+Hệ thống quản lý sự kiện và đặt vé trực tuyến – Bài tập nhóm môn Hệ thống quản lý sản xuất.
 
 ## Chức năng chính
 
