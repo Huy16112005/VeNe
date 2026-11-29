@@ -1,14 +1,19 @@
 # VéNè – Thông báo Người tham gia (chuông)
 
-## Cập nhật
+## Cập nhật cơ sở dữ liệu
 
-1. Trên MacBook, mở Terminal ở thư mục dự án VéNè: chạy lệnh git pull origin qtv-auth-tich-hop.
-2. Trong phpMyAdmin, chọn cơ sở dữ liệu ql-su-kien đang dùng.
-3. Vào tab Import → chọn file database/migrations/005-participant-notifications.sql.
-4. Bấm Go / Import, sau đó ở tab Structure xác nhận đã có bảng thongbao_ntg.
-5. Nhấn Cmd + Shift + R trên Safari để tải CSS mới.
+- Với CSDL cũ: sao lưu toàn bộ dữ liệu.
+- Đảm bảo đã áp dụng các migration cần thiết từ 001 đến 010.
+- Dừng ứng dụng và các tiến trình webhook trước khi nâng cấp.
+- Chạy migration `011-normalize-database.sql`.
+- Đối chiếu toàn bộ dữ liệu email cũ với các thuộc tính mới trong `hoadon`.
+- Chỉ khi không có sai lệch, chạy migration `012-remove-email-table.sql`.
+- Không chạy lại migration 011 và 012 nếu đã nâng cấp.
+- CSDL hoàn chỉnh gồm 12 bảng.
+- Không chạy lại migration cũ sau khi đã chuẩn hóa CSDL.
 
-Đây là migration bổ sung bảng, không xóa hóa đơn, tài khoản, vé hay bảng email_ve. Migration 004 tạo bảng email_ve vẫn phải có để gửi vé qua email tự động.
+Bảng `thongbao` lưu thông báo dành cho người tham gia,
+liên kết với sự kiện, hóa đơn và hồ sơ đăng ký ban tổ chức.
 
 ## Chuông thông báo
 
@@ -44,7 +49,7 @@ Thời gian bắt đầu: 09/12/2026 19:00 → 09/12/2026 20:00
 
 ## Kiểm thử
 
-1. Import migration 005, pull code mới rồi tải lại.
+1. Kiểm tra CSDL đã được chuẩn hóa theo migration 011 rồi tải lại.
 2. Đăng nhập NTG có email thật, đặt vé miễn phí hoặc thanh toán qua SePay Test QR, kiểm tra chuông sau khi gửi email thành công.
 3. Vào BTC, chọn sự kiện đã công khai có NTG đã có vé thành công. Chỉnh sửa địa điểm, mô tả hay giờ bắt đầu rồi bấm Lưu thay đổi.
 4. Trở lại NTG có vé của sự kiện, tải lại trang và mở chuông; nội dung hiện cụ thể phần vừa thay đổi.

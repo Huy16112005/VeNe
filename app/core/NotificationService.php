@@ -63,7 +63,7 @@ function veneNotifyEventChanged(PDO $pdo, array $before, array $after): int
     if (!$details) return 0;
     $title = 'Sự kiện "' . (string)$after['TenSuKien'] . '" đã cập nhật';
     $body = implode("\n", $details);
-    $stmt = $pdo->prepare("INSERT INTO thongbao_ntg
+    $stmt = $pdo->prepare("INSERT INTO thongbao
         (MaNguoiThamGia, MaSuKien, MaHoaDon, Loai, TieuDe, NoiDung)
         SELECT DISTINCT d.MaNguoiThamGia, ?, NULL, 'SU_KIEN_CAP_NHAT', ?, ?
         FROM dangky d JOIN hoadon h ON h.MaHoaDon=d.MaHoaDon
@@ -80,7 +80,7 @@ function veneNotifyTicketEmailSent(
     $code = 'VENE-' . str_pad((string)$invoiceId, 6, '0', STR_PAD_LEFT);
     $title = 'Vé đã gửi qua email';
     $body = 'Sự kiện: ' . $eventName . ' · Đơn: ' . $code;
-    $stmt = $pdo->prepare("INSERT IGNORE INTO thongbao_ntg
+    $stmt = $pdo->prepare("INSERT IGNORE INTO thongbao
         (MaNguoiThamGia, MaSuKien, MaHoaDon, Loai, TieuDe, NoiDung)
         VALUES (?, ?, ?, 'VE_EMAIL', ?, ?)");
     $stmt->execute([$participantId, $eventId, $invoiceId, $title, $body]);
@@ -94,7 +94,7 @@ function veneNotifyOrganizerRequestSubmitted(
     $title = 'Đã gửi yêu cầu cấp tài khoản BTC';
     $body = 'Đơn vị: ' . $organizerName . ' · Trạng thái: Chờ QTV xác minh.';
     $stmt = $pdo->prepare(
-        "INSERT INTO thongbao_ntg
+        "INSERT INTO thongbao
          (MaNguoiThamGia, MaYeuCau, Loai, TieuDe, NoiDung)
          VALUES (?, ?, 'YEU_CAU_BTC', ?, ?)"
     );
@@ -127,7 +127,7 @@ function veneNotificationUnreadCount(int $participantId): int
 {
     if ($participantId < 1) return 0;
     try {
-        $stmt = db()->prepare('SELECT COUNT(*) FROM thongbao_ntg WHERE MaNguoiThamGia=? AND DaDoc=0');
+        $stmt = db()->prepare('SELECT COUNT(*) FROM thongbao WHERE MaNguoiThamGia=? AND DaDoc=0');
         $stmt->execute([$participantId]);
         return (int)$stmt->fetchColumn();
     } catch (PDOException $e) {
@@ -141,7 +141,7 @@ function veneNotificationList(int $participantId, int $limit = 30): array
     $limit = max(1, min(100, $limit));
     try {
         $stmt = db()->prepare("SELECT MaThongBao, MaSuKien, MaHoaDon, MaYeuCau, Loai, TieuDe, NoiDung, DaDoc, TaoLuc
-            FROM thongbao_ntg WHERE MaNguoiThamGia=?
+            FROM thongbao WHERE MaNguoiThamGia=?
             ORDER BY TaoLuc DESC, MaThongBao DESC LIMIT " . $limit);
         $stmt->execute([$participantId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -153,12 +153,12 @@ function veneNotificationList(int $participantId, int $limit = 30): array
 function veneNotificationOpen(int $participantId, int $notificationId): ?string
 {
     if ($participantId < 1 || $notificationId < 1) return null;
-    $stmt = db()->prepare('SELECT Loai, MaSuKien, MaHoaDon, MaYeuCau FROM thongbao_ntg
+    $stmt = db()->prepare('SELECT Loai, MaSuKien, MaHoaDon, MaYeuCau FROM thongbao
         WHERE MaThongBao=? AND MaNguoiThamGia=?');
     $stmt->execute([$notificationId, $participantId]);
     $item = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$item) return null;
-    db()->prepare('UPDATE thongbao_ntg SET DaDoc=1, DocLuc=COALESCE(DocLuc, NOW())
+    db()->prepare('UPDATE thongbao SET DaDoc=1, DocLuc=COALESCE(DocLuc, NOW())
         WHERE MaThongBao=? AND MaNguoiThamGia=?')->execute([$notificationId, $participantId]);
     if ($item['Loai'] === 'VE_EMAIL' && (int)$item['MaHoaDon'] > 0) {
         return 'ntg/ve-cua-toi.php?don=' . (int)$item['MaHoaDon'];
@@ -174,6 +174,6 @@ function veneNotificationOpen(int $participantId, int $notificationId): ?string
 function veneNotificationReadAll(int $participantId): void
 {
     if ($participantId < 1) return;
-    db()->prepare('UPDATE thongbao_ntg SET DaDoc=1, DocLuc=COALESCE(DocLuc, NOW())
+    db()->prepare('UPDATE thongbao SET DaDoc=1, DocLuc=COALESCE(DocLuc, NOW())
         WHERE MaNguoiThamGia=? AND DaDoc=0')->execute([$participantId]);
 }

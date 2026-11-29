@@ -1,21 +1,25 @@
 # VéNè – Đăng ký trở thành Ban tổ chức qua footer
 
-## Cập nhật
+## Cập nhật cơ sở dữ liệu
 
-1. Chạy trong thư mục dự án: git pull origin qtv-auth-tich-hop
-2. Mở phpMyAdmin, chọn cơ sở dữ liệu `ql-su-kien` đang dùng.
-3. Vào **Import**, chọn `database/migrations/007-organizer-requests.sql` rồi bấm **Go** (nếu trước đó chưa nhập).
-4. Vào **Import** và chạy tiếp `database/migrations/008-organizer-request-notifications.sql` (sau khi đã có `thongbao_ntg` từ migration 005 và `yeucau_btc` từ migration 007). Nếu đã nhập phiên bản 008 trước đó, có thể nhập lại bản mới.
-5. Kiểm tra tab Structure: **không có bảng thông báo mới**. Bảng `thongbao_ntg` dùng chung cho thông báo email vé, sự kiện thay đổi và đã gửi yêu cầu BTC.
-6. Nhấn Cmd + Shift + R trên Safari.
+- Với CSDL cũ: sao lưu toàn bộ dữ liệu.
+- Đảm bảo đã áp dụng các migration cần thiết từ 001 đến 010.
+- Dừng ứng dụng và các tiến trình webhook trước khi nâng cấp.
+- Chạy migration `011-normalize-database.sql`.
+- Đối chiếu toàn bộ dữ liệu email cũ với các thuộc tính mới trong `hoadon`.
+- Chỉ khi không có sai lệch, chạy migration `012-remove-email-table.sql`.
+- Không chạy lại migration 011 và 012 nếu đã nâng cấp.
+- CSDL hoàn chỉnh gồm 12 bảng.
+- Không chạy lại migration cũ sau khi đã chuẩn hóa CSDL.
 
-### Cấu trúc tối giản (không tạo bảng riêng cho mỗi thông báo)
+### Cấu trúc cơ sở dữ liệu
 
-- `email_ve`: ghi nhận lần gửi email vé, tránh gửi trùng.
-- `thongbao_ntg`: lưu **mọi thông báo của Người tham gia**, gồm cả yêu cầu cấp BTC.
-- `yeucau_btc`: lưu biểu mẫu yêu cầu BTC cho QTV xác minh, duyệt/từ chối.
+- `hoadon`: lưu thông tin hóa đơn, thanh toán và trạng thái gửi vé qua email.
+- `thongbao`: lưu các thông báo dành cho người tham gia.
+- `hosodangkybantochuc`: lưu hồ sơ đăng ký trở thành ban tổ chức và trạng thái xét duyệt.
 
-**Chỉ có ba bảng bổ sung cho ba nghiệp vụ khác nhau.** File 008 **không tạo bảng**: chỉ bổ sung liên kết yêu cầu BTC vào bảng `thongbao_ntg` hiện có và dùng loại thông báo dạng VARCHAR để có thể thêm loại mới về sau mà không phải sửa ENUM mỗi lần. Không xóa tài khoản, vé, hóa đơn hoặc thông báo cũ.
+Mỗi hồ sơ được quản lý độc lập với tài khoản ban tổ chức.
+Tài khoản chỉ được cấp sau khi quản trị viên xác minh và phê duyệt.
 
 ## Quy trình
 

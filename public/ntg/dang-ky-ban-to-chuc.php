@@ -11,8 +11,8 @@ if ($person && isset($_GET['yeucau']) && (int)$_GET['yeucau'] > 0) {
     try {
         $stmt = db()->prepare(
             "SELECT y.MaYeuCau, y.TenBanToChuc, y.TrangThai, y.TaoLuc
-             FROM yeucau_btc y
-             JOIN thongbao_ntg t ON t.MaYeuCau=y.MaYeuCau
+             FROM hosodangkybantochuc y
+             JOIN thongbao t ON t.MaYeuCau=y.MaYeuCau
              WHERE y.MaYeuCau=? AND t.MaNguoiThamGia=? AND t.Loai='YEU_CAU_BTC'
              LIMIT 1"
         );

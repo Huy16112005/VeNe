@@ -44,7 +44,7 @@ final class OrganizerRequestService
             throw new DomainException('Email này đã thuộc một tài khoản Ban tổ chức. Bạn có thể đăng nhập bằng tài khoản đó.');
         }
         $stmt = $this->pdo->prepare(
-            "SELECT 1 FROM yeucau_btc WHERE Email=? AND TrangThai IN ('CHO_DUYET','DANG_XU_LY') LIMIT 1"
+            "SELECT 1 FROM hosodangkybantochuc WHERE Email=? AND TrangThai IN ('CHO_DUYET','DANG_XU_LY') LIMIT 1"
         );
         $stmt->execute([$email]);
         if ($stmt->fetchColumn() !== false) {
@@ -56,7 +56,7 @@ final class OrganizerRequestService
         $this->pdo->beginTransaction();
         try {
             $stmt = $this->pdo->prepare(
-                "INSERT INTO yeucau_btc
+                "INSERT INTO hosodangkybantochuc
                  (TenBanToChuc, NguoiLienHe, Email, SoDienThoai, KenhXacMinh, GioiThieu, TrangThai)
                  VALUES (?, ?, ?, ?, ?, ?, 'CHO_DUYET')"
             );
@@ -80,7 +80,7 @@ final class OrganizerRequestService
         return $this->pdo->query(
             "SELECT MaYeuCau, TenBanToChuc, NguoiLienHe, Email, SoDienThoai, KenhXacMinh,
                     GioiThieu, TrangThai, MaTaiKhoanDuocCap, TaoLuc, XuLyLuc
-             FROM yeucau_btc
+             FROM hosodangkybantochuc
              ORDER BY FIELD(TrangThai,'CHO_DUYET','DANG_XU_LY','DA_CAP','TU_CHOI'), TaoLuc DESC
              LIMIT 100"
         )->fetchAll(PDO::FETCH_ASSOC);
@@ -96,7 +96,7 @@ final class OrganizerRequestService
 
         // Claim duy nhất để tránh hai QTV bấm duyệt cùng một yêu cầu.
         $claim = $this->pdo->prepare(
-            "UPDATE yeucau_btc SET TrangThai='DANG_XU_LY'
+            "UPDATE hosodangkybantochuc SET TrangThai='DANG_XU_LY'
              WHERE MaYeuCau=? AND TrangThai='CHO_DUYET'"
         );
         $claim->execute([$requestId]);
@@ -105,7 +105,7 @@ final class OrganizerRequestService
         }
         try {
             $stmt = $this->pdo->prepare(
-                "SELECT TenBanToChuc, Email, SoDienThoai FROM yeucau_btc
+                "SELECT TenBanToChuc, Email, SoDienThoai FROM hosodangkybantochuc
                  WHERE MaYeuCau=? AND TrangThai='DANG_XU_LY'"
             );
             $stmt->execute([$requestId]);
@@ -122,7 +122,7 @@ final class OrganizerRequestService
             // Không rollback tài khoản/email đã tạo khi việc ghi trạng thái thất bại;
             // ghi nhận lỗi để QTV đối soát thủ công, không tự cấp trùng lần nữa.
             $done = $this->pdo->prepare(
-                "UPDATE yeucau_btc SET TrangThai='DA_CAP',
+                "UPDATE hosodangkybantochuc SET TrangThai='DA_CAP',
                     MaTaiKhoanDuocCap=?, XuLyLuc=NOW()
                  WHERE MaYeuCau=? AND TrangThai='DANG_XU_LY'"
             );
@@ -137,13 +137,13 @@ final class OrganizerRequestService
             // Nếu có tài khoản BTC cùng email tức là SMTP đã thành công ở bước tạo;
             // giữ trạng thái xử lý để không cấp trùng khi QTV thử lại.
             $stmt = $this->pdo->prepare(
-                "SELECT 1 FROM bantochuc b JOIN yeucau_btc y ON y.Email=b.Email
+                "SELECT 1 FROM bantochuc b JOIN hosodangkybantochuc y ON y.Email=b.Email
                  WHERE y.MaYeuCau=? LIMIT 1"
             );
             $stmt->execute([$requestId]);
             if ($stmt->fetchColumn() === false) {
                 $this->pdo->prepare(
-                    "UPDATE yeucau_btc SET TrangThai='CHO_DUYET'
+                    "UPDATE hosodangkybantochuc SET TrangThai='CHO_DUYET'
                      WHERE MaYeuCau=? AND TrangThai='DANG_XU_LY'"
                 )->execute([$requestId]);
             }
@@ -155,7 +155,7 @@ final class OrganizerRequestService
     {
         if ($requestId < 1) throw new DomainException('Yêu cầu không hợp lệ.');
         $stmt = $this->pdo->prepare(
-            "UPDATE yeucau_btc SET TrangThai='TU_CHOI', XuLyLuc=NOW()
+            "UPDATE hosodangkybantochuc SET TrangThai='TU_CHOI', XuLyLuc=NOW()
              WHERE MaYeuCau=? AND TrangThai='CHO_DUYET'"
         );
         $stmt->execute([$requestId]);

@@ -2,21 +2,25 @@
 
 ## 1. Cập nhật và chuẩn bị
 
-Trong thư mục VeNe trên MacBook:
+- Với CSDL cũ: sao lưu toàn bộ dữ liệu.
+- Đảm bảo đã áp dụng các migration cần thiết từ 001 đến 010.
+- Dừng ứng dụng và các tiến trình webhook trước khi nâng cấp.
+- Chạy migration `011-normalize-database.sql`.
+- Đối chiếu toàn bộ dữ liệu email cũ với các thuộc tính mới trong `hoadon`.
+- Chỉ khi không có sai lệch, chạy migration `012-remove-email-table.sql`.
+- Không chạy lại migration 011 và 012 nếu đã nâng cấp.
+- CSDL hoàn chỉnh gồm 12 bảng.
+- Không chạy lại migration cũ sau khi đã chuẩn hóa CSDL.
 
-\`\`\`bash
-git pull origin qtv-auth-tich-hop
-\`\`\`
+Thông tin quản lý gửi email vé được lưu trực tiếp
+trong bảng `hoadon`, gồm:
 
-**Bắt buộc**: Cập nhật cơ sở dữ liệu VéNè hiện đang chạy trên XAMPP.
-
-1. Mở phpMyAdmin từ XAMPP.
-2. Chọn **đúng cơ sở dữ liệu VéNè đang sử dụng** (xem cấu hình trong \`app/config/local.php\` nếu không chắc).
-3. Vào tab **Import**.
-4. Chọn file \`database/migrations/004-ticket-email-outbox.sql\` trong thư mục VéNè vừa pull, rồi chạy Import.
-5. Kiểm tra đã xuất hiện bảng \`email_ve\`.
-
-Lệnh SQL này chỉ **thêm một bảng** để quản lý trạng thái gửi email. Không xóa vé, hóa đơn hay tài khoản cũ. Nếu bảng đã có thì không cần chạy lại.
+- TrangThaiGuiEmail
+- SoLanThuGuiEmail
+- KhoaGuiEmail
+- ThoiGianBatDauGuiEmail
+- ThoiGianGuiEmail
+- LoiGuiEmail
 
 Giữ nguyên cấu hình \`smtp\` trong \`app/config/local.php\` đã dùng để gửi thông tin đăng nhập BTC. Không đưa file chứa mật khẩu vào Git.
 
@@ -42,7 +46,7 @@ Bảng \`email_ve\` có **một dòng duy nhất cho mỗi MaHoaDon**, cùng cá
 
 Hệ thống chỉ đánh dấu thành công sau khi SMTP phản hồi đã nhận email. Nó dùng mã nhận gửi ngẫu nhiên, cập nhật có điều kiện để tránh nhiều webhook cùng gửi lặp thông thường. Tuy nhiên, SMTP không hỗ trợ xác nhận giao hàng exactly-once: nếu tiến trình bị ngắt ngay sau khi SMTP nhận email nhưng trước khi DB ghi nhận, gửi lại có thể tạo email trùng.
 
-**Email lỗi không làm hủy thanh toán hoặc mất vé.** Xem lý do tại bảng \`email_ve.LoiCuoi\` hoặc PHP error log.
+**Email lỗi không làm hủy thanh toán hoặc mất vé.** Xem lý do tại bảng \`hoadon.LoiGuiEmail\` hoặc PHP error log.
 
 Không có nút gửi thủ công. Sau khi vé miễn phí được xác nhận hoặc SePay xác nhận thanh toán, hệ thống **tự gửi email**. Nếu lần gửi chưa thành công, trang **Kết quả thanh toán** hoặc **Vé điện tử** tự kiểm tra và thử lại khi NTG truy cập, tối đa 6 lần để tránh gửi lặp không kiểm soát. Khi ghi nhận `DA_GUI`, các lần truy cập tiếp theo không gửi lại.
 
@@ -52,7 +56,7 @@ Nếu nhiều lần gửi lỗi, cần kiểm tra SMTP và có thể dùng phpMy
 
 1. Chọn một **sự kiện miễn phí**, đặt 1–2 vé bằng tài khoản Người tham gia có email thật; kiểm tra Inbox và Spam. Mỗi vé phải có **mã QR riêng** đúng với trang **Vé điện tử**.
 2. Đặt một vé sự kiện có phí, mô phỏng thanh toán SePay Test Mode như trước. Không gửi trước thanh toán; khi nhận webhook hợp lệ mới gửi.
-3. Mở lại trang thanh toán hoặc webhook lặp: nếu \`email_ve.TrangThai = 'DA_GUI'\` thì không tự gửi trùng.
+3. Mở lại trang thanh toán hoặc webhook lặp: nếu \`hoadon.TrangThaiGuiEmail = 'DA_GUI'\` thì không tự gửi trùng.
 4. Tạm cấu hình SMTP sai (không dùng trên hệ thống thực tế), tạo một đơn miễn phí: đơn và vé vẫn tồn tại; vào Vé điện tử để thử gửi lại sau khi sửa SMTP.
 5. Với hóa đơn đã thanh toán trước khi triển khai, mở **Vé điện tử** là hệ thống tự kiểm tra và gửi vé nếu trước đó chưa ghi nhận gửi. Không cần bấm nút.
 

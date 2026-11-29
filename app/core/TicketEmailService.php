@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * VéNè: deliver each paid/confirmed order's QR tickets via SMTP.
  * Paid means hoadon.TrangThaiThanhToan=DA_THANH_TOAN, including free orders.
- * Outbox migration: database/migrations/004-ticket-email-outbox.sql.
+ * Schema migration: database/migrations/011-normalize-database.sql.
  */
 require_once __DIR__ . '/VeneMailer.php';
 require_once dirname(__DIR__) . '/vendor/phpQRCode/QRCode.php';
@@ -56,12 +56,12 @@ function veneTicketQrPng(string $code): string
         . $chunk('IEND', '');
 }
 
-/** Read current status; absence means no attempt yet. */
+/** Read current email status from the invoice. */
 function veneTicketEmailStatus(int $invoiceId): ?array
 {
     if ($invoiceId < 1) return null;
     try {
-        $stmt = db()->prepare('SELECT TrangThai, SoLanThu, DaGuiLuc, LoiCuoi FROM email_ve WHERE MaHoaDon=?');
+        $stmt = db()->prepare('SELECT TrangThaiGuiEmail AS TrangThai, SoLanThuGuiEmail AS SoLanThu, ThoiGianGuiEmail AS DaGuiLuc, LoiGuiEmail AS LoiCuoi FROM hoadon WHERE MaHoaDon=?');
         $stmt->execute([$invoiceId]);
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     } catch (PDOException $ex) {
@@ -97,13 +97,21 @@ function veneDispatchPaidTicketEmail(int $invoiceId): string
         $tickets = $stmt->fetchAll(PDO::FETCH_ASSOC);
         if (!$tickets) return 'not_paid';
 
-        $pdo->prepare('INSERT IGNORE INTO email_ve (MaHoaDon) VALUES (?)')->execute([$invoiceId]);
         $key = bin2hex(random_bytes(16));
-        $claim = $pdo->prepare("UPDATE email_ve
-            SET TrangThai='DANG_GUI', SoLanThu=SoLanThu+1, KhoaGui=?, BatDauGuiLuc=NOW(), LoiCuoi=NULL
-            WHERE MaHoaDon=? AND SoLanThu<6 AND (
-              TrangThai IN ('CHUA_GUI','LOI')
-              OR (TrangThai='DANG_GUI' AND BatDauGuiLuc<DATE_SUB(NOW(), INTERVAL 10 MINUTE))
+        $claim = $pdo->prepare("UPDATE hoadon
+            SET TrangThaiGuiEmail='DANG_GUI',
+                SoLanThuGuiEmail=SoLanThuGuiEmail+1,
+                KhoaGuiEmail=?,
+                ThoiGianBatDauGuiEmail=NOW(),
+                LoiGuiEmail=NULL
+            WHERE MaHoaDon=?
+              AND TrangThaiThanhToan='DA_THANH_TOAN'
+              AND SoLanThuGuiEmail<6 AND (
+                TrangThaiGuiEmail IN ('CHUA_GUI','LOI')
+                OR (
+                    TrangThaiGuiEmail='DANG_GUI'
+                    AND ThoiGianBatDauGuiEmail<DATE_SUB(NOW(), INTERVAL 10 MINUTE)
+                )
             )");
         $claim->execute([$key, $invoiceId]);
         if ($claim->rowCount() !== 1) {
@@ -182,8 +190,12 @@ function veneDispatchPaidTicketEmail(int $invoiceId): string
             $images
         );
 
-        $done = $pdo->prepare("UPDATE email_ve SET TrangThai='DA_GUI', DaGuiLuc=NOW(), KhoaGui=NULL,
-            LoiCuoi=NULL WHERE MaHoaDon=? AND KhoaGui=? AND TrangThai='DANG_GUI'");
+        $done = $pdo->prepare("UPDATE hoadon SET TrangThaiGuiEmail='DA_GUI',
+            ThoiGianGuiEmail=NOW(),
+            KhoaGuiEmail=NULL,
+            LoiGuiEmail=NULL
+            WHERE MaHoaDon=? AND KhoaGuiEmail=?
+              AND TrangThaiGuiEmail='DANG_GUI'");
         $done->execute([$invoiceId, $key]);
         // Chỉ tạo thông báo khi mail đã được SMTP tiếp nhận và đã ghi DA_GUI.
         // Nếu thông báo bị lỗi, không gửi lại email và không đổi kết quả gửi.
@@ -205,8 +217,10 @@ function veneDispatchPaidTicketEmail(int $invoiceId): string
     } catch (Throwable $ex) {
         error_log('VéNè ticket email ' . $invoiceId . ': ' . $ex->getMessage());
         try {
-            $fail = $pdo->prepare("UPDATE email_ve SET TrangThai='LOI', KhoaGui=NULL, LoiCuoi=?
-                WHERE MaHoaDon=? AND KhoaGui=? AND TrangThai='DANG_GUI'");
+            $fail = $pdo->prepare("UPDATE hoadon SET TrangThaiGuiEmail='LOI',
+                KhoaGuiEmail=NULL, LoiGuiEmail=?
+                WHERE MaHoaDon=? AND KhoaGuiEmail=?
+                  AND TrangThaiGuiEmail='DANG_GUI'");
             $fail->execute([mb_substr($ex->getMessage(), 0, 480), $invoiceId, $key]);
         } catch (Throwable $storeError) {
             error_log('VéNè ticket email status write: ' . $storeError->getMessage());
