@@ -89,16 +89,19 @@
 .btc-events-table .actions .small{padding:7px 9px}
 .btc-events-table td small{line-height:1.45}
 
-/* Registration page: identify the selected event and normalize native select controls. */
+/* Registration page: identify the selected event. */
 .btc-registration-heading{flex:1;min-width:0}
 .btc-registration-event{margin:7px 0 0;color:var(--muted);font-size:13px;line-height:1.6;overflow-wrap:anywhere}
 .btc-registration-event strong{color:var(--navy);font-weight:600}
-.btc-registration-filters input:not([type=hidden]),.btc-registration-filters select,.btc-registration-filters>button,.btc-registration-filters>.button{height:48px;min-height:48px}
-.btc-registration-filters select{
+/* Consistent filter controls across organizer pages, including Safari. */
+.filters input:not([type=hidden]),.filters select,.filters>button,.filters>.button{height:48px;min-height:48px}
+.content select:not([multiple]):not([size]){height:48px;min-height:48px}
+.content select:not([multiple]):not([size]){
   -webkit-appearance:none;-moz-appearance:none;appearance:none;
   border:1px solid transparent;border-radius:10px;
   background:var(--background) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23748097' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center;
   color:var(--navy);padding:0 40px 0 16px;cursor:pointer;box-shadow:none;
 }
-.btc-registration-filters select:hover{border-color:#bcb0f0}
-.btc-registration-filters select:focus{border-color:var(--purple);outline:2px solid #a99ae8;outline-offset:2px}
+.content select:not([multiple]):not([size]):not(:disabled):hover{border-color:#bcb0f0}
+.content select:not([multiple]):not([size]):focus{border-color:var(--purple);outline:2px solid #a99ae8;outline-offset:2px}
+.content select:disabled{opacity:.65;cursor:not-allowed}
