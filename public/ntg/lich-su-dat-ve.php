@@ -13,6 +13,7 @@ $sql="SELECT h.MaHoaDon,h.TongTien,h.TrangThaiThanhToan,h.NgayLap,
  GROUP BY h.MaHoaDon ORDER BY h.NgayLap DESC,h.MaHoaDon DESC LIMIT 100";
 $stmt=db()->prepare($sql);$stmt->execute([(int)$person['MaNguoiThamGia']]);$orders=$stmt->fetchAll();
 $ntgTitle='Lịch sử đặt vé';
+$ntgActive='lich-su-dat-ve';
 require __DIR__.'/../../app/views/partials/ntg/header.php';
 ?>
 <div class="ntg-subpage">

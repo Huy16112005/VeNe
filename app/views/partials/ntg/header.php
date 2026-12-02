@@ -38,7 +38,7 @@ if ($ntgViewer) {
     <nav class="ntg-nav" aria-label="Điều hướng chính">
       <a class="<?= $ntgActive === 'kham-pha' ? 'is-active' : '' ?>" href="<?= e(url('ntg/kham-pha-su-kien.php')) ?>">Khám phá</a>
       <a class="<?= $ntgActive === 'su-kien' ? 'is-active' : '' ?>" href="<?= e(url('ntg/su-kien.php')) ?>"<?= $ntgActive === 'su-kien' ? ' aria-current="page"' : '' ?>>Sự kiện</a>
-      <a href="<?= e(url('ntg/lich-su-dat-ve.php')) ?>">Lịch sử đặt vé</a>
+      <a class="<?= $ntgActive === 'lich-su-dat-ve' ? 'is-active' : '' ?>" href="<?= e(url('ntg/lich-su-dat-ve.php')) ?>"<?= $ntgActive === 'lich-su-dat-ve' ? ' aria-current="page"' : '' ?>>Lịch sử đặt vé</a>
     </nav>
     <?php if ($ntgViewer): ?>
       <div class="ntg-header-actions">
