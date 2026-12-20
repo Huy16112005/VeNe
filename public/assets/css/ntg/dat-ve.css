@@ -338,3 +338,40 @@
  .ntg-account-logout-form{width:100%;margin:0}
  .ntg-account-logout-button{width:100%}
 }
+
+/* Lịch sử đặt vé – bộ lọc và phân trang, chỉ áp dụng cho trang này. */
+.ntg-order-history .ntg-history-filters{display:grid;grid-template-columns:minmax(220px,1.5fr) minmax(205px,1fr) auto;align-items:center;gap:12px;margin:0 0 22px;padding:12px;border:1px solid #e9e5f7;border-radius:14px;background:#faf9fe}
+.ntg-order-history .ntg-history-field{position:relative;display:flex;align-items:center;min-width:0}
+.ntg-order-history .ntg-history-field input,.ntg-order-history .ntg-history-field select{width:100%;min-width:0;height:44px;border:1px solid #e1ddef;border-radius:10px;background:#fff;color:#25314d;font-size:14px;outline:none;transition:border-color .15s,box-shadow .15s}
+.ntg-order-history .ntg-history-field input{padding:0 12px 0 39px}
+.ntg-order-history .ntg-history-field input::placeholder{color:#7b8297;opacity:1}
+.ntg-order-history .ntg-history-field select{appearance:none;-webkit-appearance:none;padding:0 36px 0 14px;cursor:pointer;text-overflow:ellipsis}
+.ntg-order-history .ntg-history-field input:focus,.ntg-order-history .ntg-history-field select:focus{border-color:#7655e8;box-shadow:0 0 0 3px #7655e81c}
+.ntg-order-history .ntg-history-search-icon{position:absolute;left:14px;width:14px;height:14px;border:1.7px solid #7b8297;border-radius:50%;pointer-events:none}
+.ntg-order-history .ntg-history-search-icon:after{content:"";position:absolute;right:-4px;bottom:-3px;width:6px;height:1.7px;background:#7b8297;border-radius:1px;transform:rotate(45deg)}
+.ntg-order-history .ntg-history-select:after{content:"";position:absolute;right:16px;width:8px;height:8px;border-right:1.7px solid #7655e8;border-bottom:1.7px solid #7655e8;transform:translateY(-2px) rotate(45deg);pointer-events:none}
+.ntg-order-history .ntg-history-actions{display:flex;gap:8px;align-items:center}
+.ntg-order-history .ntg-history-actions .ntg-primary-button,.ntg-order-history .ntg-history-reset{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;margin:0;border-radius:10px;font-size:14px;font-weight:700;white-space:nowrap}
+.ntg-order-history .ntg-history-reset{border:1px solid #e1ddef;color:#6042c4;background:#fff}
+.ntg-order-history .ntg-history-reset:hover{border-color:#baabf3;background:#f4f0ff}
+.ntg-order-history .ntg-history-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;padding-top:20px}
+.ntg-order-history .ntg-history-footer p{margin:0;color:#676f84;font-size:13px;font-variant-numeric:tabular-nums}
+.ntg-order-history .ntg-history-pagination{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+.ntg-order-history .ntg-history-pagination a,.ntg-order-history .ntg-history-pagination span{display:flex;align-items:center;justify-content:center;min-width:38px;height:38px;padding:0 6px;border-radius:9px;border:1px solid #e5e1f0;color:#38425b;font-size:13px;font-weight:700}
+.ntg-order-history .ntg-history-pagination a:hover{border-color:#7655e8;background:#f5f1ff;color:#6042c4}
+.ntg-order-history .ntg-history-pagination .is-current{border-color:#7655e8;background:#7655e8;color:#fff}
+.ntg-order-history .ntg-history-pagination .is-disabled{color:#a7adbb;background:#f7f7fa}
+.ntg-order-history .ntg-history-pagination .ntg-history-gap{border-color:transparent;min-width:18px}
+.ntg-order-history .ntg-history-actions a:focus-visible,.ntg-order-history .ntg-history-actions button:focus-visible,.ntg-order-history .ntg-history-pagination a:focus-visible{outline:2px solid #7655e8;outline-offset:2px}
+.ntg-order-history .ntg-history-empty{padding:44px 16px}
+@media(max-width:760px){
+  .ntg-order-history .ntg-history-filters{grid-template-columns:1fr 1fr}
+  .ntg-order-history .ntg-history-search{grid-column:1/-1}
+  .ntg-order-history .ntg-history-actions{justify-content:flex-end}
+}
+@media(max-width:510px){
+  .ntg-order-history .ntg-history-filters{grid-template-columns:minmax(0,1fr)}
+  .ntg-order-history .ntg-history-actions>*{flex:1}
+  .ntg-order-history .ntg-history-footer{flex-direction:column;align-items:center}
+  .ntg-order-history .ntg-history-pagination a,.ntg-order-history .ntg-history-pagination span{min-width:34px;height:36px}
+}
